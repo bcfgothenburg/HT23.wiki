@@ -1,4 +1,4 @@
-_Course: HT23 Next Generation Sequencing data analysis with clinical applications (MBA231)_
+_Course: HT23 Next Generation Sequencing data analysis with clinical applications (BMA231)_
 <hr>
 
 
