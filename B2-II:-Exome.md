@@ -3,7 +3,7 @@ _Course: HT23 Bioinformatics 2 (SC00038)_
 
 
 **The purpose of this exercise is to introduce you to common tools to 
-asses the quality of a sequencing experiment. 
+asses the quality of a DNA sequencing experiment. 
 You will become familiar with the workflow used to analyze targeted sequencing data 
 as well as its visualization.**
 
@@ -26,16 +26,20 @@ You can find the article [here](http://onlinelibrary.wiley.com/doi/10.1002/mgg3.
 
 ## Data quality check (FastQC) 
 
-The first thing to do when you receive data is to check its quality. ``FastQC`` is a program
-that generates general statistics from high throughput data (and pipelines). It creates an HTML 
+The first thing to do when you receive data is to check its quality. [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) is a program
+that generates general statistics from high throughput data (and pipelines), creating an HTML 
 report. Since we have a lot of samples, it is convenient to 
-merge all the reports and stats files. We can achieve this by using [``MultiQC``](http://multiqc.info/):
+merge all the reports in one summary file, and we can achieve this by using [MultiQC](http://multiqc.info/):
 
-    fastqc -o . AS_1_R1_001.fastq.gz
-    fastqc -o . AS_2_R1_001.fastq.gz
-    multiqc .
-	
-Open ``multiqc_report_raw.html`` in your web browser.
+```sh
+# Running fastqc for all the samples
+fastqc -o . AS_1_R1_001.fastq.gz
+fastqc -o . AS_2_R1_001.fastq.gz
+
+# Running multiqc to gather all html reports
+multiqc --filename multiqc_report_Raw_data --title Raw_data .
+```	
+* Open ``multiqc_report_Raw_data.html`` in your web browser.
 
 >Q1. How does the sequencing quality looks like? Inspect the different statistics. Is the data worth
 working with? Would you do any trimming on this data?
@@ -50,24 +54,27 @@ In general it looks ok, worth working with. Data trimming is needed
 ## QC trimming (FastX) 
 
 
-There are several protocols to follow in order to leave only good quality reads. And it is recommended
-to perform this step even when the data looks fine. [``FastX``](http://hannonlab.cshl.edu/fastx_toolkit/) 
-is a collection of command line tools that pre-process FASTA/FASTQ files. We can generate graphs, remove adapters,
-trim based on quality, etc. In the following command, we will first 
+There are several protocols to follow in order to leave only good quality reads. It is recommended
+to perform this step even when the data looks fine. 
+
+[``Trim Galore!``](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) is a wrapper script to automate quality and adapter trimming as well as quality control. It is widely used and it is quite fast compared to other programs. With the following command, we will first 
 filter the reads based on quality scores and then we will trim bad 
 quality nucleotides from the end of the read. After this trimming, sequences 
 that are shorter than the minimum length will be discarded:
 
-    gunzip -c AS_1_R1_001.fastq.gz |                              \
-    fastq_quality_filter -q20 -p80 -Q33 -v |                      \
-    fastq_quality_trimmer -t3 -l40 -Q33 -v                        \
-    -o AS_1_R1_001.fastq.trim 
+```sh
+# processing R1
+gunzip -c AS_1_R1_001.fastq.gz |                              \
+   fastq_quality_filter -q20 -p80 -Q33 -v |                   \
+   fastq_quality_trimmer -t3 -l40 -Q33 -v                     \
+   -o AS_1_R1_001.fastq.trim 
 
-    gunzip -c AS_1_R2_001.fastq.gz |                              \
-    fastq_quality_filter -q20 -p80 -Q33 -v |                      \
-    fastq_quality_trimmer -t3 -l40 -Q33 -v                        \
-    -o AS_1_R2_001.fastq.trim 
-
+# processing R2
+gunzip -c AS_1_R2_001.fastq.gz |                              \
+   fastq_quality_filter -q20 -p80 -Q33 -v |                   \
+   fastq_quality_trimmer -t3 -l40 -Q33 -v                     \
+   -o AS_1_R2_001.fastq.trim 
+```
 Try to understand the command line, the following information can help you:
 
 ```	
