@@ -20,7 +20,7 @@ Throughout the practical, we include the command lines we have used in a linux e
 
 ## The Data
 
-Leishmaniasis, is a disease caused by protozoan parasites of the genus Leishmania and spread by the bite of certain types of sandflies. The raw data (``fastq`` files) were downloaded from [ENA](http://www.ebi.ac.uk/ena) (European Nucleotide Archive) under the project ``E-MTAB-4902``. 
+Leishmaniasis, is a disease caused by protozoan parasites of the genus Leishmania and spread by the bite of certain types of sandflies. [Manuela S. L. Nascimento and others (2016)](https://academic.oup.com/jid/article/214/11/1647/2518857?login=true) investigated signature genes during human this infection using RNAseq. The raw data (``fastq`` files) were downloaded from [ENA](http://www.ebi.ac.uk/ena) (European Nucleotide Archive) under the project ``E-MTAB-4902``. 
 
 These are the samples used:
 	
@@ -34,22 +34,22 @@ These are the samples used:
 | ERR1523947    | Visceral Leishmaniasis | VL1   |
 | ERR1523948    | Visceral Leishmaniasis | VL2   |
 | ERR1523949    | Visceral Leishmaniasis | VL3   |
-
-You can find the article [here](https://academic.oup.com/jid/article-lookup/doi/10.1093/infdis/jiw446)
 	
  
 ## Sequencing QC (FastQC, samtools, MultiQC)
 
 We will start by looking at the quality of the sequencing data. [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) is a program that generates general statistics of sequencing data. Since we have a lot of samples, it is convenient to merge all the reports and stats files. We can achieve this by using [MultiQC](http://multiqc.info/):
 
-```
-fastqc -o . Ctrl1.fastq 
-fastqc -o . Ctrl2.fastq
-...
-multiqc .
-```
+```sh
+# running fastqc for all the samples
+fastqc -o . *fastq.gz 
 
-Open ``multiqc_report_rawFastq.html`` in your web browser and inspect it.
+# Running multiqc to gather all html reports
+multiqc --filename multiqc_report_Raw_data \ # output filename
+    --title Raw_data                       \ # title in the html file
+    .                                        # output directory
+```
+Open ``multiqc_report_Raw_data.html`` in your web browser.
 
 >Q1. What are your conclusions about the quality of the sequencing?
 
@@ -62,18 +62,28 @@ Expected graphs, a little per base N content, expected duplication level. Ok!
 </details><br>-->
 
 
-## QC Filtering (TrimGalore)
+## QC Filtering (Trim Galore!)
 
 There are a lot of tools that can help us to trim our data based on quality, either by removing the low quality ends,
 possible adapters left, etc. [Trim Galore!](http://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
-offers both quality and adapter trimming as well as quality control:
+offers both quality and adapter trimming as well as quality control. As we can run ``fastqc`` on the go, the next step is to gather all the reports with ``multiqc``:
 
-```
-trim_galore --paired --fastqc Ctrl1_1.fastq Ctrl1_2.fastq
-multiqc .
+```sh
+# processing R1 and R2 simultaneously
+trim_galore --paired       \ # processes the data as paired-end files (both reads must pass the filters to be retained)
+    --quality 20           \ # trims low-quality ends from the reads in addition to adapter removal
+    --max_n 0.2            \ # discards reads that exceed the number of N's in the read
+    --length 40            \ # discards reads that became shorter than the set length
+    --fastqc               \ # runs FastQC on the trimmed set
+    -o trim_galore         \ # sets the output directory
+    ERR1523942_1.fastq.gz  \ # Read 1 file
+    ERR1523942_2.fastq.gz    # Read 2 file
+
+# running multiqc to gather all html reports
+multiqc --filename multiqc_report_Trimmed_data --title Trimmed_data .                    
 ```
 
-Have a look at ``multiqc_report_trimgalore.html`` report.
+Open the report file from the trimmed data multiqc_report_Trimmed_data.html.
 
 >Q2. How many reads were trimmed? If you didn't use the Universal Illumina adapter, how would you specify your adapter in the command line above? _Hint: Look in the manual page for TrimGalore!_
 
@@ -99,7 +109,7 @@ Now that we have a good quality dataset, we need to align the reads to the refer
 read aligners that can handle the non-contiguous transcript structure of RNAseq experiments. Here we will be 
 using [STAR](https://github.com/alexdobin/STAR):
 
-```
+```sh
 STAR --genomeDir Genome_StarIndex_2.4.0f \
    --readFilesIn Ctrl1_1_val_1.fq Ctrl1_2_val_2.fq \
    --outFileNamePrefix Ctrl1 \
@@ -110,8 +120,8 @@ Creating statistics of the alignments will help us to assess the data. ``samtool
 for interacting with high-throughput sequencing data, and can help us with this. First we sort the files, then
 we index them and then we create the statistic files. We can then gather the info with ``MultiQC``:
 
-```
-samtools sort -T Ctrl1 -o Ctrl1.sort.bam Ctrl1Aligned.out.sam
+```sh
+samtools sort -T ERR1523942 -o ERR1523942.sort.bam ERR1523942_Aligned.out.sam
 samtools index Ctrl1.sort.bam
 samtools flagstat Ctrl1.sort.bam > Ctrl1.sort.flagstat
 samtools idxstats Ctrl1.sort.bam > Ctrl1.sort.idxstats
