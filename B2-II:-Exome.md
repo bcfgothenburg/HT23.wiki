@@ -21,7 +21,7 @@ _Due to limit in time, you won't be running some analysis, but rather interpreti
 
 ## The Data
 
-Our data involves exome sequencing data from two affected individuals with Alpers syndrome (which is a progressive neurodegenerative disorder) and one control sample from a healthy individual.
+Our data involves exome sequencing data from _two affected individuals_ with Alpers syndrome (which is a progressive neurodegenerative disorder) and _one control_ sample from a healthy individual.
 The data was taken from [Sofou K, Kollberg G, Holmström M, et al. Whole exome sequencing reveals mutations in NARS2 and PARS2, encoding the mitochondrial asparaginyl-tRNA synthetase and prolyl-tRNA synthetase, in patients with Alpers syndrome. Mol Genet Genomic Med. 2015;3(1):59-68. doi:10.1002/mgg3.115](http://onlinelibrary.wiley.com/doi/10.1002/mgg3.115/full).
 
 |Sample               | ID      |
@@ -40,7 +40,7 @@ report. Since we have a lot of samples, it is convenient to
 merge all the reports in one summary file, and we can achieve this by using [MultiQC](http://multiqc.info/):
 
 ```sh
-# running fastqc for all the samples
+# running fastqc for each sample
 fastqc -o . AS_1_R1_001.fastq.gz
 fastqc -o . AS_2_R1_001.fastq.gz
 
@@ -64,7 +64,7 @@ In general it looks ok, worth working with. Data trimming is needed
 ## QC trimming (Trim Galore!) 
 
 
-There are several protocols to follow in order to filter only good quality reads. It is recommended
+There are several protocols to follow in order to keep only good quality reads. It is recommended
 to perform this step even when the data looks fine. 
 
 [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) is a wrapper script to automate quality and adapter trimming as well as quality control. It is widely used and it is quite fast compared to other programs. We used the following command for the trimming step:
@@ -111,13 +111,13 @@ Now that we have a good dataset, it is time to map the reads to our reference ge
 Remember that there are several aligners and depending on which one you use
 you may have slightly different results.
 
-Here we are using [BWA](https://github.com/lh3/bwa), an aligner based on the Burrows-Wheeler transform. [bwa-mem2](https://github.com/bwa-mem2/bwa-mem2) is one of BWA's algorithms that can be used for short reads (as the ones we are using) and being the latest developed, is generally recommended as it is faster and more accurate. We used this simplified command line for the mapping:
+Here we are using [BWA](https://github.com/lh3/bwa), an aligner based on the Burrows-Wheeler transform. [bwa-mem2](https://github.com/bwa-mem2/bwa-mem2) is one of BWA's algorithms that can be used for short reads (as the ones we are using) and being the latest developed, it is generally recommended as it is faster and more accurate. We used this simplified command line for the mapping:
 
 ```sh
 # mapping trimmed reads with default parameters
 bwa-mem2 mem -t 10                      \ # number of threads to run the process
     -V                                  \ # output the reference FASTA header in the SAM outfile
-    -o AS_1.sam                         \ #output SAM file name
+    -o AS_1.sam                         \ # output SAM file name
     ../BWAIndex/genome.fa               \ # reference genome index in bwa-mem2 format
     trim_galore/AS_1_R1_001_val_1.fq.gz \ # trimmed Read 1 file
     trim_galore/AS_1_R2_001_val_2.fq.gz   # trimmed Read 2 file
@@ -142,7 +142,7 @@ java -jar picard.jar AddOrReplaceReadGroups \ # program
     --INPUT AS_1.bam                        \ # input bam file
     --OUTPUT AS_1.sort.bam                  \ # output bam file
     --RGLB AS_1                             \ # library
-    --RGPL Illumina --RGPU AS_1             \ # platform
+    --RGPL Illumina                         \ # platform
     --RGPU AS_1                             \ # platform unit
     --RGSM AS_1                             \ # sample name
     --SORT_ORDER coordinate                 \ # sorting bam file by
@@ -183,7 +183,7 @@ Another strategy is to only flag the duplicates rather than removing them. Howev
 
 ## Mapping statistics (samtools)
 
-Now that we have our alignment without duplicates, we calculate some general statistics. We can produce similar stats with ``picard`` and ``samtools``, so now let's use ``samtools``. And as there are several reports, we summarize them with ``multiqc``:
+Now that we have our alignment without duplicates, we calculate some general statistics. We can produce similar stats with ``picard`` and ``samtools``, so now let's use ``samtools``. As there are several reports, we summarize them with ``multiqc``:
 
 ```sh
 # calculating simple statistics
@@ -297,7 +297,7 @@ the most likely genotypes and allele frequency in a population of N samples:
 gatk HaplotypeCaller                                        \ # program
    --input AS_1.sort.dedup.bam                              \ # input alignment
    --output AS_1.gatk.raw.vcf                               \ # output VCF filename
-   --reference  ../db/Homo_sapiens/Ensembl/GRCh37/genome.fa \ # reference genome
+   --reference /db/Homo_sapiens/Ensembl/GRCh37/genome.fa    \ # reference genome
 ```
 
 The output file is in [VCF format](https://samtools.github.io/hts-specs/VCFv4.2.pdf) or Variant Call Format. You can open it in a text editor or Excel, unless you want to use _unix_ commands or load the file into _R_.
@@ -341,7 +341,7 @@ gatk VariantFiltration                                   \ # program
    --variant AS_1.gatk.raw.vcf                           \ # vcf  input filename
    --filter-expression "DP < 10.0" --filter-name "LowDP" \ # expression used to filter the INFO field
    --filter-expression "QD < 2.0"  --filter-name "QD"    \ # expression used to filter the INFO field
-   --filter-expression "FS > 60.0"   --filter-name "FS"  \ # expression used to filter the INFO field
+   --filter-expression "FS > 60.0" --filter-name "FS"    \ # expression used to filter the INFO field
    --filter-expression "MQ < 40.0" --filter-name "MQD"     # expression used to filter the INFO field
 ```
 
@@ -368,7 +368,7 @@ grep ^# -vc 003_Exome/*raw.flag.filtered.vcf
 
 * Load ``AS_1.gatk.raw.flag.vcf`` in ``IGV``
 
->Q8. How are the mutations distributed? Are they all in exons? 
+>Q8. How are the mutations distributed? Are they all in exons? Are all the mutations shared among the samples?
 How do you differentiate between heterozygous and homozygous mutations?
 Some mutations are slightly faded, what does this mean?
 
@@ -484,7 +484,7 @@ mutations to a handful of SNPs.
 
 Once you have your list, visual inspection of your candidates helps 
 in assessing them further. Have a look at your candidates in ``IGV``, 
-you may want to load ``AS_2.gatk.raw.flag.filtered.vcf``, ``AS_ctrl.gatk.raw.flag.filtered.vcf``, ``AS_2.sort.mkdup.bam`` and ``AS_ctrl.sort.mkdup.bam``. 
+you may want to load ``AS_2.gatk.raw.flag.vcf``, ``AS_ctrl.gatk.raw.flag.vcf``, ``AS_2.sort.dedup.bam`` and ``AS_ctrl.sort.dedup.bam``. 
 
 >Q11. Could you filter out some of your candidates with your visual inspection? Which are you final candidate genes? What was your filtering strategy?
 
@@ -498,6 +498,7 @@ you may want to load ``AS_2.gatk.raw.flag.filtered.vcf``, ``AS_ctrl.gatk.raw.fla
 _Developed by Marcela Dávila, 2010._
 _Modified by Marcela Dávila, 2017._
 _Modified by Marcela Dávila, 2021._
+_Modified by Marcela Dávila, 2023._
 
 
 
