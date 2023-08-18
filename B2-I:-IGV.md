@@ -13,23 +13,23 @@ _Course: HT23 Bioinformatics 2 (SC00038)_
 For this practical, these are the files you will be using:
 
 
-| File type            | DNAseq                                 | RNAseq             |
-|----------------------|----------------------------------------|--------------------|
-| Alignment            | Exome.bam                              | RNAseq.bam         |   
-| Alignment index      | Exome.bam.bai                          | RNAseq.bam.bai     |
-| QC html report       | Exome_fastqc.html                      | RNAseq_fastqc.html |
-| QC stats             | Exome.bam.flagstat, Exome.bam.idxstats | RNAseq.bam.flagstat, RNAseq.bam.idxstats                   |
-| Coverage binary file |                                        | RNAseq.bam.tdf     |
+| File type                | DNAseq                                 | RNAseq             |
+|--------------------------|----------------------------------------|--------------------|
+| ``Alignment``            | Exome.bam                              | RNAseq.bam         |   
+| ``Alignment index``      | Exome.bam.bai                          | RNAseq.bam.bai     |
+| ``QC html report``       | Exome_fastqc.html                      | RNAseq_fastqc.html |
+| ``QC stats``             | Exome.bam.flagstat, Exome.bam.idxstats | RNAseq.bam.flagstat, RNAseq.bam.idxstats                   |
+| ``Coverage binary file`` |                                        | RNAseq.bam.tdf     |
 
 
-* Download the files from the ``/home/teacher1/training/Bioinf2/Visualization``. You find the instructions in our CANVAS page.
+* Download the files from the ``Visualization`` folder, as indicated in the course web platform
 
 
 ## Sequencing quality with FastQC
 
 As we know, [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) provides us with some statistics to do some quality control checks on raw sequencing data. Fortunately, it also can process ``BAM`` files. 
 
-* Start the ``FastQC`` analysis of the ``Exome.bam`` file. This will take a while, so in the meantime have a look at the ``Exome_fastqc.html`` that we already processed for you using the following CMD line:
+* Start the ``FastQC`` analysis of the ``Exome.bam`` file in your computer, this will take a while. In the meantime have a look at ``Exome_fastqc.html``, we processed the same file using the following CMD line:
 
 ```sh
 # generating QC summary
@@ -38,13 +38,13 @@ fastqc -o . Exome.bam
 
 >Q1. What do you think about the quality of the sample? Focus on these statistics: Per base sequence quality, Per sequence quality scores, Per base sequence content, Per base N content, Sequence Length Distribution, Sequence Duplication Levels and Adapter Content
 
-* Have look at ``RNAseq_fastqc.html``.
+* Have look at ``RNAseq_fastqc.html``
 
 >Q2. What do you think about the quality of the sample? Focus on these statistics: Per base sequence quality, Per sequence quality scores, Per base sequence content, Per base N content, Sequence Length Distribution, Sequence Duplication Levels and Adapter Content
 
 <!-- Both are ok. RNAseq has lower sequencing quality but still usable. Typical graphs for both. -->
 
-Once your analysis finishes, have a look and confirm the results.
+Once your analysis finishes, check that your html file is the same as the one provided.
 
 ## Statistics with samtools 
 
@@ -61,7 +61,7 @@ samtools flagstat Exome.bam > Exome.bam.flagstat
 samtools idxstats Exome.bam > Exome.bam.idxstats
 ```
 
-* Open ``Exome.bam.flagstat`` and ``Exome.bam.idxstats`` in a text editor. [Here](http://www.htslib.org/doc/samtools.html) you can find some help to understand what each number/column means.
+* Open ``Exome.bam.flagstat`` and ``Exome.bam.idxstats`` in a text editor. [Here](http://www.htslib.org/doc/samtools.html) you can find some help to understand what each number/column means
 
 >Q3. Which chromosome has more sequencing data? 
 <!-- chr19 covered ~5.36 times ; 100 * 3173460 / 59128983; reads / chr_length -->
@@ -75,7 +75,7 @@ samtools idxstats Exome.bam > Exome.bam.idxstats
 100* 92162/51199021 = 0.18% ; mate mapped to a different chr (mapQ>=5) / total reads
 You could use 110960 from “with mate mapped to a different chr” but some of those have a really low mapping quality.-->
 
-* Investigate ``RNAseq.bam.flagstat`` and ``RNAseq.bam.idxstats``. Although there are better measures for RNAseq data, we still have a nice overview of the alignment process. 
+* Investigate ``RNAseq.bam.flagstat`` and ``RNAseq.bam.idxstats``. Although there are better measures for RNAseq data, we still have a nice overview of the alignment process
 
 
 Now let's visualize the alignment files!
@@ -84,23 +84,24 @@ Now let's visualize the alignment files!
 
 [IGV](https://software.broadinstitute.org/software/igv/) is a high-performance, easy-to-use, interactive tool for the visual exploration of genomic data. 
 
-* Open ``IGV`` in your local computer. <br> 
+* Open ``IGV`` in your local computer<br> 
    [Here](https://software.broadinstitute.org/software/igv/UserGuide) you can find some documentation in case you need it.
     
-  * In the **Tool bar** make sure ``hg19`` is loaded.
-  * In the **Menu bar** go to ``File -> Load from file`` and choose ``Exome.bam`` file.<br> 
+  * In the **Tool bar** make sure ``hg19`` is loaded
+  * In the **Menu bar** go to ``File -> Load from file`` and choose ``Exome.bam`` file<br> 
      _NOTE: Remember that you need the indexed BAM file in the same location!_
 
-* In the the **Search box**, type ``chr10:76,150,047-76,163,384``. <br>
-  This will zoom in to that specific position.
+* In the the **Search box**, type ``chr10:76,150,047-76,163,384`` 
+* Click ``Go``<br>
+  This will zoom in to that specific position
 
-As you can remember the **Exome.bam track** displays all the reads aligned to this position in the hg19 genome. And the **Exome.bam coverage track** displays the coverage (the sum of all the reads).
+As you can remember the **Exome.bam track** displays all the reads aligned to this position in the hg19 genome, while the **Exome.bam coverage track** displays the coverage (the sum of all the reads).
 
 >Q5. Which gene are we looking at? specifically which exons?
 
 <!--ADK, exons 5 and 6-->
 
-Hover over or click on one of the reads. You will see a window with read information including read name, mapping quality (MAPQ), position where the read is mapped, how different parts of the read is mapped (important when looking for structural variants), information where the mate is mapped etc. You can toggle off an on this feature by clicking the yellow speech bubble.       
+Hover over or click on one of the reads. You will see a window with read information including read name, mapping quality (MAPQ), position where the read is mapped, how different parts of the read is mapped (important when looking for structural variants), information where the mate is mapped etc. You can toggle off an on this feature by clicking the yellow speech bubble (in the **Tool bar**).       
 
 ### Alignment Customization 
 
@@ -118,19 +119,19 @@ By right clicking in the **alignment track** you will find different options:
 Move around the alignment as you try these options, not all the characteristics can be seen in the same location:
 
 - ``insert size`` - the length of DNA/RNA between the adapters, includes read1, read2 and the inner 
-distance.<br>
-     * **red** reads indicates inferred insertion site larger than expected.<br>
-     * **blue** read indicates inferred insertion site smaller than expected.
+distance<br>
+     * **red** reads indicates inferred insertion site larger than expected<br>
+     * **blue** read indicates inferred insertion site smaller than expected
 
 - ``read strand`` - the mapping orientation of the read<br>
     * **red/pink** indicates reads in positive strand 5'->3', and <br>
-    * **blue/purple** the negative strand.
+    * **blue/purple** the negative strand
 
-- ``first-of-pair stand``- useful for directional RNA libraries.<br> 
+- ``first-of-pair stand``- useful for directional RNA libraries<br> 
     * **red/pink** shows the read or read pair with forward read first and <br>
-    * **blue/purple** for read and read pairs with reverse read first.
+    * **blue/purple** for read and read pairs with reverse read first
 
-- ``view as pairs``- Link pairs together displayed with a band connecting them.      
+- ``view as pairs``- Link pairs together displayed with a band connecting them    
 
 >Q6. Find a region with a read displaying an insert size larger than expected. Take a screenshot with the read pair linked. Hint: Remember to browse the alignment.
 <!--chr7:134,641,572-134,660,775 -->
@@ -146,7 +147,7 @@ As you have noted, you need to zoom in quite a bit in order to see any alignment
 
 This will create a ``tdf`` file, a pre-processed file for faster display. 
 
-* Load ``Exome.bam.tdf`` once you have it. 
+* Load ``Exome.bam.tdf`` once you have it
 
 Now if you zoom out, you will be able to identify regions with coverage.
 
@@ -203,7 +204,7 @@ Alternative splicing is a process during gene expression that allows a single ge
 ### Gapped alignment
 
 * Now load ``RNAseq.bam`` and ``RNAseq.bam.tdf``
-* Adjust the height for the **tdf tracks**. <br>
+* Adjust the height for the **tdf tracks** <br>
   This is useful when you want to compare the coverage of several samples:
   * Select both tracks 
   * ``right-click`` on one of them
@@ -236,7 +237,7 @@ Let's look a the **splice junctions track** (if you don't already see it):
 
 This track is a visual representation of breaks in read coverage due to splice junctions:<br>
 * **red** junctions are on the plus strand and 
-* **blue** on the negative strand. 
+* **blue** on the negative strand
 
 The thickness is proportional with the number of reads spanning a given splice junction. Click on a specific splice junction to see information about how many reads spanning this specific junction.  
 
