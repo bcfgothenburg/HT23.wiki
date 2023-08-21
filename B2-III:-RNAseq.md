@@ -49,7 +49,7 @@ multiqc --filename multiqc_report_Raw_data \ # output filename
     --title Raw_data                       \ # title in the html file
     .                                        # output directory
 ```
-Open ``multiqc_report_Raw_data.html`` in your web browser.
+* Open ``multiqc_report_Raw_data.html`` in your web browser.
 
 >Q1. What are your conclusions about the quality of the sequencing?
 
@@ -83,7 +83,7 @@ trim_galore --paired       \ # processes the data as paired-end files (both read
 multiqc --filename multiqc_report_Trimmed_data --title Trimmed_data .                    
 ```
 
-Open the report file from the trimmed data multiqc_report_Trimmed_data.html.
+* Open the report file from the trimmed data ``multiqc_report_Trimmed_data.html``.
 
 >Q2. How many reads were trimmed? If you didn't use the Universal Illumina adapter, how would you specify your adapter in the command line above? _Hint: Look in the manual page for TrimGalore!_
 
@@ -105,34 +105,69 @@ To trim my adapter I would need to add -a MY_ADAPTER in the cmd line
 
 ## Mapping (STAR, samtools, MultiQC)
 	
-Now that we have a good quality dataset, we need to align the reads to the reference genome. There are several short
+Now that we have a good quality dataset, we need to align the reads to the reference genome. To make it easier for us to look at the results, we can replace the name of the sample (which now uses the ``Run Accession``) with the ``ID``:
+
+```sh
+# Example of the command used to replace the sample names
+mv ERR1523942_1.fastq.gz_trimming_report.txt Ctrl1_1_val_1.fq.gz
+mv ERR1523942_2.fastq.gz_trimming_report.txt Ctrl1_1_val_2.fq.gz
+```
+
+There are several short
 read aligners that can handle the non-contiguous transcript structure of RNAseq experiments. Here we will be 
-using [STAR](https://github.com/alexdobin/STAR):
+using [STAR](https://github.com/alexdobin/STAR). The basic workflow includes 2 steps: 1) Generating the genome indexes (which is done only once) and 2) Mapping the reads to the genome.
+
 
 ```sh
-STAR --genomeDir Genome_StarIndex_2.4.0f \
-   --readFilesIn Ctrl1_1_val_1.fq Ctrl1_2_val_2.fq \
-   --outFileNamePrefix Ctrl1 \
-   --sjdbGTFfile Homo_sapiens.GRCh37.75.gtf
+# generating genome indexes with basic options
+STAR --runMode genomeGenerate                              \ # to run the genome indices generation job
+    --genomeDir /db/STARIndex/2.7.4a                       \ # directory where the genome is stored
+    --genomeFastaFiles /db/Homo_sapiens/Ensembl/GRCh37     \ # genome reference sequence
+    --sjdbGTFfile db/Homo_sapiens/Ensembl/GRCh37/genes.gtf \ # transcript annotation in GTF format
+    --runThreadN 10                                        \ # number of threads to be used
+
+# mapping trimmed reads with default parameters for one sample
+STAR --genomeDir /db/STARIndex/2.7.4a                       \ # directory where the indexes are stored
+    --readFilesIn  Ctrl1_1_val_1.fq Ctrl1_2_val_2.fq        \ # input fastq files
+    --readFilesCommand gunzip -c                            \ # to uncompress the fastq files
+    --outFileNamePrefix Ctrl1/Ctrl1                         \ # output directory
+    --sjdbGTFfile /db/Homo_sapiens/Ensembl/GRCh37/genes.gtf \ # transcript annotation in GTF format
+    --runThreadN 10                                         \ # number of threads to be used
+    --outSAMtype BAM SortedByCoordinate                       # output alignment format
 ```
 
-Creating statistics of the alignments will help us to assess the data. ``samtools`` is a suite of programs 
-for interacting with high-throughput sequencing data, and can help us with this. First we sort the files, then
-we index them and then we create the statistic files. We can then gather the info with ``MultiQC``:
+Creating statistics of the alignments will help us to assess the data. We can use ``samtools``, a suite of programs 
+for interacting with high-throughput sequencing data, to generate overall statistics and then use [RSeQC](http://rseqc.sourceforge.net/), a program consisting of multiple python scripts, to evaluate in more detail some aspects of the data. Then we can then gather the info with ``MultiQC``:
 
 ```sh
-samtools sort -T ERR1523942 -o ERR1523942.sort.bam ERR1523942_Aligned.out.sam
-samtools index Ctrl1.sort.bam
-samtools flagstat Ctrl1.sort.bam > Ctrl1.sort.flagstat
-samtools idxstats Ctrl1.sort.bam > Ctrl1.sort.idxstats
-multiqc .
+# calculating simple statistics
+samtools flagstat Ctrl1Aligned.sortedByCoord.out.bam > Ctrl1Aligned.sortedByCoord.out.bam.flagstat
+samtools idxstats Ctrl1Aligned.sortedByCoord.out.bam > Ctrl1Aligned.sortedByCoord.out.bam.idxstats
+
+# calculating how mapped reads were distributed over genome feature
+read_distribution.py --input-file Ctrl1Aligned.sortedByCoord.out.bam \ # alignment file
+    --refgene /db/hg19_Ensembl_gene.bed                              \ # Reference gene model in bed format
+    > Ctrl1Aligned.sortedByCoord.out.bam.distribution                  # output file name
+
+# inferring which protocol was used: unstranded, stranded or reverse stranded
+infer_experiment.py --input-file Ctrl1Aligned.sortedByCoord.out.bam \ # alignment file
+    --refgene /db/hg19_Ensembl_gene.bed                             \ # Reference gene model in bed format
+    > $i.infer_experiment                                             # output file name
+
+# calculating the coverage over the gene body
+geneBody_coverage.py 
+    --input Ctrl1Aligned.sortedByCoord.out.bam, Ctrl2Aligned.sortedByCoord.out.bam, ..., \ #all alignment files to analyze 
+    --refgene /db/hg19_Ensembl_gene.bed                                                  \ # Reference gene model in bed format
+    --out-prefix rnaseq                                                                  \ # output file name
+    --format png                                                                           # output format
+
+# running multiqc to gather all html reports
+multiqc --filename multiqc_report_Aligned_data --title Aligned_data .
 ```
 
-Open ``multiqc_report_alignment.html`` in your web browser.
+* Open ``multiqc_report_Aligned_data.html`` in your web browser.
 
->Q3. Have all the reads been mapped to the reference genome?
-	
-
+>Q3. Have all the reads been mapped to the reference genome? Which feature has the most reads, does that correlate with the type of sequencing we have? Is it a stranded library? Do you think we have a problem with fragmentation? 
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -144,7 +179,16 @@ most of them >90%
 
 ## Alignment visualization (IGV)
 
-Open ``IGV`` and load the following files, select a sample and a control:
+Remember that a tiled data file file (``.tdf``) is a binary file that contains data that has been pre-processed for faster display in IGV.
+We generated the ``tdf`` files for all the samples with this command:
+
+```sh
+# generating tdf files
+igvtools count                                                           \ # tool used
+     Ctrl1Aligned.sortedByCoord.out.bam                                  \ # input filename
+     Ctrl1Aligned.sortedByCoord.out.tdf                                  \ # output filename
+     /db/Homo_sapiens/Ensembl/GRCh37/Sequence/WholeGenomeFasta/genome.fa \ # path to the genome file
+```
 
 | Type of file     | File name          |
 |------------------|--------------------|
@@ -153,8 +197,8 @@ Open ``IGV`` and load the following files, select a sample and a control:
 |Sample tdf        | VLX.sort.bam.tdf   |
 |Control tdf       | CtrlX.sort.bam.tdf |
 	
-Right-click in the ``Annotation track`` to see all known/annotated splice forms.
-Try the ``view-as-pairs`` option.
+* Right-click in the ``Annotation track`` to see all known/annotated splice forms.
+* Try the ``view-as-pairs`` option.
 
 >Q4. Are the benefits using a “splice-junction-aware” aligner such as STAR visible? How many transcript isoforms are known (in RefSeq) for the BRCA1 gene? Do all of them seem to be expressed in this sample? 
 
@@ -174,7 +218,7 @@ since all of them overlap.
 
 </details><br>-->
 
-Color the alignment by ``First of pair strand``
+* Color the alignment by ``First of pair strand``
 
 >Q5. Is this dataset “stranded” or “unstranded”? 
 
@@ -188,7 +232,9 @@ Reverse stranded
 </details><br>-->
 
 
-Right-click in the ``tdf track``. Select ``Set Data Range`` and set ``Max`` to 10000.
+* Right-click in the ``tdf track``
+* Select ``Set Data Range``
+* Set ``Max`` to 10000.
 
 >Q6. Are there any genes with exceptional expression level? Which ones? Are they annotated? What kind of genes are they?
 
@@ -201,12 +247,17 @@ A handful. They are not annotated and they might be ncRNAs
 
 </details><br>-->
 
-Zoom in one of these genes.
-<br>On the tool bar, find and click the ``Define a Region of Interest`` icon. 
-<br>In the data panel, click at the start of the gene and then at the end of the gene. You will see a red line. <br>``Right-click`` on the red line and select ``Copy sequence`` (now you have the sequence in the clipboard). 
-<br>Try to annotate the sequence by using for instance [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE_TYPE=BlastSearch).
+* Zoom in one of these genes
+* In the tool bar
+   * Click the ``Define a Region of Interest`` icon 
+* In the data panel
+   * Click at the start of the gene and then at the end of the gene<br
+     You will see a red line
+   * ``Right-click`` on the red line 
+   * Select ``Copy sequence`` (now you have the sequence in the clipboard) 
+* Try to annotate the sequence by using for instance [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE_TYPE=BlastSearch).
 
->Q7. Could you annotate the sequence?
+>Q7. Could you annotate the sequence? what is it?
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -228,16 +279,15 @@ It depends on what we want to quantify
 ```
 </details><br>-->
 
-This command line summarizes the data at the gene level by simply 
-counting the number of reads (or read pairs) mapped to the exons of each gene:
+[featureCounts](https://subread.sourceforge.net/) is a program for counting reads to genomic features such as genes, exons, promoters and genomic bins. It is quicker than other tools and it can generate a matrix on the go, which would be the input to the ``Differential expression`` analysis: 
 
-```
-htseq-count \
-   -f bam \
-   -r pos \
-   -q \
-   -s reverse \
-   Ctrl1.sort.bam Homo_sapiens.GRCh37.75.gtf > Ctrl1.counts
+```sh
+featureCounts -p                                                              \ # indicative that we are using paired-end data
+    -s 2                                                                      \ # library strandness: reverse
+    -t exon                                                                   \ # feature to count
+    -a /db/Homo_sapiens/Ensembl/GRCh37/genes.gtf                              \ # transcript annotation 
+    -o VL.counts                                                              \ # output file name
+    Ctrl1Aligned.sortedByCoord.out.bam Ctrl2Aligned.sortedByCoord.out.bam ... \ # alignment files 
 ```
 >Q9. Why are using ``reverse`` as strand-specific assay?
 
@@ -250,12 +300,28 @@ the purple should indicate reverse, but in this case is reversed.
 ```
 </details><br>-->
 
-Now, we gather all the counts in a single file, ``geneCounts.txt``, where non-expressed genes (genes where all samples have 1 or less counts) were taken out. This is the 
-input we will need for the DE analysis.
-
-Have a look at the file.
+* Have a look at the ``VL.counts`` file, you can directly open in excel
 
 >Q10. Can you identify any DE gene? Is it possible to make any comparison among samples with count data?
+
+* Modify the file so you only have columns with the sample name (``Geneid``) and sample counts (8 columns)
+* Save it as ``geneCounts.txt`` <br>
+  The file should have 63678 rows and should look like:
+
+```
+Geneid          Ctrl1   Ctrl2   Ctrl3   Ctrl4   Ctrl5   VL1     VL2     VL3
+ENSG00000223972 0       16      17      20      9       1       0       0
+ENSG00000227232 672     579     389     817     376     324     307     540
+ENSG00000243485 0       0       0       0       0       0       0       0
+ENSG00000237613 0       0       0       0       0       0       0       0
+ENSG00000268020 0       0       0       0       0       0       0       0
+ENSG00000240361 0       0       0       0       0       0       0       0
+ENSG00000186092 0       0       0       0       0       0       0       0
+ENSG00000238009 32      19      11      16      31      12      0       7
+ENSG00000239945 0       0       0       0       0       0       0       0
+ENSG00000233750 1       0       0       1       0       0       0       0
+ENSG00000237683 3378    4094    5367    6282    6878    3840    759     2216
+```
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -274,10 +340,10 @@ you should never compare raw counts.
 
 ## A note on normalization
 
- There are different methods to quantify genes, and there has been a lot of debate as to which is the best one.
+There are different methods to quantify genes, and there has been a lot of debate as to which is the best one.
 [Here](http://www.rna-seqblog.com/rpkm-fpkm-and-tpm-clearly-explained/) you can find an attempt to clarify some terms.
 
->Q11. What would you say is the best counting method? RPKM, FKPM, TPM? Why?
+>Q11. In your opinion, which is the best counting method? RPKM, FKPM, TPM? Why?
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -290,7 +356,7 @@ And it is the one that big databases are using as standard measurement
 
 ## DE analysis (DESeq2)
 
-There are many software packages for differential expression analysis of RNA-seq data. Several tools, such as ``DESeq2`` and ``edgeR``, start from read counts per gene and use the discrete nature of the daata to do statistical tests appropriate for this kind of data.
+There are many software packages for differential expression analysis of RNA-seq data. Several tools, such as ``DESeq2`` and ``edgeR``, start from read counts per gene and use the discrete nature of the data to do statistical tests appropriate for this kind of data.
 
 Here you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution.
 
@@ -298,9 +364,21 @@ Start ``R`` in your local computer.
 
 Select your working directory (where you have the ``geneCounts.txt`` file) by clicking: ``Session -> Set Working Directory -> Choose directory``
 
-> Copy/paste the following code but try to understand what each line is doing
+> Most of the code is copy/paste. Modify when asked, this will be indicated in CAPITAL letters
 
-Load the following libraries:
+Install these libraries (if you already have them, go ahead and load them):
+```r
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("DESeq2")
+BiocManager::install("AnnotationDbi")
+BiocManager::install("org.Hs.eg.db")
+install.packages('pheatmap')
+```
+
+
+Load the libraries:
 
 ```r
 library(DESeq2)
@@ -308,48 +386,55 @@ library(pheatmap)
 library(AnnotationDbi)
 library(org.Hs.eg.db)
 ```
-Let's define the metadata for our samples, this will set the colors to be displayed in our graphs and define the grouping for the analysis:
-
-```r
-# Defining the sample names 
-sampleNames <- c("Ctrl1", "Ctrl2", "Ctrl3", "Ctrl4", "Ctrl5", "VL1", "VL2", "VL3")
-
-# Defining the sample grouping
-conditionNames <- data.frame(condition = c("Ctrl", "Ctrl", "Ctrl", "Ctrl", "Ctrl", "VL", "VL", "VL"))
-
-# Defining the Control and the Visceral Leishmaniasis group for plotting
-annotation_col <- data.frame(
-  Type = c("Ctrl", "Ctrl", "Ctrl", "Ctrl", "Ctrl", "VL", "VL", "VL")
-)
-
-# Defining the colors by group for plotting 
-annotation_colors <- list(
-  Type = c(Ctrl="cadetblue2", VL="deeppink3")
-)
-
-rownames(annotation_col) = sampleNames
-```
-
-Now we load the gene counts:
+Now, load the gene counts:
 
 ```r
 # Reading the sample information 
 counts <- read.table("geneCounts.txt", 
-                     header=TRUE, 
-                     row.names=1, 
-                     sep="\t", 
-                     as.is=TRUE)
+                     header    = TRUE, 
+                     row.names = 1, 
+                     sep       = "\t", 
+                     as.is     = TRUE)
 head(counts)
+
+# Displaying the dimensions of the data
+dim(counts)
 ```
 
-And construct the main data object. The ``DESeqDataSetFromMatrix`` function constructs a DESeq2 data set object. This  integrates the counts, the samples description and the experimental design:
+Let's define the metadata for our samples. This will set the colors to be displayed in our graphs and define the grouping for the analysis:
+
+```r
+# Defining the sample names 
+sampleNames <- colnames(counts)
+sampleNames
+
+# Defining the sample grouping
+conditionNames <- data.frame(condition = c(rep("ADD_A_NAME_FOR_THE_CONTROLS",5), rep("ADD_A_NAME_FOR_THE_VL_SAMPLES",3)))
+conditionNames
+
+# Defining the Control and the Visceral Leishmaniasis group for plotting
+annotation_col <- data.frame(
+  Type = c(rep("ADD_THE_SAME_NAME_FOR_THE_CONTROLS",5), rep("ADD_THE_SAME_NAME_FOR_THE_VL_SAMPLES",3))
+)
+annotation_col
+
+# Defining the colors by group for plotting 
+annotation_colors <- list(
+  Type = c(ADD_THE_SAME_NAME_FOR_THE_CONTROLS="ADD_A_COLOR_NAME", ADD_THE_SAME_NAME_FOR_THE_VL_SAMPLES="ADD_A_COLOR_NAME")
+)
+annotation_colors
+
+rownames(annotation_col) = sampleNames
+```
+
+Now we need to construct the main data object. The ``DESeqDataSetFromMatrix`` function constructs a DESeq2 data set object. This integrates the counts, the samples description and the experimental design:
  
 ```r
 # Creating the DESeqDataSet
-dds <- DESeqDataSetFromMatrix(countData=counts, 
-                              colData=conditionNames, 
-                              design =~condition)
-head(dds)
+dds <- DESeqDataSetFromMatrix(countData = counts, 
+                              colData   = conditionNames, 
+                              design    =~ condition)
+dds
 ```
 
 One of the first things that we need to do is to assess the overall similarity between the samples. We can create a PCA plot:
@@ -371,12 +456,12 @@ sampleDistMtx <- as.matrix(sampleDist)
 
 # Plotting the distances
 pheatmap(sampleDistMtx, 
-         cluster_rows=sampleDist, 
-         cluster_cols=sampleDist, 
-         main="Sample distances", 
-         fontsize_row=12, 
-         annotation_col=annotation_col, 
-         annotation_colors=annotation_colors)
+         cluster_rows      = sampleDist, 
+         cluster_cols      = sampleDist, 
+         main              = "ADD_A_TITLE", 
+         fontsize_row      = 12, 
+         annotation_col    = annotation_col, 
+         annotation_colors = annotation_colors)
 ```
 
 >Q12. Is the clustering consistent with our different groups? 
@@ -423,23 +508,33 @@ Remember that since we are doing a lot of tests, as many as genes in our experim
 ```r
 # Padjusted histogram
 
-breaks=INSERT_A_NUMBER_HERE
-color=INSERT_A_COLOR_HERE
-borderColor=INSERT_A_BODER_COLOR_HERE
+breaks      = ADD_A_NUMBER
+color       = ADD_A_COLOR
+borderColor = ADD_A_BODER_COLOR
 
 hist(res$padj, 
-     breaks=breaks, 
-     col=color, 
-     border=borderColor,  
-     main="VL_vs_Ctrl", 
-     xlab="padj")
+     breaks = breaks, 
+     col    = color, 
+     border = borderColor,  
+     main   = "ADD_A_TITLE", 
+     xlab   = "ADD_X_LABEL")
+
+# log2FoldChange histogram
+
+hist(res$log2FoldChange, 
+     breaks = breaks, 
+     col    = color, 
+     border = borderColor,  
+     main   = "ADD_A_TITLE", 
+     xlab   = "ADD_X_LABEL")
 
 # MA-plot
 
-foldChangeLimit=INSERT_THE_Y_LIMIT_VALUE_HERE
+foldChange_yLimit=ADD_FOLDCHANGE_VALUE_BASED_ON_THE_PREVIOUS_GRAPH
+
 plotMA(res, 
-       main="VL_vs_Ctrl", 
-       ylim=c(-foldChangeLimit,foldChangeLimit))
+       main = "ADD_TITLE", 
+       ylim = c(-foldChange_yLimit, foldChange_yLimit))
 ```
 
 >Q14. What does the histogram tell you? What are the highest and lowest fold changes (approx) found in our dataset?
@@ -483,7 +578,9 @@ nrow(res)
 We can now explore our data a little bit more. We can focus on genes that are significant according to some criteria: false discovery rate (FDR) or log fold change. For example, we can filter the results so that 1% are expected to be false positives (genes with no actual difference in expression):
 
 ```r
-padjusted=INSERT_PADJ_THRESHOLD_HERE
+#  selecting statistically significant genes
+padjusted = ADD_PADJ_THRESHOLD
+
 res_sig <- res[ which(res$padj < padjusted), ]
 res_sig
 ```
@@ -501,7 +598,8 @@ nrow(res_sig)
 To see the top 20 most upregulated genes:
 
 ```r
-top=INSERT_NUMBER_HERE
+# selecting top genes to show 
+top = ADD_NUMBER_OF_GENES_TO_SHOW
 
 print(as.matrix(res_sig[ order(res_sig$log2FoldChange, decreasing=TRUE),][1:top,]))
 ```
@@ -530,10 +628,10 @@ sig2heatmap_Mean <- sig2heatmap - rowMeans(sig2heatmap)
 
 # Plotting
 pheatmap(sig2heatmap_Mean, 
-         main="VL_vs_Ctrl Significant DE genes (0.01)", 
-         annotation_col=annotation_col, 
-         annotation_colors=annotation_colors, 
-         show_rownames=FALSE)
+         main              = "ADD_TITLE", 
+         annotation_col    = annotation_col, 
+         annotation_colors = annotation_colors, 
+         show_rownames     = FALSE)
 ```
 
 >Q19.  What does the heatmap tell you?
@@ -551,7 +649,7 @@ You can of course plot the top 20 most significant genes:
 
 ```r
 # Selecting the top 20 genes based on adjusted pvalue
-res_top <-res_sig[order(res_sig$padj),][1:top,]
+res_top <- res_sig[order(res_sig$padj),][1:top,]
 
 # Selecting the rlog-transformed counts of the DE genes
 top2heatmap <- assay(rld)[rownames(assay(rld))%in%rownames(res_top),]
@@ -561,9 +659,9 @@ top2heatmap_Mean <- top2heatmap - rowMeans(top2heatmap)
 
 # Plotting
 pheatmap(top2heatmap_Mean, 
-         main="VL_vs_Ctrl Significant DE genes (0.01)", 
-         annotation_col=annotation_col, 
-         annotation_colors=annotation_colors)
+         main              = "ADD_TITLE", 
+         annotation_col    = annotation_col, 
+         annotation_colors = annotation_colors)
 ```
 
 >Q20. What can you conclude from this heatmap?  Are the plotted genes in your top 20 most up/down regulated list? 
@@ -630,37 +728,44 @@ No
 Adding different types of identifiers to our significant genes help us to use web-based tools, especially when they require a specific identifier (different to the ones we have for instance). Let's use ``R`` this time! 
 
 ```r
+# mapping ensembl identifier to gene symbols
 res$symbol<-mapIds(org.Hs.eg.db, 
-                   keys = row.names(res), 
-                   column = "SYMBOL", 
+                   keys    = row.names(res), 
+                   column  = "SYMBOL", 
                    keytype = "ENSEMBL")
 res_ann<-res
 head(res_ann)
 
 ```
 
-Now let's save our results to a text file. This file will used later on for the the GO and pathway analyses:
+Now you can save these results as this file can be used in downstream analyses. However we will not use it as we have the results in the same ``R`` session:
 
 ```r
+# saving results as a tab delimited file
 write.table(res_ann, 
-            file="VL_vs_Ctrl_DE.txt", 
-            col.names=TRUE, 
-            row.names=TRUE, 
-            sep="\t", 
-            quote=FALSE, 
-            na="NA")
+            file      = "VL_vs_Ctrl_DE.txt", 
+            col.names = TRUE, 
+            row.names = TRUE, 
+            sep       = "\t", 
+            quote     = FALSE, 
+            na        = "NA")
 ```
 
-You can of course create table for publishing. For example, you can choose the columns you need and format them:
+You can of course create tables for publishing. For example, you can choose the columns you need and format them. For this example we are using the ``kableExtra`` package. Install it and load it if you do not have it:
 
 ```r
+# installing and loading the library
+install.packages("kableExtra")
+library("kableExtra")
+
+# generating a table
 knitr::kable(head(res[c(2,5,6,7)]), caption="Top 10 DE genes in Leishmaniasis")
 ```
 
 
 ## Gene Ontology analysis 
 
-The resulting gene list obtained of DE analysis can be very long and hard to interpret. In order to summarize the lists one could perform a Gene Onlogy analysis (GO). Gene ontologies describes 3 different aspects:  
+The resulting gene list from the DE analysis can be very long and hard to interpret. In order to summarize the genes one could perform a Gene Ontology analysis (GO). Gene ontologies describes 3 different aspects:  
 
 * __Molecular function__ - A molecular process that can be carried out by the action of a single macromolecular machine, usually via direct physical interactions with other molecular entities 
 * __Cellular component__ -  A location, relative to cellular compartments and structures, occupied by a macromolecular machine when it carries out a molecular function
@@ -670,30 +775,25 @@ You can read more about Gene Ontologies [here](http://geneontology.org/docs/onto
 
 In this part of the practical we will use our significant gene list from the differential expression analysis to perform a gene set enrichment analysis to find affected GO terms. 
 
-First lets install the tool, if you don't have it already remove the hash and run the ``BioCManager``, otherwise go directly to loading the package using ``library``.  
+First let's install the tool. If you already have them, just load them:  
 
 ```r
-#BiocManager::install("topGO")
-#BiocManager::install("Rgraphviz")
+# installing libraries
+BiocManager::install("topGO")
+BiocManager::install("Rgraphviz")
+
+# loading libraries
 library(topGO)
 library(Rgraphviz)
-```
-
-First read in the result from the differential expression analysis.  
-
-```r
-# Reading the data
-res<-read.table("VL_vs_Ctrl_DE.txt", header=T, sep="\t")
-head(res)
 ```
 
 We start by generating the ``topgo`` object looking at the ontology ``biological process`` (BP). 
 
 ```r
-# Defining the ontology to use
-ONT="BP"
+# Defining the ontology to use: BP, MF, CC
+ONT = "BP"
 
-# Creating the dataset
+# Creating the dataset with padj<0.01
 res_GO <- new("topGOdata", 
               description = "Leishmaniasis project", 
               ontology    = ONT, 
