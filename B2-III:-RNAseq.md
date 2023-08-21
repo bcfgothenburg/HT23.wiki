@@ -76,8 +76,8 @@ trim_galore --paired       \ # processes the data as paired-end files (both read
     --length 40            \ # discards reads that became shorter than the set length
     --fastqc               \ # runs FastQC on the trimmed set
     -o trim_galore         \ # sets the output directory
-    ERR1523942_1.fastq.gz  \ # Read 1 file
-    ERR1523942_2.fastq.gz    # Read 2 file
+    Ctrl1_1.fastq.gz  \ # Read 1 file
+    Ctrl_2.fastq.gz    # Read 2 file
 
 # running multiqc to gather all html reports
 multiqc --filename multiqc_report_Trimmed_data --title Trimmed_data .                    
@@ -105,15 +105,7 @@ To trim my adapter I would need to add -a MY_ADAPTER in the cmd line
 
 ## Mapping (STAR, samtools, MultiQC)
 	
-Now that we have a good quality dataset, we need to align the reads to the reference genome. To make it easier for us to look at the results, we can replace the name of the sample (which now uses the ``Run Accession``) with the ``ID``:
-
-```sh
-# Example of the command used to replace the sample names
-mv ERR1523942_1.fastq.gz_trimming_report.txt Ctrl1_1_val_1.fq.gz
-mv ERR1523942_2.fastq.gz_trimming_report.txt Ctrl1_1_val_2.fq.gz
-```
-
-There are several short
+Now that we have a good quality dataset, we need to align the reads to the reference genome. There are several short
 read aligners that can handle the non-contiguous transcript structure of RNAseq experiments. Here we will be 
 using [STAR](https://github.com/alexdobin/STAR). The basic workflow includes 2 steps: 1) Generating the genome indexes (which is done only once) and 2) Mapping the reads to the genome.
 
