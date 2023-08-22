@@ -75,7 +75,21 @@ You will follow the typical steps in the preprocessing of scRNAseq data for down
 
 ## Read data
 
-First load the following libraries:
+First install the following libraries (if you already have them just load them):
+
+```r
+library(Seurat)if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("scRNAseq")
+BiocManager::install("ensembldb")
+BiocManager::install("scater")
+
+install.packages("dplyr")
+install.packages('Seurat')
+```
+
+The, load them:
 
 ```r
 library(dplyr)
@@ -88,7 +102,7 @@ library(scater)
 Now we can load the mammary epithelial cell counts from the ``scRNAseq package`` in R:
 
 ```r
-#Obtain scRNAseq data for all samples in Bach et. al 2017
+# Obtain scRNAseq data for all samples in Bach et. al 2017
 sce <- BachMammaryData(samples= c("NP_1", "NP_2", "G_1", "G_2", "L_1", "L_2", "PI_1", "PI_2"))
 sce
 ```
@@ -131,7 +145,9 @@ rownames(sce) <- paste0(rowData(sce)$Symbol, ".", rowData(sce)$Ensembl)
 head(rownames(sce))
 
 # Convert SingleCellExperiment object to SeuratObject
-sce.to.seurat <- as.Seurat(sce, counts = "counts", data = "logcounts")
+sce.to.seurat <- as.Seurat(sce, 
+                           counts = "counts", 
+                           data = "logcounts")
 sce.to.seurat
 
 # Create the standard RNA assay object from your counts
@@ -162,8 +178,14 @@ VlnPlot(sce.to.seurat, features = c("nCount_RNA", "nFeature_RNA", "percent.mt"),
 
 # OPTIONAL
 # If the above seems unclear, the FeatureScatterPlot is another way to visualize the QC metrics
-FeatureScatter(sce.to.seurat, feature1 = "nCount_RNA", feature2 = "percent.mt")
-FeatureScatter(sce.to.seurat, feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
+
+FeatureScatter(sce.to.seurat, 
+               feature1 = "nCount_RNA", 
+               feature2 = "percent.mt")
+
+FeatureScatter(sce.to.seurat, 
+               feature1 = "nCount_RNA", 
+               feature2 = "nFeature_RNA")
 ```
 
 >Q3. What does the percentage of mitochondrial reads tell you about the cell?
@@ -213,7 +235,9 @@ sceDataSubset <- subset(sce.to.seurat,
                         )
 sceDataSubset
 
-VlnPlot(sceDataSubset, features = c("nCount_RNA", "nFeature_RNA", "percent.mt"), ncol = 3)
+VlnPlot(sceDataSubset, 
+        features = c("nCount_RNA", "nFeature_RNA", "percent.mt"), 
+        ncol = 3)
 ```
 
 >Q6. Why do we want to remove potential outliers?
@@ -245,7 +269,9 @@ Once we have removed unwanted cells we next normalize the data:
 sceDataSubset[["originalexp"]]@data[8:18,1:5]
 
 # The default values are provided here for clarity
-sceDataSubset <- NormalizeData(sceDataSubset, normalization.method = "LogNormalize", scale.factor = 10000)
+sceDataSubset <- NormalizeData(sceDataSubset, 
+                               normalization.method = "LogNormalize", 
+                               scale.factor = 10000)
 
 # Normalized values 
 sceDataSubset[["originalexp"]]@data[8:18,1:5]
@@ -259,14 +285,20 @@ In order to shrink the data further for downstream analysis and highlight biolog
 however, different methods can be useful depending on the research question:
 
 ```r
-sceDataSubset <- FindVariableFeatures(sceDataSubset, selection.method = "vst", nfeatures = 2000)
+sceDataSubset <- FindVariableFeatures(sceDataSubset, 
+                                      selection.method = "vst", 
+                                      nfeatures = 2000)
 
 # Identify the 10 most highly variable genes
 top10 <- head(VariableFeatures(sceDataSubset), 10)
 top10
 
 # plot variable features with labels
-LabelPoints(plot = VariableFeaturePlot(sceDataSubset), points = top10, repel = TRUE, xnudge = -2, ynudge = -2)
+LabelPoints(plot = VariableFeaturePlot(sceDataSubset), 
+            points = top10, 
+            repel = TRUE, 
+            xnudge = -2, 
+            ynudge = -2)
 ```
 
 Make a note of the top10 genes.
@@ -285,7 +317,8 @@ The last step before dimensional reduction is scaling the data so that the mean 
 variation such as ``SCTransform`` but the basic ``ScaleData`` function is used for simplicity.
 
 ```r
-sceDataSubset <- ScaleData(sceDataSubset, features=rownames(sceDataSubset))
+sceDataSubset <- ScaleData(sceDataSubset, 
+                           features = rownames(sceDataSubset))
 GetAssayData(sceDataSubset, slot = "scale.data")[8:18,1:5]
 ```
 
@@ -300,7 +333,8 @@ The first step in reducing the dimensionality of your data is a PCA using the va
 # Current reductions
 sceDataSubset@reductions
 
-sceDataSubset <- RunPCA(sceDataSubset, features = VariableFeatures(sceDataSubset))
+sceDataSubset <- RunPCA(sceDataSubset, 
+                        features = VariableFeatures(sceDataSubset))
 
 # Current reductions
 sceDataSubset@reductions
@@ -310,7 +344,10 @@ There are a few ways to visualize the cells and features in the PCA such as ``Vi
 
 ```r
 # Visualize top genes associated with reduction components
-VizDimLoadings(sceDataSubset, dims = 1:4, reduction = "pca", nfeatures = 20)
+VizDimLoadings(sceDataSubset, 
+               dims = 1:4, 
+               reduction = "pca", 
+               nfeatures = 20)
 
 # 2D scatter plot of the dimensional reduction
 DimPlot(sceDataSubset, 
@@ -322,7 +359,11 @@ DimPlot(sceDataSubset,
 # and group.by instead of split.by
 
 # Heatmap featuring cells and genes sorted by their principal component scores
-DimHeatmap(sceDataSubset, dims = 6, cells = 100, balanced = TRUE, ncol = 3)
+DimHeatmap(sceDataSubset, 
+           dims = 6, 
+           cells = 100, 
+           balanced = TRUE, 
+           ncol = 3)
 ```
 
 These visualizations are useful to explore our data and have an idea of how many PCs we need to include for downstream analyses.
@@ -335,7 +376,8 @@ These visualizations are useful to explore our data and have an idea of how many
 Next we need to remove excess noise from too many principal components for later clustering and expression analysis. Besides the methods above, we can visualize significant PCs and rank the PCs in order to determine the appropriate number of dimensions for which to use in further processing. One of the methods to accomplish this is ``ElbowPlot()``:
 
 ```r
-ElbowPlot(sceDataSubset, reduction = "pca")
+ElbowPlot(sceDataSubset, 
+          reduction = "pca")
 ```
 >Q11. According to the ``ElbowPlot``, around which PCs do we see that the majority of true variance is captured?
 
@@ -347,9 +389,18 @@ Finding the true dimensionality of a dataset can be challenging, it is an error 
 # OPTIONAL
 # Perform a statistical based PC ranking
 
-#sceDataSubset <- JackStraw(sceDataSubset, num.replicate = 100, dims = 20)
-#sceDataSubset <- ScoreJackStraw(sceDataSubset, dims = 1:20)
-#JackStrawPlot(sceDataSubset, dims = 1:15, reduction = "pca", xmax = 0.5, ymax = 1)
+#sceDataSubset <- JackStraw(sceDataSubset, 
+                            num.replicate = 100, 
+                            dims = 20)
+
+#sceDataSubset <- ScoreJackStraw(sceDataSubset, 
+                                 dims = 1:20)
+
+#JackStrawPlot(sceDataSubset, 
+               dims = 1:15, 
+               reduction = "pca", 
+               xmax = 0.5, 
+               ymax = 1)
 ```
 
 ## Clustering
@@ -363,8 +414,11 @@ PC=15
 ```r
 PC = <add_your_selected_PC_here>
 
-sceDataSubset <- FindNeighbors(sceDataSubset, dims = 1:PC)
-sceDataSubset <- FindClusters(sceDataSubset, resolution = 0.5)
+sceDataSubset <- FindNeighbors(sceDataSubset, 
+                               dims = 1:PC)
+
+sceDataSubset <- FindClusters(sceDataSubset, 
+                              resolution = 0.5)
 ```
 The ``resolution`` dictates the amount of clusters you want to obtain, values ``above 1.0`` gives you ``more clusters``, while values ``below 1.0`` generates ``less clusters``.
 
@@ -377,15 +431,21 @@ in the dimension space based on the PCs identified previously.
 
 ```r
 # Non-linear reduction
-sceDataSubset <- RunUMAP(sceDataSubset, dims = 1:PC)
-sceDataSubset <- RunTSNE(sceDataSubset, dims = 1:PC)
+sceDataSubset <- RunUMAP(sceDataSubset, 
+                         dims = 1:PC)
+
+sceDataSubset <- RunTSNE(sceDataSubset, 
+                         dims = 1:PC)
 
 # Current reductions
 sceDataSubset@reductions
 
 # Visualize the seurat clusters
-DimPlot(sceDataSubset, reduction = "umap")
-DimPlot(sceDataSubset, reduction = "tsne")
+DimPlot(sceDataSubset, 
+        reduction = "umap")
+
+DimPlot(sceDataSubset, 
+        reduction = "tsne")
 ```
 
 Going back to the [paper](https://www.nature.com/articles/s41467-017-02001-5)
@@ -427,7 +487,11 @@ the transcriptomic profiling of the MEC data.
 As a reminder, let's plot the top 10 most variant genes:
 
 ```r
-LabelPoints(plot = VariableFeaturePlot(sceDataSubset), points = top10, repel = TRUE, xnudge = -2, ynudge = -2)
+LabelPoints(plot = VariableFeaturePlot(sceDataSubset), 
+            points = top10, 
+            repel = TRUE, 
+            xnudge = -2, 
+            ynudge = -2)
 ```
 
 Now, let's visualize where these top features are located within our clusters.
@@ -435,7 +499,8 @@ Now, let's visualize where these top features are located within our clusters.
 ```r
 FeaturePlot(sceDataSubset, 
             features = top10, 
-            ncol=3) + theme_minimal(base_size = 8)
+            ncol=3) + 
+            theme_minimal(base_size = 8)
 ```
 >Q15. How are the genes distributed?
 
@@ -448,19 +513,27 @@ First we can look at all the features that identify ``cluster 1``,
 
 ```r
 # Require a feature to be detected at a minimum percent in either group of cells
-cluster1.markers <- FindMarkers(sceDataSubset, ident.1 = 1, min.pct = 0.25)
-head(cluster1.markers, n = 5)
+cluster1.markers <- FindMarkers(sceDataSubset, 
+                                ident.1 = 1, 
+                                min.pct = 0.25)
+
+head(cluster1.markers, 
+     n = 5)
 ```
 
 
 Let's look at all the markers that define every cluster, but only at the positive markers. This can take a while, so have some coffee/lunch in the meantime:
 
 ```r
-mce.markers <- FindAllMarkers(sceDataSubset, only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.25)
+mce.markers <- FindAllMarkers(sceDataSubset, 
+                              only.pos = TRUE, 
+                              min.pct = 0.25, 
+                              logfc.threshold = 0.25)
 
 mce.markers %>%
     group_by(cluster) %>%
     top_n(n = 2, wt = avg_log2FC)
+
 mce.markers
 ```
 
@@ -472,12 +545,17 @@ It is important to consider the research question when deciding how to visualize
 
 ```r
 # In our dataset, we pasted together the GeneName and EnsemblID so we will need to search for the name in our original dataset from above
-grep("^Krt18.*", rownames(sceDataSubset), value = TRUE, perl = TRUE)
+grep("^Krt18.*", 
+     rownames(sceDataSubset), 
+     value = TRUE, 
+     perl = TRUE)
 
-VlnPlot(sceDataSubset, features = "Krt18.ENSMUSG00000023043")
+VlnPlot(sceDataSubset, 
+        features = "Krt18.ENSMUSG00000023043")
 
 # This same information can be visualized in our cluster map
-FeaturePlot(sceDataSubset, features = "Krt18.ENSMUSG00000023043")
+FeaturePlot(sceDataSubset, 
+            features = "Krt18.ENSMUSG00000023043")
 ```
 
 >Q17. Which cluster(s) appear to show the most expression for this feature? Does that match with the paper?
@@ -490,8 +568,10 @@ mce.markers %>%
     top_n(n = 5, wt = avg_log2FC) -> top5_cluster
 head(mce.markers)
 
-DoHeatmap(sceDataSubset, features = top5_cluster$gene) + NoLegend()+
-    theme(text = element_text(size = 10))
+DoHeatmap(sceDataSubset, 
+          features = top5_cluster$gene) + 
+          NoLegend() +
+          theme(text = element_text(size = 10))
 ```
 
 >Q18. Were you able to identify the same markers as they did in the paper? What could have resulted in these differences?
