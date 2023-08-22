@@ -111,7 +111,7 @@ Let's look a some attributes of the dataset:
 
 * ``dim`` tells you the rows and columns of the dataset
 * ``rownames`` shows the name of the gene that is being quantified
-* ``colnames`` gives the different meta-data (or annotation) we have for each value, in this case we know the **cell**, the **sample** and the **condition**. 
+* ``colData`` gives the different meta-data (or annotation) we have for each value, in this case we know the **Barcode**, the **Sample** and the **Condition**. 
 
 >Q1. How many cells are there in the dataset?
 <!--25806 -->
