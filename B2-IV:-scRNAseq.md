@@ -71,7 +71,7 @@ scRNAseq counts from the standard ``CellRanger pipeline`` will provide you with 
 You will follow the typical steps in the preprocessing of scRNAseq data for downstream analysis and interpreting the quality metrics. There are many single cell RNA data analysis tools available both in and outside of R. Some popular R packages include ``SingleCellExperiment``, ``Monocle``, ``slingshot``, ``scater`` and the current standard for single cell analysis which we will use today is
 [Seurat](https://satijalab.org/seurat/). This practical follows a similar workflow to what is outlined in the [Seurat vignettes](https://satijalab.org/seurat/articles/get_started.html).
 
-> Copy/paste the following code but try to understand what each line is doing
+> Most of the code is copy/paste. Modify when asked, this will be indicated in CAPITAL letters
 
 ## Read data
 
@@ -147,7 +147,7 @@ head(rownames(sce))
 # Convert SingleCellExperiment object to SeuratObject
 sce.to.seurat <- as.Seurat(sce, 
                            counts = "counts", 
-                           data = "logcounts")
+                           data   = "logcounts")
 sce.to.seurat
 
 # Create the standard RNA assay object from your counts
@@ -219,11 +219,11 @@ Run the following code replacing the values you chose under ``# Thresholds``. Re
 
 ```r
 # Thresholds
-# MAX_nFeature = <add_your_threshold_here>
-# MIN_nFeature = <add_your_threshold_here>
-# MAX_nCount   = <add_your_threshold_here>
-# MIN_nCount   = <add_your_threshold_here>
-MAX_percent.mt = <add_your_threshold_here>
+# MAX_nFeature = ADD_YOUR_THRESHOLD
+# MIN_nFeature = ADD_YOUR_THRESHOLD
+# MAX_nCount   = ADD_YOUR_THRESHOLD
+# MIN_nCount   = ADD_YOUR_THRESHOLD
+MAX_percent.mt = ADD_YOUR_THRESHOLD
 
 # Use your suggested thresholds for the QC metrics to subset the data without the unwanted cells.
 sceDataSubset <- subset(sce.to.seurat, 
@@ -237,7 +237,7 @@ sceDataSubset
 
 VlnPlot(sceDataSubset, 
         features = c("nCount_RNA", "nFeature_RNA", "percent.mt"), 
-        ncol = 3)
+        ncol     = 3)
 ```
 
 >Q6. Why do we want to remove potential outliers?
@@ -271,7 +271,7 @@ sceDataSubset[["originalexp"]]@data[8:18,1:5]
 # The default values are provided here for clarity
 sceDataSubset <- NormalizeData(sceDataSubset, 
                                normalization.method = "LogNormalize", 
-                               scale.factor = 10000)
+                               scale.factor         = 10000)
 
 # Normalized values 
 sceDataSubset[["originalexp"]]@data[8:18,1:5]
@@ -287,16 +287,16 @@ however, different methods can be useful depending on the research question:
 ```r
 sceDataSubset <- FindVariableFeatures(sceDataSubset, 
                                       selection.method = "vst", 
-                                      nfeatures = 2000)
+                                      nfeatures        = 2000)
 
 # Identify the 10 most highly variable genes
 top10 <- head(VariableFeatures(sceDataSubset), 10)
 top10
 
 # plot variable features with labels
-LabelPoints(plot = VariableFeaturePlot(sceDataSubset), 
+LabelPoints(plot   = VariableFeaturePlot(sceDataSubset), 
             points = top10, 
-            repel = TRUE, 
+            repel  = TRUE, 
             xnudge = -2, 
             ynudge = -2)
 ```
@@ -319,6 +319,7 @@ variation such as ``SCTransform`` but the basic ``ScaleData`` function is used f
 ```r
 sceDataSubset <- ScaleData(sceDataSubset, 
                            features = rownames(sceDataSubset))
+
 GetAssayData(sceDataSubset, slot = "scale.data")[8:18,1:5]
 ```
 
@@ -345,14 +346,14 @@ There are a few ways to visualize the cells and features in the PCA such as ``Vi
 ```r
 # Visualize top genes associated with reduction components
 VizDimLoadings(sceDataSubset, 
-               dims = 1:4, 
+               dims      = 1:4, 
                reduction = "pca", 
                nfeatures = 20)
 
 # 2D scatter plot of the dimensional reduction
 DimPlot(sceDataSubset, 
         reduction = "pca", 
-        split.by = "Condition")
+        split.by  = "Condition")
 
 # OPTIONAL
 # you can use "Sample" instead of "Condition"
@@ -360,10 +361,10 @@ DimPlot(sceDataSubset,
 
 # Heatmap featuring cells and genes sorted by their principal component scores
 DimHeatmap(sceDataSubset, 
-           dims = 6, 
-           cells = 100, 
+           dims     = 6, 
+           cells    = 100, 
            balanced = TRUE, 
-           ncol = 3)
+           ncol     = 3)
 ```
 
 These visualizations are useful to explore our data and have an idea of how many PCs we need to include for downstream analyses.
@@ -391,16 +392,16 @@ Finding the true dimensionality of a dataset can be challenging, it is an error 
 
 #sceDataSubset <- JackStraw(sceDataSubset, 
                             num.replicate = 100, 
-                            dims = 20)
+                            dims          = 20)
 
 #sceDataSubset <- ScoreJackStraw(sceDataSubset, 
                                  dims = 1:20)
 
 #JackStrawPlot(sceDataSubset, 
-               dims = 1:15, 
+               dims      = 1:15, 
                reduction = "pca", 
-               xmax = 0.5, 
-               ymax = 1)
+               xmax      = 0.5, 
+               ymax      = 1)
 ```
 
 ## Clustering
@@ -412,7 +413,7 @@ PC=15
 -->
 
 ```r
-PC = <add_your_selected_PC_here>
+PC = ADD_YOUR_SELECTED_pc
 
 sceDataSubset <- FindNeighbors(sceDataSubset, 
                                dims = 1:PC)
@@ -487,9 +488,9 @@ the transcriptomic profiling of the MEC data.
 As a reminder, let's plot the top 10 most variant genes:
 
 ```r
-LabelPoints(plot = VariableFeaturePlot(sceDataSubset), 
+LabelPoints(plot   = VariableFeaturePlot(sceDataSubset), 
             points = top10, 
-            repel = TRUE, 
+            repel  = TRUE, 
             xnudge = -2, 
             ynudge = -2)
 ```
@@ -499,7 +500,7 @@ Now, let's visualize where these top features are located within our clusters.
 ```r
 FeaturePlot(sceDataSubset, 
             features = top10, 
-            ncol=3) + 
+            ncol     = 3) + 
             theme_minimal(base_size = 8)
 ```
 >Q15. How are the genes distributed?
@@ -526,8 +527,8 @@ Let's look at all the markers that define every cluster, but only at the positiv
 
 ```r
 mce.markers <- FindAllMarkers(sceDataSubset, 
-                              only.pos = TRUE, 
-                              min.pct = 0.25, 
+                              only.pos        = TRUE, 
+                              min.pct         = 0.25, 
                               logfc.threshold = 0.25)
 
 mce.markers %>%
@@ -548,7 +549,7 @@ It is important to consider the research question when deciding how to visualize
 grep("^Krt18.*", 
      rownames(sceDataSubset), 
      value = TRUE, 
-     perl = TRUE)
+     perl  = TRUE)
 
 VlnPlot(sceDataSubset, 
         features = "Krt18.ENSMUSG00000023043")
