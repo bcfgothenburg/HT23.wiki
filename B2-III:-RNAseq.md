@@ -20,7 +20,7 @@ Throughout the practical, we include the command lines we have used in a linux e
 
 ## The Data
 
-Leishmaniasis, is a disease caused by protozoan parasites of the genus Leishmania and spread by the bite of certain types of sandflies. [Manuela S. L. Nascimento and others (2016)](https://academic.oup.com/jid/article/214/11/1647/2518857?login=true) investigated signature genes during human this infection using RNAseq. The raw data (``fastq`` files) were downloaded from [ENA](http://www.ebi.ac.uk/ena) (European Nucleotide Archive) under the project ``E-MTAB-4902``. 
+Leishmaniasis, is a disease caused by protozoan parasites of the genus Leishmania and spread by the bite of certain types of sandflies. [Manuela S. L. Nascimento and others (2016)](https://academic.oup.com/jid/article/214/11/1647/2518857?login=true) investigated signature genes in human during this infection using RNAseq. The raw data (``fastq`` files) were downloaded from [ENA](http://www.ebi.ac.uk/ena) (European Nucleotide Archive) under the project ``E-MTAB-4902``. 
 
 These are the samples used:
 	
