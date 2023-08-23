@@ -76,8 +76,8 @@ trim_galore --paired       \ # processes the data as paired-end files (both read
     --length 40            \ # discards reads that became shorter than the set length
     --fastqc               \ # runs FastQC on the trimmed set
     -o trim_galore         \ # sets the output directory
-    Ctrl1_1.fastq.gz  \ # Read 1 file
-    Ctrl_2.fastq.gz    # Read 2 file
+    Ctrl1_1.fastq.gz       \ # Read 1 file
+    Ctrl1_2.fastq.gz         # Read 2 file
 
 # running multiqc to gather all html reports
 multiqc --filename multiqc_report_Trimmed_data --title Trimmed_data .                    
@@ -138,18 +138,18 @@ samtools idxstats Ctrl1Aligned.sortedByCoord.out.bam > Ctrl1Aligned.sortedByCoor
 
 # calculating how mapped reads were distributed over genome feature
 read_distribution.py --input-file Ctrl1Aligned.sortedByCoord.out.bam \ # alignment file
-    --refgene /db/hg19_Ensembl_gene.bed                              \ # Reference gene model in bed format
+    --refgene /db/Homo_sapiens/Ensembl/GRCh37/gene.bed               \ # Reference gene model in bed format
     > Ctrl1Aligned.sortedByCoord.out.bam.distribution                  # output file name
 
 # inferring which protocol was used: unstranded, stranded or reverse stranded
 infer_experiment.py --input-file Ctrl1Aligned.sortedByCoord.out.bam \ # alignment file
-    --refgene /db/hg19_Ensembl_gene.bed                             \ # Reference gene model in bed format
+    --refgene /db/Homo_sapiens/Ensembl/GRCh37/gene.bed              \ # Reference gene model in bed format
     > $i.infer_experiment                                             # output file name
 
 # calculating the coverage over the gene body
 geneBody_coverage.py 
-    --input Ctrl1Aligned.sortedByCoord.out.bam, Ctrl2Aligned.sortedByCoord.out.bam, ..., \ #all alignment files to analyze 
-    --refgene /db/hg19_Ensembl_gene.bed                                                  \ # Reference gene model in bed format
+    --input Ctrl1Aligned.sortedByCoord.out.bam, Ctrl2Aligned.sortedByCoord.out.bam, ..., \ # all alignment files to analyze 
+    --refgene /db/Homo_sapiens/Ensembl/GRCh37/gene.bed                                   \ # Reference gene model in bed format
     --out-prefix rnaseq                                                                  \ # output file name
     --format png                                                                           # output format
 
@@ -157,7 +157,7 @@ geneBody_coverage.py
 multiqc --filename multiqc_report_Aligned_data --title Aligned_data .
 ```
 
-* Open ``multiqc_report_Aligned_data.html`` in your web browser.
+* Open ``multiqc_report_Aligned_data.html`` and ``rnaseq.png`` in your web browser.
 
 >Q3. Have all the reads been mapped to the reference genome? Which feature has the most reads, does that correlate with the type of sequencing we have? Is it a stranded library? Do you think we have a problem with fragmentation? 
 
@@ -182,15 +182,9 @@ igvtools count                                                           \ # too
      /db/Homo_sapiens/Ensembl/GRCh37/Sequence/WholeGenomeFasta/genome.fa \ # path to the genome file
 ```
 
-| Type of file     | File name          |
-|------------------|--------------------|
-|Sample alignment  | VLX.sort.bam       |
-|Control alignment | CtrlX.sort.bam     |
-|Sample tdf        | VLX.sort.bam.tdf   |
-|Control tdf       | CtrlX.sort.bam.tdf |
-	
-* Right-click in the ``Annotation track`` to see all known/annotated splice forms.
-* Try the ``view-as-pairs`` option.
+* Select one **Ctrl** and one **VL** sample and load their corresponding ``BAM`` and ``tdf`` files in ``IGV``
+* Right-click in the ``Annotation track`` to see all known/annotated splice forms
+* Try the ``view-as-pairs`` option
 
 >Q4. Are the benefits using a “splice-junction-aware” aligner such as STAR visible? How many transcript isoforms are known (in RefSeq) for the BRCA1 gene? Do all of them seem to be expressed in this sample? 
 
@@ -226,7 +220,7 @@ Reverse stranded
 
 * Right-click in the ``tdf track``
 * Select ``Set Data Range``
-* Set ``Max`` to 10000.
+* Set ``Max`` to 10000
 
 >Q6. Are there any genes with exceptional expression level? Which ones? Are they annotated? What kind of genes are they?
 
@@ -247,7 +241,7 @@ A handful. They are not annotated and they might be ncRNAs
      You will see a red line
    * ``Right-click`` on the red line 
    * Select ``Copy sequence`` (now you have the sequence in the clipboard) 
-* Try to annotate the sequence by using for instance [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE_TYPE=BlastSearch).
+* Try to annotate the sequence by using for instance [BLAST](https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE_TYPE=BlastSearch)
 
 >Q7. Could you annotate the sequence? what is it?
 
@@ -294,7 +288,7 @@ the purple should indicate reverse, but in this case is reversed.
 
 * Have a look at the ``VL.counts`` file, you can directly open in excel
 
->Q10. Can you identify any DE gene? Is it possible to make any comparison among samples with count data?
+>Q10. Can you identify any DE gene? Is it possible to make any comparison among the samples?
 
 * Modify the file so you only have columns with the sample name (``Geneid``) and sample counts (8 columns)
 * Save it as ``geneCounts.txt`` <br>
