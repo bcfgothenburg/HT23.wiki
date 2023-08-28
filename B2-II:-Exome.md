@@ -30,7 +30,7 @@ The data was taken from [Sofou K, Kollberg G, Holmström M, et al. Whole exome s
 |Affected individual 2| AS_2    |
 |Healthy individual   | AS_ctrl |
 
-
+* Download the files from the ``Exome`` folder, as indicated in the course web platform
 
 ## Data quality check (FastQC) 
 
