@@ -252,7 +252,7 @@ A handful. They are not annotated and they might be ncRNAs
 
 </details><br>-->
 
-## Gene quantification (HTSeq)
+## Gene quantification 
 
 Counting reads that map to a gene may sound trivial. [HTseq-count](http://htseq.readthedocs.io/en/master/count.html), a python package that help us to process data from high-throughput sequencing assays, has a nice [figure](https://htseq.readthedocs.io/en/master/_images/count_modes.png) illustrating different cases. 
 
@@ -269,6 +269,7 @@ It depends on what we want to quantify
 
 ```sh
 featureCounts -p                                                              \ # indicative that we are using paired-end data
+    --countReadPairs                                                          \ # Count fragments instead of reads
     -s 2                                                                      \ # library strandness: reverse
     -t exon                                                                   \ # feature to count
     -a /db/Homo_sapiens/Ensembl/GRCh37/genes.gtf                              \ # transcript annotation 
