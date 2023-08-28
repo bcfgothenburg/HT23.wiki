@@ -287,28 +287,21 @@ the purple should indicate reverse, but in this case is reversed.
 ```
 </details><br>-->
 
-* Have a look at the ``VL_geneCounts.txt`` file, you can directly open in excel
+* Have a look at the ``VL.counts`` file, you can directly open in excel
 
 >Q10. Can you identify any DE gene? Is it possible to make any comparison among the samples?
 
-* Modify the file so you only have columns with the sample name (``Geneid``) and sample counts (8 columns)
-* Save it as ``geneCounts.txt`` <br>
-  The file should have 63678 rows and should look like:
+The output format of featurecounts is a tab separated file, first two rows are the command and the header. 
+First column is geneid, columns 2-6 contain additional information. The count information is starting from column 7. 
 
 ```
-Geneid          Ctrl1   Ctrl2   Ctrl3   Ctrl4   Ctrl5   VL1     VL2     VL3
-ENSG00000223972 0       16      17      20      9       1       0       0
-ENSG00000227232 672     579     389     817     376     324     307     540
-ENSG00000243485 0       0       0       0       0       0       0       0
-ENSG00000237613 0       0       0       0       0       0       0       0
-ENSG00000268020 0       0       0       0       0       0       0       0
-ENSG00000240361 0       0       0       0       0       0       0       0
-ENSG00000186092 0       0       0       0       0       0       0       0
-ENSG00000238009 32      19      11      16      31      12      0       7
-ENSG00000239945 0       0       0       0       0       0       0       0
-ENSG00000233750 1       0       0       1       0       0       0       0
-ENSG00000237683 3378    4094    5367    6282    6878    3840    759     2216
+'# Program:featureCounts v2.0.6; Command:"featureCounts" "-p" "--countReadPairs" "-s" "2" "-t" "exon" "-a" "/home/db/Homo_sapiens/Ensembl/GRCh37/Annotation/Genes/genes.gtf" "-o" "VL.counts" "Ctrl1Aligned.sortedByCoord.out.bam" "Ctrl2Aligned.sortedByCoord.out.bam" "Ctrl3Aligned.sortedByCoord.out.bam" "Ctrl4Aligned.sortedByCoord.out.bam" "Ctrl5Aligned.sortedByCoord.out.bam" "VL1Aligned.sortedByCoord.out.bam" "VL2Aligned.sortedByCoord.out.bam" "VL3Aligned.sortedByCoord.out.bam"
+Geneid  Chr     Start   End     Strand  Length  Ctrl1Aligned.sortedByCoord.out.bam      Ctrl2Aligned.sortedByCoord.out.bam      Ctrl3Aligned.sortedByCoord.out.bam      Ctrl4Aligned.sortedByCoord.out.bam       Ctrl5Aligned.sortedByCoord.out.bam      VL1Aligned.sortedByCoord.out.bam        VL2Aligned.sortedByCoord.out.bam        VL3Aligned.sortedByCoord.out.bam
+ENSG00000223972 1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1 11869;11872;11874;12010;12179;12595;12613;12613;12613;12975;13221;13221;13225;13403;13453;13661 12227;12227;12227;12057;12227;12721;12697;12721;12721;13052;13374;14409;14412;13655;13670;14409  +;+;+;+;+;+;+;+;+;+;+;+;+;+;+;+ 1756    0       16      17      20      9       1       0       0
+
 ```
+
+When reading in the count matrix into R later we will have in mind that we want to skip the first row containing the command, and we only keep the first column and the count columns. 
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -320,7 +313,7 @@ but since the sequencing will give you different coverage,
 you should never compare raw counts.
 ```
 
-![](/home/xdavma/Documentation/rnaseq_ans_9.png)
+![](images/rnaseq_ans_9.png)
 
 </details><br>-->
 
