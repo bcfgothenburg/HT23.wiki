@@ -623,7 +623,6 @@ Gene expression of certain genes group the data by type of sample
 </details><br>-->
 
 
-
 You can of course plot the top 20 most significant genes:
 
 ```r
