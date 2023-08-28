@@ -276,7 +276,7 @@ featureCounts -p                                                              \ 
     -o VL.counts                                                              \ # output file name
     Ctrl1Aligned.sortedByCoord.out.bam Ctrl2Aligned.sortedByCoord.out.bam ... \ # alignment files 
 ```
->Q9. Why are using ``reverse`` as strand-specific assay?
+>Q9. Why are we using ``reverse`` as strand-specific assay?
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -287,7 +287,7 @@ the purple should indicate reverse, but in this case is reversed.
 ```
 </details><br>-->
 
-* Have a look at the ``VL.counts`` file, you can directly open in excel
+* Have a look at the ``VL_geneCounts.txt`` file, you can directly open in excel
 
 >Q10. Can you identify any DE gene? Is it possible to make any comparison among the samples?
 
