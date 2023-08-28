@@ -317,7 +317,6 @@ you should never compare raw counts.
 
 </details><br>-->
 
-
 ## A note on normalization
 
 There are different methods to quantify genes, and there has been a lot of debate as to which is the best one.
@@ -342,7 +341,7 @@ Here you will use ``DESeq2``, an R package that estimates variance-mean dependen
 
 Start ``R`` in your local computer.
 
-Select your working directory (where you have the ``geneCounts.txt`` file) by clicking: ``Session -> Set Working Directory -> Choose directory``
+Select your working directory (where you have the ``VL.counts`` file) by clicking: ``Session -> Set Working Directory -> Choose directory``
 
 > Most of the code is copy/paste. Modify when asked, this will be indicated in CAPITAL letters
 
@@ -471,7 +470,7 @@ head(dds)
 res <- results(dds)
 head(res)
 ```
->Q13. How many genes have you tested? use ``nrow(res)``
+>Q13. How many genes do you have in the result matrix? use ``nrow(res)``
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -788,7 +787,7 @@ res_GO <- new("topGOdata",
 res_GO
 ```
 
->Q22. Looking at the object how many significant genes are used in the analysis, why are not all 1227 significant genes used?
+>Q22. Looking at the object how many significant genes are used in the analysis, why are not all 1230 significant genes used?
 
 <!--<details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -851,7 +850,7 @@ printGraph(res_GO,
            pdfSW         = TRUE)
 ```
 
-In this graph you can see the significant ``GO-Term GO:0070126 mitochondrial translational termination`` in the red square at the lower part of the plot and its location in the hierarchy. 
+In this graph you can see the significant ``GO-Term GO:0015670 carbon dioxide transport`` in the red square at the lower part of the plot and its location in the hierarchy. 
 
 Repeat the same analysis focusing on the ``cellular component`` (CC). _Hint: you just need to replace ``ONT="BP"`` to ``ONT="CC"`` and when running the ``GeneTable()`` function, save it as ``res_GO_table_CC``_
 
