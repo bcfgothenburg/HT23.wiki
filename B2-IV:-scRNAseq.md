@@ -420,6 +420,8 @@ sceDataSubset <- FindNeighbors(sceDataSubset,
 
 sceDataSubset <- FindClusters(sceDataSubset, 
                               resolution = 0.5)
+
+table(Idents(sceDataSubset)) # n clusters with the amount of cells
 ```
 The ``resolution`` dictates the amount of clusters you want to obtain, values ``above 1.0`` gives you ``more clusters``, while values ``below 1.0`` generates ``less clusters``.
 
