@@ -237,7 +237,7 @@ A handful. They are not annotated and they might be ncRNAs
 * In the tool bar
    * Click the ``Define a Region of Interest`` icon 
 * In the data panel
-   * Click at the start of the gene and then at the end of the gene<br
+   * Click at the start of the gene and then at the end of the gene<br>
      You will see a red line
    * ``Right-click`` on the red line 
    * Select ``Copy sequence`` (now you have the sequence in the clipboard) 
