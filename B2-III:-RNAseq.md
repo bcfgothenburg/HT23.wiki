@@ -35,7 +35,8 @@ These are the samples used:
 | ERR1523948    | Visceral Leishmaniasis | VL2   |
 | ERR1523949    | Visceral Leishmaniasis | VL3   |
 	
- 
+* Download the files from the ``RNAseq`` folder, as indicated in the course web platform
+
 ## Sequencing QC (FastQC, samtools, MultiQC)
 
 We will start by looking at the quality of the sequencing data. [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) is a program that generates general statistics of sequencing data. Since we have a lot of samples, it is convenient to merge all the reports and stats files. We can achieve this by using [MultiQC](http://multiqc.info/):
@@ -157,7 +158,7 @@ geneBody_coverage.py
 multiqc --filename multiqc_report_Aligned_data --title Aligned_data .
 ```
 
-* Open ``multiqc_report_Aligned_data.html`` and ``rnaseq.png`` in your web browser.
+* Open ``multiqc_report_Aligned_data.html`` and ``rnaseq.geneBodyCoverage.curves.png`` in your web browser.
 
 >Q3. Have all the reads been mapped to the reference genome? Which feature has the most reads, does that correlate with the type of sequencing we have? Is it a stranded library? Do you think we have a problem with fragmentation? 
 
