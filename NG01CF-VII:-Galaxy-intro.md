@@ -228,9 +228,8 @@ Look for the following sequences:
 ### Well done! Now you should be able to use Galaxy for future exercises!
 
 ***
-### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-Analysis-with-clinical-applications) 
+### Home: [Next Generation Sequencing data analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications) 
 ***
 
 
-_Developed by Marcela Dávila, 2021_
-_Updated by Marcela Dávila, 2023_
+_Developed by Marcela Dávila, 2021. Updated by Marcela Dávila, 2023_
