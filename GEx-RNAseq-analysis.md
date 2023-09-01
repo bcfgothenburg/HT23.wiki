@@ -275,5 +275,5 @@ In this graph you can see the significant ``GO-Term GO:0015670 carbon dioxide tr
 ### Home: [Gene expression analysis using R](https://github.com/bcfgothenburg/HT23/wiki/R-programming-applied-to-genomic-data)
 ***
 _Developed by Marcela Dávila, 2017._
-_Revised by Malin Östensson and Sanna Abrahamsson, 2018_
+_Revised by Malin Östensson and Sanna Abrahamsson, 2018._ 
 _Revised by Sanna Abrahamsson 2023
