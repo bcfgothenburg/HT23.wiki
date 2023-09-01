@@ -262,7 +262,7 @@ The columns of the output from the analysis are described below:
 
 3. You can use ``showSigOfNodes`` within topgo to plot the hierarchy out to console, you can also save the hierarchy directly using ``printGraph``. Lets try that out. 
 
-In this graph you can see the significant ``GO-Term GO:0070126 mitochondrial translational termination`` in the red square at the lower part of the plot and its location in the hierarchy.
+In this graph you can see the significant ``GO-Term GO:0015670 carbon dioxide transport`` in the red square at the lower part of the plot and its location in the hierarchy.
 
 4. Repeat the same analysis focusing on the ``cellular component`` (CC). _Hint: you just need to replace ``ONT="BP"`` to ``ONT="CC"`` and when running the ``GeneTable()`` function, save it as ``res_GO_table_CC``
 
@@ -276,3 +276,4 @@ In this graph you can see the significant ``GO-Term GO:0070126 mitochondrial tra
 ***
 _Developed by Marcela Dávila, 2017._
 _Revised by Malin Östensson and Sanna Abrahamsson, 2018_
+_Revised by Sanna Abrahamsson 2023
