@@ -10,7 +10,6 @@ Good Luck!
 Next generation sequencing data needs to be processed in order to be used and analyzed. These are the general steps the data needs to go through once you get the raw data (fastq files) from the sequencer center:
 
 
-
 <table>
 <tr>
 <td><img src="https://github.com/bcfgothenburg/HT17/blob/master/qc.PNG" width="50%" align="middle"></td> 
