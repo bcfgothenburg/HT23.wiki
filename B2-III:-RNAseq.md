@@ -447,8 +447,8 @@ sampleDistMtx <- as.matrix(sampleDist)
 
 # Plotting the distances
 pheatmap(sampleDistMtx, 
-         cluster_rows      = sampleDist, 
-         cluster_cols      = sampleDist, 
+         cluster_rows      = hclust(sampleDist), 
+         cluster_cols      = hclust(sampleDist), 
          main              = "ADD_A_TITLE", 
          fontsize_row      = 12, 
          annotation_col    = annotation_col, 
