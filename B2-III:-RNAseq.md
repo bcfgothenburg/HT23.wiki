@@ -370,7 +370,7 @@ Now, load the gene counts:
 
 ```r
 # Reading the sample information 
-counts <- read.table("geneCounts.txt", 
+counts <- read.table("VL.counts", 
                      header    = TRUE, 
                      row.names = 1, 
                      sep       = "\t", 
@@ -379,6 +379,17 @@ head(counts)
 
 # Displaying the dimensions of the data
 dim(counts)
+
+# Extract the count columns
+counts<-counts[,6:ncol(counts)] # Count columns start from column 6 (as first columns is now the rowname)
+
+
+# Remove name Aligned.sortedByCoord.out.bam string from the sample names
+colnames(counts)<-gsub(pattern="Aligned.sortedByCoord.out.bam",replacement="",colnames(counts)) 
+
+# look at the first rows
+head(counts)
+
 ```
 
 Let's define the metadata for our samples. This will set the colors to be displayed in our graphs and define the grouping for the analysis:
