@@ -81,7 +81,7 @@ Set the following parameters as indicated:
    6. **Type of BLAST** --> ``blastp - Traditional BLASTP to compare a protein query to a protein database``
    7. **Output format** --> ``Tabular (select which columns)``
    8. **Other identifier columns** --> ``stitle = Subject Title``
-   9. Click **Execute**
+   9. Click ``Run Tool``
 
       <img src="https://github.com/bcfgothenburg/Images/blob/master/galaxy_5_2023.png" width="50%">
 
@@ -109,7 +109,7 @@ Set the following parameters as indicated:
    3. **Cut columns** --> ``c4``
    4. **Delimited by** --> ``Pipe``
    5. **From** --> Select ``2: blastp xlaev_unknown.fasta``
-   6. Click **Execute**
+   6. Click ``Run Tool``
    
       <img src="https://github.com/bcfgothenburg/Images/blob/master/galaxy_7_2023.png" width="50%"><br><br>
 
@@ -135,7 +135,7 @@ Set the following parameters as indicated:
    5. **Protein BLAST database** --> ``SwissProt (22 Jan 2018)``
    6. **Type of identifier list** --> ``From file``
    7. **Sequence identifier(s)** --> ``3: Cut on data 2``
-   8. Click **Execute**
+   8. Click ``Run Tool``
    
       <img src="https://github.com/bcfgothenburg/Images/blob/master/galaxy_9_2023.png" width="50%"><br><br>
 
@@ -157,7 +157,7 @@ Set the following parameters as indicated:
    3. **Sequences to align** --> ``4: Sequences from blastdbmcd``
    4. **Data type** --> ``Amino acids``
    5. **MAFFT flavour** --> ``auto`` 
-   6. Click **Execute**
+   6. Click ``Run Tool``
    
       <img src="https://github.com/bcfgothenburg/Images/blob/master/galaxy_11_2023.png" width="50%"><br><br>
 
@@ -186,7 +186,7 @@ Set the following parameters as indicated:
    3. **Aligned sequences file (FASTA or Phylip format)** --> ``fasta``
    4. **FASTA file** --> ``5: MAFFT on data 4``
    5. **Protein or nucleotide alignment** --> ``Protein``
-   6. Click **Execute**
+   6. Click ``Run Tool``
    
       <img src="https://github.com/bcfgothenburg/Images/blob/master/galaxy_14_2023.png" width="50%"><br><br>
 
