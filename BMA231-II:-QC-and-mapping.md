@@ -30,6 +30,8 @@ The data is from an article, where [Pierce et. al.](https://doi.org/10.1172/jci.
 * ``RNA_chr18_R1.fastq.gz`` and  ``RNA_chr18_R2.fastq.gz``
 
 
+You find this files in CANVAS under the ``NGS intro`` module:
+
 
 # Galaxy set up
 
