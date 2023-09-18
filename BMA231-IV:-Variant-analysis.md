@@ -25,6 +25,13 @@ The data has been kindly provided by [Johan Bylund](https://www.gu.se/en/about/f
 | Alignment    |``A_filtered_bwa-mem.bam``  |``B_filtered_bwa-mem.bam`` |
 
 
+You find this files in CANVAS under the ``SNP analysis`` module:
+
+* ``Sample_A.zip``
+* ``Sample_B.zip``
+* ``MultiQC_snp.zip``
+* ``GRCh38_90.bed``
+
 # Sequencing data pre-processing
 
 
@@ -53,12 +60,12 @@ Good dataset
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_1.png)
 
-</details><br>
+</details>
 
 ## Quality trimming with TrimGalore!
 
 Although our data is good, and apparently it has been already trimmed, [TrimGalore!](http://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
-was used in Galaxy with default parameters. You may see no difference at all, but remember that it is a good practice. ``FastQC`` and ``MultiQC`` were also run to obtain summary reports. Inspect either the FastQC html reports (``*Trim_Galore_fastqc.html``) or the MulqiQC html report (``MultiQC_filtered.html``) and answer the following:
+was used in Galaxy with default parameters. You may see no difference at all, but remember that it is a good practice. ``FastQC`` and ``MultiQC`` were also run to obtain summary reports using the filtered files. Inspect either the FastQC html reports (``*Trim_Galore_fastqc.html``) or the MulqiQC html report (``MultiQC_filtered.html``) and answer the following:
 
 >Q2. What differences do you see between the raw files and the filtered ones?
 
@@ -69,12 +76,12 @@ was used in Galaxy with default parameters. You may see no difference at all, bu
 830453 vs 827994 - A sample
 722724 vs 720957 - B sample
 
-Just less data, not a real cange in quality 
+Just less data, not a real change in quality 
 since we already had a good dataset
 ```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_2.png)
 
-</details><br>
+</details>
 
 
 ## Mapping with BWA
@@ -99,10 +106,7 @@ chr11 with 1 414 610 SampleB
 ```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_5.png)
 
-</details><br>
-
-
-
+</details>
 
 
 # Variant calling
@@ -110,52 +114,30 @@ chr11 with 1 414 610 SampleB
 For this part, you will be using [Galaxy](https://galaxyproject.eu/).
 
 * Log in into your account 
-* Create a history called ``SNP practical``. You do this in the right ``History panel``.
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_dna_1.png)
-
-</details><br>
-
+* Create a history called ``SNP practical``. 
+   * You do this in the right ``History panel``.
 
 ## Upload your data
 
 * Click on ``Upload Data`` on the left menu
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_dna_2.png)
-
-</details><br>
-
-
 * The ``Download from web or upload from disk`` window will open
 * Click on ``Choose local files``
 * Select both of your filtered **bam** files (``A_filtered_bwa-mem.bam`` and ``B_filtered_bwa-mem.bam``)
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
 * Click on ``Start``
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_3.png)
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_3.png" width="60%">      
+    </details>
 
-</details><br>
-
-Wait until the data has been uploaded
-
-
-You will see that both of your jobs were added on the ``History panel`` to your right
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_4.png)
-
-</details><br>
+* Wait until the data has been uploaded
+   * You will see that both of your jobs were added on the ``History panel`` 
+     <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+         <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_4.png" width="20%">      
+</details>
 
 
 ## Remove duplicates with RmDup
@@ -172,13 +154,10 @@ When dealing with variant calling, an important step is to identify possible PCR
   * **Is this paired-end or single end data** --> ``BAM is paired-end``
   * Click **Execute**
 
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_6.png)
-
-</details><br>
+     <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+         <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_6_2023.png" width="40%">      
+     </details>
 
 You will get 1 output file: ``RmDup on data X``
 
@@ -190,11 +169,8 @@ If you compare the alignments, you will see that the only difference is the amou
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_7.png)
-
-</details><br>
-
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_7.png" width="40%">      
+</details>
 
 ## Realignment with BamLeftAlign
 
@@ -212,13 +188,10 @@ When calling indels, it is important to homogenize the positional distribution o
   * **Using reference genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
   * Click **Execute**
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_8.png)
-
-</details><br>
-
+    <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_8_2023.png" width="40%">      
+    </details>
 
 You will get 1 output file: ``BamLeftAlign on data X``
 
@@ -233,15 +206,7 @@ You will get 1 output file: ``BamLeftAlign on data X``
 * Search for ``FreeBayes`` in the ``Tools panel``
 * Click on the tool
 * Make sure it is the ``Galaxy Version 1.3.1``
-  * Click on the ``Versions`` button and select **Switch to 1.3.1**
-  
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_9.png)
-
-</details><br>
-  
+  * Click on the ``Versions`` button and select **Switch to 1.3.1**  
 * Set the following parameters as indicated:
 
   * **Choose the source for the reference genome** --> ``Locally cached``
@@ -255,13 +220,10 @@ You will get 1 output file: ``BamLeftAlign on data X``
       * **Require at least this coverage to process a site** --> ``9``
   * **Choose parameter selection level** --> ``Simple diploid calling with filtering and coverage``
   * Click **Execute**
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_10.png)
-
-</details><br>
+    <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_10_2023.png" width="40%">      
+      </details>
 
 You will get 1 output file: ``FreeBayes on data x (variants)``
 
@@ -270,18 +232,12 @@ You will get 1 output file: ``FreeBayes on data x (variants)``
      
      * The first part starts with an ``#`` and it is part of the **header**
      * The second part is the detailed information of each one of the variants found
-    
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_dna_46a.png)
-
-<hr>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_dna_46b.png)
-
-</details><br>
+        <details>
+          <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+            <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_dna_46a.png" width="60%">      
+            <hr>
+            <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_dna_46b.png" width="60%">       
+        </details>
 
 
 >Q10. How many variants did you call for each sample? _Hint: Click on the process name_
@@ -293,20 +249,18 @@ You will get 1 output file: ``FreeBayes on data x (variants)``
 11 970 for sample A
 12 109 for sample B 
 ```
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_11.png)
-
-</details><br>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_11.png" width="40%">      
+</details>
 
 
 
 
 ## Variants pre-filtering
 
-Dealing with real data, the size of the resulting files may be a problem When using webtools, since it is common that they have a limit on the data they can analyze. This is not an issue when we are using command line tools. Thus to avoid any technical issues we will pre-filter our variants.
+When dealing with real data, the size of the resulting files may be a problem as some webtools have a limit on the size of the data they can analyze. This is not an issue when we are using command line tools. Thus to avoid any technical issues we will pre-filter our variants.
 
 
-The reference genome usually contains non-canonical chromosomes (``chr5_GL383531v1_alt``,``chrUn_KI270438v1``). These are alternative sequences that differ from the reference genome,or that cannot be confidently placed on a specific chromosome, among others. Let's remove these:
+The reference genome usually contains non-canonical chromosomes (``chr5_GL383531v1_alt``,``chrUn_KI270438v1``). These are alternative sequences that differ from the reference genome, or that cannot be confidently placed on a specific chromosome, among others. Let's remove these:
 
 First, upload the ``GRCh30_90.bed`` file which contains only the canonical chromosomes. 
 
@@ -318,23 +272,18 @@ First, upload the ``GRCh30_90.bed`` file which contains only the canonical chrom
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
 * Click on ``Start``
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_14.png)
-
-</details><br>
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_14.png" width="40%">      
+</details>
 
   * Click on the ``eye icon``<br>
      You will see the tab delimited format, where the columns are as follows: ``chromosome Name``, ``start pos`` and ``end position``. <br>
 
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_15.png)
-
-</details><br>
+    <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_15.png" width="20%">      
+</details>
 
 
 Then, we select only the variants that are within the canonical chromosomes with ``VCF-BEDintersect``. This tool takes a bed file (chromosome locations) and compares it to a VCF file and retains only the variants that lie within the specified regions (or chromosomes in our case):
@@ -351,16 +300,11 @@ Then, we select only the variants that are within the canonical chromosomes with
     * **BED dataset or an interval to intersect with** --> ``BED``
     * **Select BED dataset** --> ``GRCh38_90.bed``
     * Click **Execute**
-
   
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_16.png)
-
-</details><br>
-
-
+       <details>
+          <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+          <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_16_2023.png" width="40%">   
+     </details>
 
 >Q11. How many variants did you end up with? _Hint: Click on the process name_
 
@@ -371,9 +315,8 @@ Then, we select only the variants that are within the canonical chromosomes with
 11,965 for sample A
 12,101 for sample B 
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_17.png)
-
-</details><br>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_17.png" width="40%">  
+</details>
 
 
 
@@ -393,17 +336,11 @@ We can also set up thresholds on different statistics like sequencing depth, all
        * **Specify filtering value** --> ``DP > 19``
     * Click **Execute**
 
-  
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_18.png)
-
-</details><br>
-  
-  
-
-
+       <details>
+         <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+         <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_18_2023.png" width="40%">  
+       </details>
+    
 >Q12. How many variants did you end up with? _Hint: Click on the process name_
 
 <details>
@@ -413,9 +350,8 @@ We can also set up thresholds on different statistics like sequencing depth, all
 5057 for sample A
 7267 for sample B 
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_19.png)
-
-</details><br>
+  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_19.png" width="40%">  
+</details>
 
 
 Now let's download both ``VCF`` files for further processing:
@@ -438,22 +374,20 @@ Now we need to annotate our variants in terms of genomic context, aminoacid chan
 * Click on ``Launch Ve!P``
 * Set the following parameters as indicated:
 
-  * **Species** --> ``GRCh38.p13``
+  * **Species** --> ``GRCh38.p14``
   * **Name for this job (optional)** --> ``SampleA``
   * **Input data** --> Upload file --> ``SampleA.vcf`` 
   * **Transcript database to use:** --> ``RefSeq transcripts``
   * **Additional configurations**
        * **Identifiers** --> select ONLY ``Gene symbol``
-       * **Find co-located known variants** --> ``No``
-       * **Filtering options** --> Under **Restrict results** --> ``Show one selected consequence per variant``
+       * **Variants and frequency data** --> **Find co-located known variants** --> ``No``
+       * **Filtering options** --> **Restrict results** --> ``Show one selected consequence per variant``
   * Click **Run**
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_20.png)
-
-</details><br>
+    <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>  
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_20.png" width="40%">  
+</details>
 
 
 
@@ -464,10 +398,8 @@ Once the annotations are done, click on ``View results``
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_dna_51.png)
-
-</details><br>
+  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_dna_51.png" width="40%">  
+</details>
 
 >Q13. How many variants were processed for each sample? Where are most of the variants located within the genome for each sample? Which type of ``coding consequences`` are more common in each sample? 
 
@@ -489,7 +421,7 @@ missense => nt change with aa change (the important ones)
 <hr>
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_13.png)
-</details><br>
+</details>
 
 
 You could do some filtering within in VEP, however, it will be quicker if we download the files and work with them locally.
@@ -571,7 +503,7 @@ A
 #   TRANSCRIPTION_FACTORS <chr>
 ```
 
-</details><br>
+</details>
 
 
 ```r
@@ -603,7 +535,7 @@ B
 #   TRANSCRIPTION_FACTORS <chr>
 ```
 
-</details><br>
+</details>
 
 
 >Q14. Are the number of variants the same as in the ``*txt`` files? This may be trivial, however it may happen an error while copying files or R connection problems.
@@ -618,7 +550,7 @@ yes
 7267 vs 7267 sampleB
 ```
 
-</details><br>
+</details>
 
 
      
@@ -655,7 +587,7 @@ A %>%
 ```{console}
 [1] 5057
 ```
-</details><br>
+</details>
 
 Repeat for sample B
 
@@ -671,7 +603,7 @@ B %>%
 ```{console}
 [1] 7267
 ```
-</details><br>
+</details>
 
 ### 2. Number of mutations per chromosome per sample
 
@@ -697,7 +629,7 @@ A %>%
 1 11           5056
 2 3               1
 ```
-</details><br>
+</details>
 
 Repeat for sample B
 
@@ -718,7 +650,7 @@ B %>%
   <chr>       <int>
 1 11           7267
 ```
-</details><br>
+</details>
 
 
 ### 3. Distribution of mutations based on selected consequences
@@ -749,7 +681,7 @@ unique(c(A$Consequence,B$Consequence))
 [14] "splice_region_variant,intron_variant"
 [15] "splice_acceptor_variant,splice_polypyrimidine_tract_variant,coding_sequence_variant,intron_variant"    
 ```
-</details><br>
+</details>
 
 
 >Q15. Which consequences would you select to create a simplified overview? [Here](http://www.ensembl.org/info/genome/variation/prediction/predicted_data.html) is a reminder of what each consequence means.
@@ -768,7 +700,7 @@ unique(c(A$Consequence,B$Consequence))
 This will of course depend on what you want to show!
 ```
 
-</details><br>
+</details>
 
 For our example, let's display only the ``synonymous_variant``, ``missense_variant`` and  ``regulatory_region_variant``. 
 
@@ -803,9 +735,7 @@ A_tmp
 10 regulatory_region_variant A     
 # ... with 5,047 more rows
 ```
-
-
-</details><br>
+</details>
 
 Repeat for sample B and create ``B_tmp``
 
@@ -838,7 +768,7 @@ B_tmp
 10 regulatory_region_variant B     
 # ... with 7,257 more rows
 ```
-</details><br>
+</details>
 
 
 Then we make the plot merging the data from both samples. **<font color="SteelBlue"> In the code below, add the consequences we selected. Remember to add the term within double quotes</font>**: 
@@ -851,7 +781,6 @@ bind_rows(A_tmp, B_tmp) %>%
   geom_bar(stat="count", position="dodge") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust=1))
-
 ```
 
 <details>
@@ -864,12 +793,11 @@ bind_rows(A_tmp, B_tmp) %>%
   geom_bar(stat="count", position="dodge") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust=1))
-
 ```
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_22.png)
 
-</details><br>
+</details>
 
 
 ### 4. Distribution of mutations based on Biotype
@@ -879,7 +807,6 @@ Biotypes are classifiers for genes of transcripts. [This](http://www.ensembl.org
 We select the ``BIOTYPE`` column, summarize it and create a **data.frame**, which will give us a frequency table of the different ``Biotypes``:
 
 ```r
-
 A %>% 
   select(BIOTYPE) %>% 
   mutate(Sample = "A")
@@ -904,7 +831,7 @@ A %>%
 10 enhancer A     
 # ... with 5,047 more rows
 ```
-</details><br>
+</details>
 
 
 ```r
@@ -930,7 +857,7 @@ BIOTYPE                     A
   TF_binding_site           3
   transcribed_pseudogene    1
 ```
-</details><br>
+</details>
 
   
 
@@ -957,7 +884,7 @@ A_tmp
 9         TF_binding_site      A    3
 10 transcribed_pseudogene      A    1
 ```
-</details><br>
+</details>
 
 Then, we can plot the information as a pie chart:
 
@@ -975,7 +902,7 @@ ggplot(B_tmp, aes(x="", y=Freq, fill=BIOTYPE)) +
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_23.png)
 
-</details><br>
+</details>
 
 
 
@@ -985,7 +912,6 @@ Repeat for Sample B
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```r
-
 B %>% 
   select(BIOTYPE) %>% 
   mutate(Sample = "B")
@@ -1039,9 +965,6 @@ B_tmp
 ```
 
 ```{console}
-
-
-
                   BIOTYPE Sample Freq
 1                       -      B 2116
 2       CTCF_binding_site      B   37
@@ -1054,18 +977,17 @@ B_tmp
 9          protein_coding      B 3580
 10        TF_binding_site      B    2
 11 transcribed_pseudogene      B    5
-
 ```
 
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_24.png)
 
 
-</details><br>
+</details>
 
 **A quick note on annotation tools**
 
-As we have discussed, there are a lot of algorithms and databases for one task, for instance the annotation of whether an amino acid substitution is likely to affect protein function or not (SIFT and Polyphen). In Bioinformatics, we need to set some initial assumptions to build up an algorightm and therefor, different tools give different results. Specially because we are dealing with predictions.
+As we have discussed, there are a lot of algorithms and databases for one task, for instance the annotation of whether an amino acid substitution is likely to affect protein function or not (SIFT and Polyphen). In Bioinformatics, we need to set some initial assumptions to build up an algorithm and therefor, different tools give different results. Specially because we are dealing with predictions.
 
 To exemplify this, let's compare the scores from ``SIFT`` and ``Polyphen-2``:
 
@@ -1088,7 +1010,7 @@ A %>%
  
  ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_25.png)
 
-</details><br>
+</details>
 
 As you can see, there are mutations being predicted as benign by ``SIFT`` while those same mutations are annotated as damaging by ``PolyPhen`` (red rectangle). Some people focus on those variants where both algorithms predict the same outcome. Just don't forget that even when there is contradictory data, those variants may be interesting to look at as well.
 
@@ -1116,7 +1038,7 @@ A %>%
 ```{console}
 [1] 2446 out of 5057
 ```
-</details><br>
+</details>
 
 ```r
 # 2. CONSEQUENCE == missense_variant
@@ -1132,7 +1054,7 @@ A %>%
 ```{console}
 [1] 13 out of 5057
 ```
-</details><br>
+</details>
 
 
 **<font color="SteelBlue">For this filtering step, select either ``SIFT`` or ``PolyPhen`` (without quotes in the code). Remember that the SIFT label is ``tolerated``, while PolyPhen uses ``benign`` (in between double quotes in the code).</font>**
@@ -1141,7 +1063,9 @@ A %>%
 ```r
 # 3. SIFT != tolerated and Polyphen != benign
 A_filtered <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(ADD_SIFT_OR_PolyPhen, "ADD_tolerated_OR_benign")) %>% 
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(ADD_SIFT_OR_PolyPhen, "ADD_tolerated_OR_benign")) %>% 
   distinct(Location, Allele) %>% 
   nrow
 A_filtered
@@ -1153,7 +1077,9 @@ A_filtered
  
 ```r
 A_sift <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(SIFT, "tolerated")) %>%  
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(SIFT, "tolerated")) %>%  
   distinct(Location, Allele) %>% 
   nrow
 A_sift
@@ -1166,7 +1092,9 @@ A_sift
 
 ```r
 A_poly <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(PolyPhen, "benign")) %>% 
+  filter(BIOTYPE == "protein_coding" &
+         Consequence == "missense_variant" & 
+         !str_detect(PolyPhen, "benign")) %>% 
   distinct(Location, Allele) %>% 
   nrow
 A_poly
@@ -1175,7 +1103,7 @@ A_poly
 ```{console}
 [1] 4 out of 5057
 ```
-</details><br>
+</details>
 
 
 Repeat for Sample B
@@ -1209,7 +1137,9 @@ B %>%
 
 ```r
 B_sift <- B %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(SIFT, "tolerated")) %>%  
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(SIFT, "tolerated")) %>%  
   distinct(Location, Allele) %>% 
   nrow
 B_sift
@@ -1222,7 +1152,9 @@ B_sift
 
 ```r
 B_poly <- B %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(PolyPhen, "benign")) %>% 
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(PolyPhen, "benign")) %>% 
   distinct(Location, Allele) %>% 
   nrow
 B_poly
@@ -1259,8 +1191,10 @@ Now, let's look at the actual variants. **<font color="SteelBlue">In the code be
 
 ```r
 A_filtered <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(ADD_SIFT_OR_PolyPhen, "ADD_tolerated_OR_benign")) %>% 
-  distinct(Location, Allele, ADD_HERE_THE_COLUMN_NAMES) 
+              filter(BIOTYPE == "protein_coding" & 
+                     Consequence == "missense_variant" & 
+                     !str_detect(ADD_SIFT_OR_PolyPhen, "ADD_tolerated_OR_benign")) %>% 
+              distinct(Location, Allele, ADD_HERE_THE_COLUMN_NAMES) 
 
 knitr::kable(A_filtered, caption = "Filtered mutations from Sample A")
 ```
@@ -1270,7 +1204,9 @@ knitr::kable(A_filtered, caption = "Filtered mutations from Sample A")
 
 ```r
 A_filtered_sift <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(SIFT, "tolerated")) %>%  
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(SIFT, "tolerated")) %>%  
   distinct(Location, Allele, SYMBOL, Amino_acids, Existing_variation)
 A_filtered_sift
 ```
@@ -1290,7 +1226,9 @@ A_filtered_sift
 
 ```r
 A_filtered_poly <- A %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(PolyPhen, "benign")) %>% 
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(PolyPhen, "benign")) %>% 
   distinct(Location, Allele, SYMBOL, Amino_acids, Existing_variation)
 A_filtered_poly
 ```
@@ -1305,7 +1243,7 @@ A_filtered_poly
 4 11:89680627-89680627 C      FOLH1B V/A         -    
 ```
 
-</details><br>
+</details>
 
 Repeat for Sample B
 
@@ -1315,7 +1253,9 @@ Repeat for Sample B
 
 ```r
 B_filtered_sift <- B %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(SIFT, "tolerated")) %>%  
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(SIFT, "tolerated")) %>%  
   distinct(Location, Allele, SYMBOL, Amino_acids, Existing_variation) 
 B_filtered_sift 
 ```
@@ -1334,7 +1274,9 @@ B_filtered_sift
 
 ```r
 B_filtered_poly <- B %>% 
-  filter(BIOTYPE == "protein_coding" & Consequence == "missense_variant" & !str_detect(PolyPhen, "benign")) %>% 
+  filter(BIOTYPE == "protein_coding" & 
+         Consequence == "missense_variant" & 
+         !str_detect(PolyPhen, "benign")) %>% 
   distinct(Location, Allele, SYMBOL, Amino_acids, Existing_variation)
 B_filtered_poly
 ```
@@ -1348,7 +1290,7 @@ B_filtered_poly
 3 11:89680627-89680627 C      FOLH1B  V/A         -                 
 4 11:90041372-90041372 A      TRIM49C T/N         -           
 ```
-</details><br>
+</details>
 
 ## Sample comparison (venn diagram)
 
@@ -1407,7 +1349,7 @@ ggvenn(list(A=A_mutations_sift, B=B_mutations_sift), fill_color = c("red", "blue
 ```
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_27.png)
-</details><br>
+</details>
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -1445,7 +1387,7 @@ ggvenn(list(A=A_mutations_poly, B=B_mutations_poly), fill_color = c("green", "pu
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_exome_28.png)
 
-</details><br>
+</details>
 
 
 To get the final candidate mutations, we just extract the common variants:
@@ -1474,7 +1416,7 @@ intersect(A_mutations_poly, B_mutations_poly)
 ```{console}
 [1] "11:85725825-85725825|C|SYTL2|A/G|-"  "11:88309301-88309301|C|CTSC|Y/C|-"   "11:89680627-89680627|C|FOLH1B|V/A|-"
 ```
-</details><br>
+</details>
 
 
 From this result, you should end up with 3 or 4 candidate genes when using ``PolyPhen`` or ``SIFT``, respectively (``CTSC``, ``FOLH1B``, ``SYTL2`` and  ``PRCP``).
@@ -1487,7 +1429,7 @@ In our case, ``CTSC 88309301`` is the mutation we are looking for!
 *Well done! now you have the general workflow to identify disease causing mutations!*
 
 ***
-### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-Analysis-with-clinical-applications) 
+### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications) 
 ***
 
 
