@@ -41,6 +41,7 @@ In the the **Search box**, type ``chr10:76,150,047-76,163,384``. This will zoom 
 As you can remember the **Exome.bam track** displays all the reads aligned to this position in the hg19 genome. And the **Exome.bam coverage track** displays the coverage (the sum of all the reads).
 
 >Q1. Which gene are we looking at? specifically which exons?
+
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -48,24 +49,22 @@ As you can remember the **Exome.bam track** displays all the reads aligned to th
 ```{console}
 ADK, exons 5 and 6
 ```
-
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_0.png)
+<img src="https://github.com/bcfgothenburg/VT18/blob/master/igv_0.png" width="40%">
 
 </details><br>
 -->
 
 Hover over or click on one of the reads. You will see a window with read information including read name, mapping quality (MAPQ), position where the read is mapped, how different parts of the read is mapped (important when looking for structural variants), information where the mate is mapped etc. You can toggle off an on this feature by clicking the yellow speech bubble.
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/igv_ans_2.png" width="50%">
 
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_ans_2.png)
 
 ```{console}
-vs hg38
+If by accident you loaded a different version of the human genome, you will see a lot of colors, which represent mutations. Remember always to 
+use the same version of the genome across all the analyses. For example, if your analysis was done using hg37/hg19 and you
+load the alignment using version hg38, you will see the following:
 ```
-
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_ans_4.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/igv_ans_4.png" width="50%">
 
 </details><br>
 
@@ -92,8 +91,7 @@ distance.<br>
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_ans_5.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/igv_ans_5.png" width="50%">
 
 </details><br>
 
@@ -105,8 +103,8 @@ distance.<br>
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/igv_ans_6.png" width="50%">
 
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_ans_6.png)
 
 </details><br>
 
@@ -117,8 +115,8 @@ distance.<br>
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/igv_ans_7.png" width="40%">
 
-![](https://github.com/bcfgothenburg/Images/blob/master/igv_ans_7.png)
 
 </details><br>
 
