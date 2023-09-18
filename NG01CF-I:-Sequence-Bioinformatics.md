@@ -1026,7 +1026,7 @@ There are not that many mutations, however this exemplifies the high mutation ra
 **Well done! now you have the general idea of databases and general tools used in sequence bioinformatics**
 
 ***
-### Home: [Next Generation Sequencing data analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-Analysis-with-clinical-applications) 
+### Home: [Next Generation Sequencing data analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications) 
 ***
 
 _Developed by Marcela Dávila, 2021. Updated by Marcela Dávila, 2022. Updated by Marcela Dávila, 2023_
