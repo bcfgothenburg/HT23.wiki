@@ -208,6 +208,9 @@ Use the ``pheatmap()`` function to plot this object. Remember to use the color s
 DESeq has a useful function, ``plotCounts()``, that plots the counts of individual genes across samples. Use the genes you 
 found to be the most up and downregulated ones.
 
+Another useful summary plot of the result is the volcano plot. Use the ``EnhancedVolcano()`` function to generate a volcano plot for your result. Dont forget to set your ``x``, ``y`` and ``lab``. Input is the ``res object``.
+
+
 >**Q4. How many significant genes do you have? Which one of your significant genes is the most upregulated, downregulated? What conclusions do you draw from your heatmap?**
 
 
