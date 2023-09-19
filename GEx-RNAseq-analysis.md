@@ -37,7 +37,7 @@ There are many software packages for differential expression analysis of RNA-seq
 
 Here you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution.
 
-1. Load the ``DESeq2``, ``pheatmap``, ``RColorBrewer``,``AnnotationDbi``, ``org.Hs.eg.db`` and `EnhancedVolcano`` packages using the function ``library()``.
+1. Load the ``DESeq2``, ``pheatmap``, ``RColorBrewer``,``AnnotationDbi``, ``org.Hs.eg.db`` and ``EnhancedVolcano`` packages using the function ``library()``.
 
 2. If you don't have them go ahead and install them. Some can be installed from the CRAN repository via your R console and others using Bioconductor, so just google a little and find out how to install them.
 
