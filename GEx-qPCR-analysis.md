@@ -13,7 +13,7 @@ Good Luck\!
 
 In this exercise we are going to analyze the expression of ``c-myc``. The example data contains the CT values of two genes from 12 different samples.
 
-1.  Open RStudio (or RGui), create and save a new script.
+1.  Open the qPCR template from canvas in RStudio.
 
 2.  Install and load the package `pcr` from CRAN with the code
 ```r
@@ -42,13 +42,13 @@ ct1 <- readr::read_csv(fl) # or use ct1<-read.csv(fl)
 group_var <- rep(c("brain", "kidney"), each = 6) 
 ```
 
-7.  Use the ``pcr_analyze`` function from the `pcr` package to calculate the relative expression. Use `?pcr_analyze ` for more info. The input includes the CT value of c-myc in kidney and brain samples, which will be normalized to the control GAPDH. 
+7.  Use the ``pcr_analyze`` function from the `pcr` package to calculate the relative expression. Type `?pcr_analyze ` in the console for more info. The input includes the CT value of c-myc in kidney and brain samples, which will be normalized to the control GAPDH. 
 
 ```r
  pcr_analyze(ct1,
-                   group_var = group_var,
-                   reference_gene = "GAPDH",
-                   reference_group = "brain") 
+             group_var = group_var,
+             reference_gene = "GAPDH",
+             reference_group = "brain") 
 ```
   
 >**Q1. Look at the result table. What is the relative expression of c-myc in the kidney relative to the brain? What assumption about the PCR efficiency have been made for these calculations? Add the answers to your report.**
@@ -58,9 +58,9 @@ group_var <- rep(c("brain", "kidney"), each = 6)
 
 In this exercise we are going to look at the efficiency of the PCR reaction. Many calculations assume a 2-fold increase (100% efficiency) each cycle, but is it really 100%? 
 
-First calculate it using the built in function and after that manually using the `lm() `function in R. Is there any differences? 
+First calculate it using the built in function and after that manually using the `lm()` function in R. Is there any difference? 
 
-1.  Use the `pcr_assess` function from `pcr ` package. Type `?pcr_assess` for more info. 
+1.  Use the `pcr_assess` function from `pcr` package. Type `?pcr_assess` in the console for more info. 
 
 2.  Locate and save the file path to a variable using the `system.file()` function 
 ```r
@@ -73,7 +73,7 @@ fl <- system.file("extdata", "ct3.csv", package = "pcr")
 
 5.  Calculate amplification efficiency using the standard curve option.
 
-9.  As you remember from the lectures the value of the amplification efficiency is given by E=10^(−1/slope) -1. 
+9.  As you remember from the lectures the value of the amplification efficiency is given by `E=10^(−1/slope) - 1`. 
 
 >**Q2. What is the slope and the efficiency for c_myc? Include the values in your report.**
 
@@ -106,7 +106,7 @@ When using the `ct3` dataset we saw that the slope and intercept deviated from t
 
 ## Testing for statistical significance
 
-Here we will be testing for statistical significance between conditions using the `pcr_test` function from the `pcr` package.  Use `?pcr_test` for more info.
+Here we will be testing for statistical significance between conditions using the `pcr_test` function from the `pcr` package.  Type `?pcr_test` in the console for more info.
 
 In this exercise the `ct4` data set consisting of 48 samples will be used. It has two gene columns ref and target. The samples came from two groups as indicated in the grouping variable. The arguments reference_gene and reference_control are used to construct the comparison in a similar way they when the relative expression was calculated.
 
