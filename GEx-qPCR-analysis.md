@@ -77,7 +77,7 @@ fl <- system.file("extdata", "ct3.csv", package = "pcr")
 
 >**Q2. What is the slope and the efficiency for c_myc? Include the values in your report.**
 
-10. Now use the `lm()` function in R and calculate the slope and the efficiency for _c_myc_. What are they? Hint! Something needs to be transformed using `log10()` before using the `lm()` function. 
+10. Now use the `lm()` function in `R` and calculate the slope and the efficiency for c_myc using the amount vector you created in step 4 above i.e `lm(ct3$c_myc ~ log10(amount))`
 
 ## PCR efficiency visually
 
