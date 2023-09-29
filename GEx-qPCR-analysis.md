@@ -114,7 +114,7 @@ In this exercise the `ct4` data set consisting of 48 samples will be used. It ha
 
 2.  Make grouping variable for the statistical tests between groups control and treatment, 12 of each.
 
-3.  Run an initial analyze using the `pcr_test` function from the `pcr package` to find out the relative expression for the controls and treated samples, respectively. What is the relative expression of the controls and treated samples?
+3.  Run an initial analysis using the `pcr_analyze` function from the `pcr package` to find out the relative expression for the controls and treated samples, respectively. What is the relative expression of the controls and treated samples?
 
 4.  Now run the analyses with firstly the options ``t.test`` and secondly ``wilcox.test`` and note the difference in your report. 
 
