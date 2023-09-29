@@ -118,11 +118,9 @@ In this exercise the `ct4` data set consisting of 48 samples will be used. It ha
 
 4.  Now run the analyses with firstly the options ``t.test`` and secondly ``wilcox.test`` and note the difference in your report. 
 
->**Q5. Include in your report at least two examples of factors that affect when to use a t-test and when to use a Wilcox test.**  
+>**Q5. Name the main reason to use a Wilcoxon test instead of a T-test. (Hint: What is one of the assumptions of the t-test?) **
 
-
-5.  When using the t.test what does the estimate represent? 
-
+5.  When using the `t.test` what does the estimate represent (Hint: type `?t.test` and look for `estimate` under the value section).
 
 6.  If you haven’t already done it, save your script for future use. Also check if you have enough comments that will help you understand the code later.
 
