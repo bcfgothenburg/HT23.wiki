@@ -699,17 +699,80 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      </details>
 
 
+## Histogram
 
+A histogram shows the distribution of the data points. This graph is widely used to assess if our data is normally distributed or not. If it is, then we can use the common parametric tests, like the t-test to evaluate if the changes we see when we compare to groups are statistically significant. If our data is not normally distributed, then we would need to do some kind of data transformation to approximate our data to a normal distribution. However if the distribution of the data is not normal, then we would need to use non-parametric tests to evaluate the significance of the changes we see.
+
+* Use `histogram()` with ``unlist(expr_data)`` as argument. We use `unlist()` so we transform our data to a vector rather than a data.frame, which is the input type for an histogram.
 
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     1160 proteins
+     hist(unlist(expr_data))
      ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_9_2023.png" width="60%"></p>
     </details>
 
+   * Add the `main` argument, which prints out the title of the plot
 
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     hist(unlist(expr_data), main="Expression data distsribution")
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_10_2023.png" width="60%"></p>
+    </details>
+
+   * Add the `col` argument with a color of your choice
+
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue")
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_11_2023.png" width="60%"></p>
+    </details>
+
+   * Adjust the y-axis to 4000 using the `ylim` argument 
+
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue", ylim=c(0,4000))
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_12_2023.png" width="60%"></p>
+    </details>
+
+   * Adjust the y-axis to 4000 using the `ylim` argument 
+
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue", ylim=c(0,4000))
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_13_2023.png" width="60%"></p>
+    </details>
+
+   >Q. Do you think our data is normally distributed? Here some examples of different distributions
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/histogram.png" width="60%"></p>
+
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     ```
+    </details>
 
 
 
