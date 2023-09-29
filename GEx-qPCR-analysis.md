@@ -42,7 +42,7 @@ ct1 <- readr::read_csv(fl) # or use ct1<-read.csv(fl)
 group_var <- rep(c("brain", "kidney"), each = 6) 
 ```
 
-7.  Use the ``pcr_analyze`` function from the `pcr` package to calculate the relative expression. Type `?pcr_analyze ` in the console for more info. The input includes the CT value of c-myc in kidney and brain samples, which will be normalized to the control GAPDH. 
+7.  Use the ``pcr_analyze`` function from the `pcr` package to calculate the relative expression. Type `?pcr_analyze` in the console for more info. The input includes the CT value of c-myc in kidney and brain samples, which will be normalized to the control GAPDH. 
 
 ```r
  pcr_analyze(ct1,
