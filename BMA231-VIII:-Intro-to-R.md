@@ -93,9 +93,11 @@ Anything written on a line after `#` will be disregarded when running the code, 
    
    This will run the code and print out the results in the ``Console``
 
-# Data types
+# Some data types
 
 For these exercises, if it gets tricky have a look a the answers we provide, however try to come up with the answer yourself. Also, remember that there may be more than one way to answer, so you may get the answer with a different code which is more than fine!
+
+Let's start simple
 
 ## Vectors
 
@@ -230,255 +232,494 @@ For these exercises, if it gets tricky have a look a the answers we provide, how
 Here is a _warning!_ You can take sums of vectors of different length and get a result. The shorter vector will be recycled until the end of the longer vector. If you’re lucky you get a warning but always check the results so you got what you expected.
 
 
-
-
-
-## Matrices
-```r
-```
-
 ## Data Frames 
+
+Now that you have some practice, let's start analyzing some more complex data. 
+
+* In your script, add a comment indicating we are using data frames
+
+   <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # analyzing data frames (or any other comment you want)
+   ```
+   </details>
+
+* Create the vectors ``animal``, ``weight_g``, ``years`` and ``common_pet`` using the following code
+
+   ```r
+   # Defining variables
+
+   animal     <- c("chicken", "anaconda", "gecko", "ladybug", "ant", "dog", "rat", "elephant")
+   weight_g   <- c(2500, 250000, 70, 0.02, 0.005, 40000, 140, 4000000)
+   years      <- c(5, 10, 15, 1, 1, 13, 2, 48)
+   common_pet <- c("y","n","n","n","n","y","y","n")
+   ```
+   </details>
+
+* Create a data frame called ``data`` with these vectors as columns
+
+   <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # Creating data frame
+   data <- data****.frame(animal, weight_g, years, common_pet)
+   ```
+   </details>
+
+* Use the following functions to explore the data and answer the corresponding questions 
+  * `head()`
+  * `tail()` 
+    >Q. What is the difference between `head()` and `tail()`
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      > head(data)
+          animal weight_g years common_pet
+      1  chicken  2.5e+03     5          y
+      2 anaconda  2.5e+05    10          n
+      3    gecko  7.0e+01    15          n
+      4  ladybug  2.0e-02     1          n
+      5      ant  5.0e-03     1          n
+      6      dog  4.0e+04    13          y
+   
+      > tail(data)
+          animal weight_g years common_pet
+      3    gecko  7.0e+01    15          n
+      4  ladybug  2.0e-02     1          n
+      5      ant  5.0e-03     1          n
+      6      dog  4.0e+04    13          y
+      7      rat  1.4e+02     2          y
+      8 elephant  4.0e+06    48          n
+
+       head displays the first rows, while tail displays the last rows
+       ```
+      </details>
+
+  * `dim()` 
+    >Q. What information do you get with `dim()`
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      > dim(data)
+      [1] 8 4
+
+       dim gives us the number of rows and columns
+       ```
+      </details>
+
+  * `str()`
+    >Q. Looking at the output from `str()`, which variables are numerical?
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      > str(data)
+      'data.frame':	8 obs. of  4 variables:
+       $ animal    : chr  "chicken" "anaconda" "gecko" "ladybug" ...
+       $ weight_g  : num  2.5e+03 2.5e+05 7.0e+01 2.0e-02 5.0e-03 4.0e+04 1.4e+02 4.0e+06
+       $ years     : num  5 10 15 1 1 13 2 48
+       $ common_pet: chr  "y" "n" "n" "n" ...head(data)
+       weight and years are numeric while animal and common_pet are strings or characters (char)                 
+       ```
+      </details>
+
+  * `summary()`
+    >Q. From the `summary()` results, how much does the heaviest animal weight? what is the mean life expectancy of our group of animals?
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      > summary(data)
+          animal             weight_g           years      
+       Length:8           Min.   :      0   Min.   : 1.00  
+       Class :character   1st Qu.:     53   1st Qu.: 1.75  
+       Mode  :character   Median :   1320   Median : 7.50  
+                          Mean   : 536589   Mean   :11.88  
+                          3rd Qu.:  92500   3rd Qu.:13.50  
+                          Max.   :4000000   Max.   :48.00  
+        common_pet       
+       Length:8          
+       Class :character  
+       Mode  :character  
+                 
+       the heaviest animal weights 4000000 gr while the average life expectancy is 11.88 years                 
+       ```
+      </details>
+
+Now, let's investigate how many animals that in average live at least 10 years, are considered not to be common pets. Once again, there are a lot of ways to answer this question, the proposed workflow below is just one way.
+
+First, we would need to select those animals that live at least 10 years and then count which are not considered common pets.
+
+* Select the animals that in average live at least 10 years
+   * Display the column called `years` using ``data$years``
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+       # Selecting data
+       data$years
+       [1]  5 10 15  1  1 13  2 48
+      
+       ```
+     </details>
+   * Query which elements (years) are 10 years or more, using the `>=` operator<br>
+     You will see a vector of _logical_ operators (the answer of our comparison for each value)
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+       # querying data
+       data$years >= 10
+       [1] FALSE  TRUE  TRUE FALSE FALSE  TRUE FALSE  TRUE
+      ```
+     </details>
+   * Extract the indexes of the `TRUE` comparisons using `which()` with the expression used above as argument
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+
+       # extracting TRUE positions
+       which(data$years >= 10)
+       [1] 2 3 6 8
+
+      ```
+     </details>
+   * Save the result to a variable called `pos`
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+
+       # saving the positions to a variable
+       pos <- which(data$years >= 10)
+     ```
+     </details>
+   * Extract all the rows from `data` that match the row numbers in `pos`<br>
+     Remember that inside the square brackets you first tell which rows, then which columns you want to see
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+
+       # extracting rows belonging to animals that live at least 10 years
+       data[pos,]
+         animal weight_g years common_pet
+       2 anaconda   250000    10          n
+       3    gecko       70    15          n
+       6      dog    40000    13          y
+       8 elephant  4000000    48          n
+     ```
+     </details>
+
+   * Save the result to a variable called `data_filt`
+
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+
+       # saving results
+       data_filt <- data[pos,]
+       ```
+     </details>
+
+     >Q. Which animals did you get?
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+       data_filt$animal
+       [1] "anaconda" "gecko"    "dog"      "elephant"
+       ```
+     </details>
+
+
+* Select and count animals considered not to be common pets
+   * Display the column called `common_pet` from `data_filt`
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+       # displaying the common_pet category of the filtered data
+       data_filt$common_pet
+      ```
+     </details>
+
+   * Use `table()` with the expression used above
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```r
+       # creating a contingency table (counts of each value in the variable)
+       table(data_filt$common_pet)
+
+       n y 
+       3 1 
+
+      ```
+     </details>
+
+     >Q. How many of these long living animals are considered not to be common pets?
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+       ```
+       3
+      ```
+     </details>
+
+
+# Reading data
+
+Download ``expression_data.txt`` from Canvas and save it in your Desktop (or in your working directory)
+
+This file has proteomic data from 3 samples grown in low oxygen conditions and 3 control samples grown under normal oxygen conditions. We will analyze this dataset to identify proteins that are different between the low and the normal oxygen conditions. 
+
+* Read the data using `read.data()` and save it as ``dat``
+  <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     dat <- read.table("expression_data.txt", header=T, sep="\t", as.is=T)
+     ```
+  </details>
+
+* Inspect the data with `dim()` and `head()`
+  <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     dim(dat)
+     [1] 1160    8
+
+     head(dat)
+       Accession
+     1    Q09666
+     2    Q15149
+     3    P21333
+     4    O75369
+     5    P78527
+     6    P07900
+                                                                                            Description
+     1 Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens GN=AHNAK PE=1 SV=2 - [AHNK_HUMAN]
+     2                                              Plectin OS=Homo sapiens GN=PLEC PE=1 SV=3 - [PLEC_HUMAN]
+     3                                            Filamin-A OS=Homo sapiens GN=FLNA PE=1 SV=4 - [FLNA_HUMAN]
+     4                                            Filamin-B OS=Homo sapiens GN=FLNB PE=1 SV=2 - [FLNB_HUMAN]
+     5     DNA-dependent protein kinase catalytic subunit OS=Homo sapiens GN=PRKDC PE=1 SV=3 - [PRKDC_HUMAN]
+     6                 Heat shock protein HSP 90-alpha OS=Homo sapiens GN=HSP90AA1 PE=1 SV=5 - [HS90A_HUMAN]
+
+       Control_1 Control_2 Control_3 Hypoxia_1 Hypoxia_2 Hypoxia_3
+     1     1.033     0.997     0.966     0.908     0.869     0.880
+     2     0.968     1.013     1.014     1.207     1.196     1.190
+     3     0.986     1.020     0.984     0.963     0.925     0.913
+     4     1.003     1.014     0.987     1.249     1.194     1.160
+     5     0.942     1.041     1.014     0.941     0.894     0.913
+     6     0.998     1.019     0.983     0.992     0.921     0.877
+     ```
+  </details>
+
+   >Q. Each row is a protein, how many are we going to analyze?
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     1160 proteins
+     ```
+    </details>
+
+# Installing packages
+
+``tidyverse`` is a collection of packages for data science. If you google how to install it, you fill find this code:
+
 ```r
+install.packages("tidyverse")
 ```
 
+* Go ahead and run it
+
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
+
+   https://cran.rstudio.com/bin/windows/Rtools/
+   Installing package into ‘C:/Users/Marcela/AppData/Local/R/win-library/4.2’
+   (as ‘lib’ is unspecified)
+   trying URL 'https://cran.rstudio.com/bin/windows/contrib/4.2/tidyverse_2.0.0.zip'
+   Content type 'application/zip' length 430916 bytes (420 KB)
+   downloaded 420 KB
+
+   package ‘tidyverse’ successfully unpacked and MD5 sums checked
+
+   The downloaded binary packages are in
+   	C:\Users\Marcela\AppData\Local\Temp\Rtmpcn9gYd\downloaded_packages
+   ```
+   </details>
+
+* Load the package using `library()`
+  <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     library("tidyverse")
+     ── Attaching core tidyverse packages ────────────────────────────────────────────── tidyverse 2.0.0 ──
+     ✔ dplyr     1.1.0     ✔ readr     2.1.4
+     ✔ forcats   1.0.0     ✔ stringr   1.5.0
+     ✔ ggplot2   3.4.2     ✔ tibble    3.2.0
+     ✔ lubridate 1.9.2     ✔ tidyr     1.3.0
+     ✔ purrr     1.0.1     
+     ── Conflicts ──────────────────────────────────────────────────────────────── tidyverse_conflicts() ──
+     ✖ dplyr::filter() masks stats::filter()
+     ✖ dplyr::lag()    masks stats::lag()
+     ℹ Use the conflicted package to force all conflicts to become errors
+     Warning messages:
+     1: package ‘tidyverse’ was built under R version 4.2.3 
+     2: package ‘ggplot2’ was built under R version 4.2.3 
+     3: package ‘tibble’ was built under R version 4.2.3 
+     4: package ‘tidyr’ was built under R version 4.2.3 
+     5: package ‘readr’ was built under R version 4.2.3 
+     6: package ‘purrr’ was built under R version 4.2.3 
+     7: package ‘stringr’ was built under R version 4.2.3 
+     8: package ‘forcats’ was built under R version 4.2.3 
+     9: package ‘lubridate’ was built under R version 4.2.3 
+
+     ```
+  </details>
+
+
+# Data selection
+
+To make our analysis easier, let's select only the columns with numerical data.
+
+* Select columns 3 to 8 and save them as `expr_data`
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     expr_data <- dat[,c(3:8)]
+     head(expr_data)
+       Control_1 Control_2 Control_3 Hypoxia_1 Hypoxia_2 Hypoxia_3
+     1     1.033     0.997     0.966     0.908     0.869     0.880
+     2     0.968     1.013     1.014     1.207     1.196     1.190
+     3     0.986     1.020     0.984     0.963     0.925     0.913
+     4     1.003     1.014     0.987     1.249     1.194     1.160
+     5     0.942     1.041     1.014     0.941     0.894     0.913
+     6     0.998     1.019     0.983     0.992     0.921     0.877     
+     ```
+    </details>
 
+# Descriptive statistics
 
+Before any analysis, we need to understand the data so we can apply the correct statistical tests. To do this, we can generate simple summaries about our data and visualize them with different graphs. Let's try some.
 
+## Boxplot
 
+A boxplot shows locality, spread and skewness of numerical data and R has a basic function for this.
 
-```r
-```
+* Use `boxplot()` with `expr_data` as argument
 
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     boxplot(expr_data)
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_5_2023.png" width="60%"></p>
+    </details>
 
-```r
-```
+   >Q. What is plotted in the x and y-axis?
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     x = samples
+     y = values, in this case expression data of the proteins
+     ```
+    </details>
 
 
-```r
-```
 
+   * Add the `xlab` and `ylab` arguments
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     boxplot(expr_data, ylab="Expression", xlab="samples")
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_6_2023.png" width="60%"></p>
+    </details>
 
-```r
-```
+   * Add the `col` argument selecting any color you want ([here](http://www.stat.columbia.edu/~tzheng/files/Rcolor.pdf) is a list of some colors)
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     boxplot(expr_data, ylab="Expression", xlab="samples", col="blue")
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_7_2023.png" width="60%"></p>
+    </details>
 
+   * Create a variable `sample_colors` with a total of 6 colors, the first three with the color you selected above and the last three with another color
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-```r
-```
+     ```r
+     sample_colors= rep(c("red","blue"),each=3)
+     sample_colors
+     [1] "red"  "red"  "red"  "blue" "blue" "blue"
+     ```
+   * Use `sample_colors` as argument for `col`
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     boxplot(expr_data, ylab="Expression", xlab="samples", col=sample_colors)
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_8_2023.png" width="60%"></p>
+     </details>
 
+     >Q. What do you conclude from the boxplot?
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-```r
-```
+     ```
 
+     ```
+     </details>
 
 
-```r
-```
 
 
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-```r
-```
+     ```r
+     1160 proteins
+     ```
+    </details>
 
 
-```r
-```
 
 
 
 
 
-3. Assign the expression to a variable called `my_expr` and run the code again
 
-```{r}
-my_expr<-1+2
-```
 
-4. On a new line use the `print()` function with the variable `my_expr`  as argument to print the value of your new variable in the console.
 
-   The `print()`  function is used if you run your entire script from a different location or a from a different script. We will see more of that later.
 
-```{r}
-print(my_expr)
-```
 
-5. What happens if you put citation marks around the name of the variable in the `print()` function?
-
-```{r}
-print("my_expr")
-```
-
-6. Save the script and then run the entire script. You can do this by 
-    1. marking all code (using the pointer or `Ctrl+A`) and press `Ctrl+Enter`, `Ctrl+R` or the run button
-    2. pressing the "Source" button in the top right of the editor, which runs the entire script
-    3. Using the `source()` function in a different script, with the script you want to run as argument (including the path to where it is stored), e.g: `source("C:/My_R_Scripts/My_script.R")`. This is the case where the `print()` function will be needed (without it nothing will be printed in the console).
-
-
-## Vectors
-
-1. In your notebook, insert a new R code chunk where you create a vector with the numbers 1, 2, . , 10 and assign it to the variable `x`.  
-
-```{r}
-x<-1:10
-```
-
-2. Select the five first elements in `x` and assign them to the variable `x1`. 
-
-```{r}
-x1<-x[1:5]
-```
-
-3. Select the five last elements in x and assign them to the variable `x2`.
-
-
-```{r}
-x2<-x[6:10]
-```
-
-4. Calculate the sum of `x1` and `x2`. What did you get?
-
-```{r}
-x1+x2
-```
-
-5. Now repeat the three steps above but take the three first elements and the seven last elements. Calculate the sum of these two vectors. What did you get now?
-
-    Here is a warning! You can take sums of vectors of different length and get a result. The shorter vector will be recycled until the end of the longer vector. If you're lucky you get a warning but always check the results so you got what you expected.
-
-```{r}
-x1<-x[1:3]
-x2<-x[4:10]
-x1+x2
-```
-
-6. Now set the variable `n` to equal 10 and create the following vector
-
-
-```{r}
-n<-10
-y1<-1:n-1
-```
-
-What did you get and why?
-Create a second vector
-
-```{r}
-y2<-1:(n-1)
-```
-
-What is the difference?
-
-What we see here is an example of how operations are prioritized. `:` has higher priority than `-`. Higher prioritization will be executed first. This is good to be aware of. Try out another example:
-    
-```{r}
-(1+2)*3
-```
-
-What do you think the result is? Which operation has the highest priority? How can you write this so that the result equals 9?
-
-
-## Factors
-
-1. Insert a new R code chunk where you create two vectors, `measure` and `type`, of length 10 using the following code
-
-```{r}
-measure <- sample(1:3, 10, replace=T)
-type <- sample(c("a", "b", "c"), 10, replace=T)
-```
-
-2. Translate `type` into a factor using the function `as.factor()`.
-
-```{r}
-type<-as.factor(type)
-```
-
-3. Print out `type` to see how it looks.
-
-```{r}
-type
-```
-
-4. Now print the expression `c(type,"d")`. 
-
-```{r}
-c(type,"d")
-```
-
-You will notice that "a", "b" and "c" in `type` suddenly changed to numbers. Factors are troublesome in many ways and you need to be careful when you work with them, but when we can use them as categories in statistical analysis they are really useful. We will work more with that in the statistics part of the course but here is a short example. Copy and run the code:
-
-```{r}
-tapply(measure, type, mean)
-```
-
-This is a very quick and easy way to calculate the mean of `measure` within each factor in `type`. To place it in a real context, you can imagine that `type` was some sample type and `measure` was some measure performed on the samples.
-
-
-## Data frames
-
-1. We will continue with the vectors `type` and `measure` from the previous task. In a new code chunk: Create a data frame called `mydata` with these two vectors as columns. You can use the function `data.frame()`. 
-
-```{r}
-mydata<-data.frame(type, measure)
-```
-2. Use the functions 
-    1. `head()`,
-    2. `tail()`, 
-    3. `summary()`, 
-    4. and `dim()`
-
-    to look at the data frame. 
-
-3. Now, let's say that we are only interested in sample type `a`. Look at the column called `type` using the dollar sign `$`.
-
-4. Use the `==` operator to find out which of the elements in this column that have the value `a`. Type 
-```{r}
-mydata$type == "a"
-```
-
-What you got is a vector of _logical_ values. 
-
-5. Use the `which()` function with the expression above as argument. This will give you a vector with the positions of the type vector that equals `a`. Assign the vector of positions to a variable that you call `pos`
-```{r}
-pos<-which(mydata$type=="a")
-```
-
-6. Use square brackets to extract a subset of the data frame that contains type `a` (i.e the row numbers in `pos`). Inside the square brackets you first tell which rows, then which columns you want to see. Remember from the lecture that an empty space means that all should be used. 
-
-7. Assign the subset to a variable called `mydata_out`.
-
-```{r}
-mydata_out<-mydata[pos,]
-```
-
-
-## Reading and writing text files
-
-1. We will now print `mydata_out`  to a tab separated text file using the `write.table()` function. Insert a new R code chunk and play around with the arguments
-    1. `col.names`
-    2. `row.names`
-    3. `quote`
-    4. `sep`
-
-    in `write.table()` and see what happens. You can open the file in a simple text editor to see how the output changes when you change the arguments.
-
-```{r}
-write.table(mydata_out, 
-            "labtest20190401.txt",
-            col.names=T, row.names=F, quote=F, sep="\t")
-```
-
-2. Now use the `read.table()` function to read the same data into R again, and save it as `mydata_in`. 
-
-```{r}
-mydata_in<-read.table("labtest20190401.txt",
-                      header=T, sep="\t", as.is=T)
-```
-
-3. Are `mydata_in` and `mydata_out` identical? Use the `summary()` function on each of them. Is there any difference? 
 
 
 
