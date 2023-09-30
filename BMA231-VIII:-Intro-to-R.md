@@ -475,64 +475,6 @@ First, we would need to select those animals that live at least 10 years and the
      </details>
 
 
-# Reading data
-
-Download ``expression_data.txt`` from Canvas and save it in your Desktop (or in your working directory)
-
-This file has proteomic data from 3 samples grown in low oxygen conditions and 3 control samples grown under normal oxygen conditions. We will analyze this dataset to identify proteins that are different between the low and the normal oxygen conditions. 
-
-* Read the data using `read.data()` and save it as ``dat``
-  <details>
-    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-     ```r
-     dat <- read.table("expression_data.txt", header=T, sep="\t", as.is=T)
-     ```
-  </details>
-
-* Inspect the data with `dim()` and `head()`
-  <details>
-    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-     ```r
-     dim(dat)
-     [1] 1160    8
-
-     head(dat)
-       Accession
-     1    Q09666
-     2    Q15149
-     3    P21333
-     4    O75369
-     5    P78527
-     6    P07900
-                                                                                            Description
-     1 Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens GN=AHNAK PE=1 SV=2 - [AHNK_HUMAN]
-     2                                              Plectin OS=Homo sapiens GN=PLEC PE=1 SV=3 - [PLEC_HUMAN]
-     3                                            Filamin-A OS=Homo sapiens GN=FLNA PE=1 SV=4 - [FLNA_HUMAN]
-     4                                            Filamin-B OS=Homo sapiens GN=FLNB PE=1 SV=2 - [FLNB_HUMAN]
-     5     DNA-dependent protein kinase catalytic subunit OS=Homo sapiens GN=PRKDC PE=1 SV=3 - [PRKDC_HUMAN]
-     6                 Heat shock protein HSP 90-alpha OS=Homo sapiens GN=HSP90AA1 PE=1 SV=5 - [HS90A_HUMAN]
-
-       Control_1 Control_2 Control_3 Hypoxia_1 Hypoxia_2 Hypoxia_3
-     1     1.033     0.997     0.966     0.908     0.869     0.880
-     2     0.968     1.013     1.014     1.207     1.196     1.190
-     3     0.986     1.020     0.984     0.963     0.925     0.913
-     4     1.003     1.014     0.987     1.249     1.194     1.160
-     5     0.942     1.041     1.014     0.941     0.894     0.913
-     6     0.998     1.019     0.983     0.992     0.921     0.877
-     ```
-  </details>
-
-   >Q. Each row is a protein, how many are we going to analyze?
-     <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-     ```r
-     1160 proteins
-     ```
-    </details>
-
 # Installing packages
 
 ``tidyverse`` is a collection of packages for data science. If you google how to install it, you fill find this code:
@@ -593,25 +535,192 @@ install.packages("tidyverse")
      ```
   </details>
 
+Other packages we will be using are: `readxl` and `writexl`
 
-# Data selection
+* Install them as you did with `tidyverse`
 
-Filtering our data (selecting values above a threshold, genes that belong to the same pathway, certain samples, etc) is one important step during data analysis. We will practice this during the practicals, showcasing several common strategies. In this example, let's select only the columns with numerical data to make the handling of the data easier.
+  <details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-* Select columns 3 to 8 and save them as `expr_data`
+   ```r
+   install.packages("readxl")
+
+    WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
+
+    https://cran.rstudio.com/bin/windows/Rtools/
+    Installing package into ‘C:/Users/Marcela/AppData/Local/R/win-library/4.2’
+    (as ‘lib’ is unspecified)
+    trying URL 
+    'https://cran.rstudio.com/bin/windows/contrib/4.2/readxl_1.4.3.zip'
+    Content type 'application/zip' length 1183808 bytes (1.1 MB)
+    downloaded 1.1 MB
+
+    package ‘readxl’ successfully unpacked and MD5 sums checked
+
+    The downloaded binary packages are in
+	C:\Users\Marcela\AppData\Local\Temp\Rtmpcn9gYd\downloaded_packages
+
+    install.packages("writexl")
+    WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
+
+    https://cran.rstudio.com/bin/windows/Rtools/
+    Installing package into ‘C:/Users/Marcela/AppData/Local/R/win-library/4.2’
+    (as ‘lib’ is unspecified)
+    trying URL 'https://cran.rstudio.com/bin/windows/contrib/4.2/writexl_1.4.2.zip'
+    Content type 'application/zip' length 190446 bytes (185 KB)
+    downloaded 185 KB
+
+    package ‘writexl’ successfully unpacked and MD5 sums checked
+
+    The downloaded binary packages are in
+	C:\Users\Marcela\AppData\Local\Temp\Rtmpcn9gYd\downloaded_packages
+     ```
+     </details>
+
+* Load them using ´library()´
+
+  <details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   library("readxl")
+   Warning message:
+   package ‘readxl’ was built under R version 4.2.3 
+
+   library("writexl")
+   Warning message:
+   package ‘writexl’ was built under R version 4.2.3 
+   ```
+   </details>
+
+We will also be using ´EnhancedVolcano()´, however this package is from Bioconductor, so its installation is a little different. Run the following:
+
+   ```r
+   if (!requireNamespace('BiocManager', quietly = TRUE))
+    install.packages('BiocManager')
+   BiocManager::install('EnhancedVolcano')
+
+   'getOption("repos")' replaces Bioconductor standard
+   repositories, see 'help("repositories", package =
+   "BiocManager")' for details.
+   Replacement repositories:
+       CRAN: https://cran.rstudio.com/
+   Bioconductor version 3.16 (BiocManager 1.30.20), R 4.2.2
+     (2022-10-31 ucrt)
+   Installation paths not writeable, unable to update
+     packages
+     path: C:/Program Files/R/R-4.2.2/library
+        packages:
+       boot, class, codetools, foreign, KernSmooth,
+       lattice, MASS, Matrix, mgcv, nlme, nnet, spatial,
+       survival
+   Old packages: 'askpass', 'BiocManager', 'broom',
+     'bslib', 'cli', 'cpp11', 'curl', 'dbplyr',
+     'DelayedArray', 'digest', 'dplyr', 'dqrng', 'DT',
+     'evaluate', 'fontawesome', 'fs', 'gargle', 'ggplot2',
+     'googledrive', 'googlesheets4', 'gtable', 'haven',
+     'htmltools', 'httr', 'jsonlite', 'knitr', 'labeling',
+     'lme4', 'lubridate', 'markdown', 'MatrixModels',
+     'minqa', 'mvtnorm', 'openssl', 'pkgload', 'polyclip',
+     'prettyunits', 'processx', 'promises', 'ps', 'purrr',
+     'quantreg', 'Rcpp', 'RcppArmadillo', 'RcppHNSW',
+     'rematch', 'reticulate', 'rlang', 'rmarkdown',
+     'rstudioapi', 'sass', 'sctransform', 'Seurat',
+     'SeuratObject', 'snakecase', 'spatstat.explore',
+     'spatstat.geom', 'spatstat.random', 'sys', 'testthat',
+     'tibble', 'tinytex', 'tzdb', 'uuid', 'V8', 'vctrs',
+     'viridisLite', 'waldo', 'withr', 'xfun', 'xml2', 'zoo'
+   Update all/some/none? [a/s/n]: 
+   n
+   Warning message:
+   package(s) not installed when version(s) same as or
+     greater than current; use `force = TRUE` to
+     re-install: 'EnhancedVolcano' 
+
+   library('EnhancedVolcano')
+
+   Loading required package: ggrepel
+   Warning message:
+   package ‘ggrepel’ was built under R version 4.2.3
+   ```
+# Reading data
+
+Download ``expression_data.xlsx`` from Canvas and save it in your Desktop (or in your working directory)
+
+This file has proteomic data from 3 samples grown in low oxygen conditions and 3 control samples grown under normal oxygen conditions. We will analyze this dataset to identify proteins that are different between the low and the normal oxygen conditions. 
+
+* Read the data using `read_xlsx()` and save it as ``dat``
+  <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     dat <- read_xlsx("expression_data.xlsx")
+     ```
+  </details>
+
+* Inspect the data with `dim()` and `head()`
+  <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     dim(dat)
+     [1] 2870   8
+
+     head(dat)
+     # A tibble: 6 × 8
+       Accession Description     Control_1 Control_2 Control_3
+       <chr>     <chr>               <dbl>     <dbl>     <dbl>
+     1 Q09666    Neuroblast dif…     1.03      0.997     0.966
+     2 Q15149    Plectin OS=Hom…     0.968     1.01      1.01 
+     3 P21333    Filamin-A OS=H…     0.986     1.02      0.984
+     4 O75369    Filamin-B OS=H…     1.00      1.01      0.987
+     5 P78527    DNA-dependent …     0.942     1.04      1.01 
+     6 P07900    Heat shock pro…     0.998     1.02      0.983
+     # ℹ 3 more variables: Hypoxia_1 <dbl>, Hypoxia_2 <dbl>,
+     #   Hypoxia_3 <dbl>
+     ```
+  </details>
+
+   >Q. Each row is a protein, how many are we going to analyze?
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     expr_data <- dat[,c(3:8)]
+     2870 proteins
+     ```
+    </details>
+
+
+
+
+# Data selection
+
+Filtering our data (selecting values above a threshold, genes that belong to the same pathway, certain samples, etc) is one important step during data analysis. We will practice this during the practicals, showcasing several common strategies. 
+
+In this example, there are proteins without expression values (common in a proteomics experiment). These values (`NA`) need to be removed so we can do the proper calculations.
+
+
+* Use the `drop_na` function as follows
+     ```r
+     dat <- dat %>% drop_na
+     dim(dat)
+     ```
+   >Q. How many NA values did you remove?
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     5
+     ```
+    </details>
+
+Now let's select data columns that contain the protein expression values saving them in a new variable calles `expr_data`:
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     expr_data <- dat %>% select(Control_1:Hypoxia_3)
      head(expr_data)
-       Control_1 Control_2 Control_3 Hypoxia_1 Hypoxia_2 Hypoxia_3
-     1     1.033     0.997     0.966     0.908     0.869     0.880
-     2     0.968     1.013     1.014     1.207     1.196     1.190
-     3     0.986     1.020     0.984     0.963     0.925     0.913
-     4     1.003     1.014     0.987     1.249     1.194     1.160
-     5     0.942     1.041     1.014     0.941     0.894     0.913
-     6     0.998     1.019     0.983     0.992     0.921     0.877     
      ```
     </details>
 
@@ -647,12 +756,12 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
 
 
 
-   * Add the `xlab` and `ylab` arguments
+   * Add the `xlab` and `ylab` arguments, describing what is plotted
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="Expression", xlab="samples")
+     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_6_2023.png" width="60%"></p>
@@ -663,7 +772,7 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="Expression", xlab="samples", col="blue")
+     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_7_2023.png" width="60%"></p>
@@ -674,7 +783,7 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     sample_colors= rep(c("red","blue"),each=3)
+     sample_colors= rep(c("ADD_COLOR_FOR_GROUP_1_HERE","ADD_COLOR_FOR_GROUP_2_HERE"),each=3)
      sample_colors
      [1] "red"  "red"  "red"  "blue" "blue" "blue"
      ```
@@ -683,7 +792,7 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="Expression", xlab="samples", col=sample_colors)
+     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col=sample_colors)
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_8_2023.png" width="60%"></p>
@@ -721,7 +830,7 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="Expression data distsribution")
+     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_10_2023.png" width="60%"></p>
@@ -733,7 +842,7 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue")
+     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_11_2023.png" width="60%"></p>
@@ -745,7 +854,7 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue", ylim=c(0,4000))
+     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_12_2023.png" width="60%"></p>
@@ -757,7 +866,7 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="Expression data distsribution", col="skyblue", ylim=c(0,4000))
+     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_13_2023.png" width="60%"></p>
@@ -792,7 +901,7 @@ As shortly mentioned before, to meet statistical assumptions the data should be 
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data_log), main="Expression data distribution (log)", col="skyblue", ylim=c(0,4000))
+     hist(unlist(expr_data_log), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_14_2023.png" width="60%"></p>
@@ -907,7 +1016,7 @@ Since we have data per protein, and we want to check the difference per sample a
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      plot(pc_comp, col=sample_colors, pch=23)
+      plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE)
       ```
       <p  align="center">
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_17_2023.png" width="60%"></p>
@@ -918,7 +1027,7 @@ Since we have data per protein, and we want to check the difference per sample a
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      plot(pc_comp, col=sample_colors, pch=23, cex=3)
+      plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
       ```
       <p  align="center">
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_18_2023.png" width="60%"></p>
@@ -931,7 +1040,7 @@ Since we have data per protein, and we want to check the difference per sample a
     
      ```r
      # plotting pc's
-     plot(pc_comp, col=sample_colors, pch=23, cex=3)
+     plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
 
      # adding sample names
      text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
@@ -978,10 +1087,198 @@ Since we have data per protein, and we want to check the difference per sample a
                         below, to the left of, above and to the right of the specified (x,y) coordinates
      ```
 
+* Use `xlim=c(-30,30)` and `ylim=c(-30,20)` in the `plot()` function to control the x and y-axis
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # plotting pc's
+   plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE, xlim=c(-30,30), ylim=c(-30,20))
+
+   # adding sample names
+   text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
+   text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
+   </details>
+
+With this information, if you draw a vertical line across the x-axis, the samples can be easily clustered in 2 groups: ``Control`` and ``Hypoxia``. So _``PC1``_ is explaining the difference in protein expression given the *type of sample* (which we usually are after!). 
+
+If you draw a horizontal line across the y-axis, you can see that we also have 2 groups, one including `Control_1`, `Hypoxia_3` and `Hypoxia_2` and the other including `Control_3`, `Control_2` and `Hypoxia_1`. It seems there is another factor affecting the expression of our proteins that was revcovered by _``PC2``_. As we do not have more information about the samples (_metadata_) we can't determine the source of this grouping. Is it important? we hope not! 
+
+# Some statistics
+
+With this first exploratory analysis we checked that our replicates "behaved the same" (similar overall protein expression), so now it is time to compare our samples to identify proteins that are expressed at different levels depending the condition. In a clinical setting these proteins are called `biomarkers` and they are quite important to detect diseases (as an example).
+
+The process can be summarized in the following steps:
+
+* Calculate the average expression per group, so we can compare the groups
+* Calculate the ratio (or fold change) between groups, to see the difference in expression
+* Calculate the statistical significance of these changes, to know which changes to trust
+* Calculate the false positive rate, to compensate for so many statistical tests that will be done
+
+## Fold change
+
+* Use the following code to create a new variable called `expr_data_out`
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # calculating the mean for both groups
+   expr_data_out <- cbind(Accession=dat$Accession,
+                          expr_data, 
+                          mean_Control = apply(expr_data[,1:3], 1, mean), 
+                          mean_Hypoxia = apply(expr_data[,4:6], 1, mean))
+   head(expr_data_out)
+   Accession Control_1 Control_2 Control_3 Hypoxia_1
+   1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
+   2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
+   3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
+   4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
+   5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
+   6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
+     Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
+   1 0.8687352 0.8796478    0.9986251    0.8853274
+   2 1.1955181 1.1898906    0.9984535    1.1973286
+   3 0.9253854 0.9130711    0.9969611    0.9338668
+   4 1.1944714 1.1596355    1.0011651    1.2011973
+   5 0.8937926 0.9129364    0.9988815    0.9158610
+   6 0.9207342 0.8771933    0.9999676    0.9299282
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
+   </details>
+
+* Compute the log2-fold change with the following code
+ 
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # calculating the mean for both groups
+   expr_data_out <- expr_data_out %>% 
+                    mutate(log2FC = log2(mean_Hypoxia/mean_Control))
+
+   head(expr_data_out)
+   Accession Control_1 Control_2 Control_3 Hypoxia_1
+   1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
+   2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
+   3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
+   4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
+   5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
+   6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
+     Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
+   1 0.8687352 0.8796478    0.9986251    0.8853274
+   2 1.1955181 1.1898906    0.9984535    1.1973286
+   3 0.9253854 0.9130711    0.9969611    0.9338668
+   4 1.1944714 1.1596355    1.0011651    1.2011973
+   5 0.8937926 0.9129364    0.9988815    0.9158610
+   6 0.9207342 0.8771933    0.9999676    0.9299282
+       log2FC
+   1 -0.17373212
+   2  0.26205210
+   3 -0.09432032
+   4  0.26279317
+   5 -0.12518487
+   6 -0.10476197
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
+   </details>
+
+## Statistical significance
+
+* Use the following code to determine if the fold changes you just calculated are statistically significant
+ 
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # calculating the mean for both groups
+   expr_data_out <- cbind(expr_data_out, 
+                      pvalue = apply(expr_data_log, 1, function(x) {t.test(x[1:3], x[4:6])$p.value}))
 
 
+   head(expr_data_out)
+   Accession Control_1 Control_2 Control_3 Hypoxia_1
+   1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
+   2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
+   3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
+   4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
+   5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
+   6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
+     Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
+   1 0.8687352 0.8796478    0.9986251    0.8853274
+   2 1.1955181 1.1898906    0.9984535    1.1973286
+   3 0.9253854 0.9130711    0.9969611    0.9338668
+   4 1.1944714 1.1596355    1.0011651    1.2011973
+   5 0.8937926 0.9129364    0.9988815    0.9158610
+   6 0.9207342 0.8771933    0.9999676    0.9299282
+         log2FC      pvalue
+   1 -0.17373212 0.009422054
+   2  0.26205210 0.004481209
+   3 -0.09432032 0.034120750
+   4  0.26279317 0.007762774
+   5 -0.12518487 0.085029848
+   6 -0.10476197 0.167316618
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
+   </details>
+
+When we are testing for potential differences between datasets, the incidence of false positives (in this case, peptides that are falsely called differentially expressed when they are not) will increase when we increase the amount of tests performed. It is therefore necessary to perform a multiple testing correction, which will adjust the individual p-value for each peptide while keeping the overall error rate (or false positive rate).
+
+The p.adjust function harbours several methods to correct our pvalues. In this case we will use the Benjamini and Hochberg test, which deals with the false discover rate (FDR): the expected proportion of false discoveries amongst the rejected null hypotheses:
 
  
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # calculating the mean for both groups
+   expr_data_out <- cbind(expr_data_out, fdr = p.adjust(expr_data_out$pvalue, method="BH"))
+
+
+   head(expr_data_out)
+   Accession Control_1 Control_2 Control_3 Hypoxia_1
+   1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
+   2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
+   3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
+   4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
+   5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
+   6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
+     Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
+   1 0.8687352 0.8796478    0.9986251    0.8853274
+   2 1.1955181 1.1898906    0.9984535    1.1973286
+   3 0.9253854 0.9130711    0.9969611    0.9338668
+   4 1.1944714 1.1596355    1.0011651    1.2011973
+   5 0.8937926 0.9129364    0.9988815    0.9158610
+   6 0.9207342 0.8771933    0.9999676    0.9299282
+          log2FC      pvalue        fdr
+   1 -0.17373212 0.009422054 0.05249245
+   2  0.26205210 0.004481209 0.03699903
+   3 -0.09432032 0.034120750 0.10469770 
+   4  0.26279317 0.007762774 0.04793582
+   5 -0.12518487 0.085029848 0.18275358
+   6 -0.10476197 0.167316618 0.28171728
+
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
+   </details>
+
+
+
+* Select a threshold for the fold change so we can filter out data and save it under a variable called `FC`
+
+
+
+
+
+   >Q.
+
+
 ***
 ### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications) 
 ***
