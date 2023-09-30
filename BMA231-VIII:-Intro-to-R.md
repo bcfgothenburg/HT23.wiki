@@ -596,7 +596,7 @@ install.packages("tidyverse")
 
 # Data selection
 
-To make our analysis easier, let's select only the columns with numerical data.
+Filtering our data (selecting values above a threshold, genes that belong to the same pathway, certain samples, etc) is one important step during data analysis. We will practice this during the practicals, showcasing several common strategies. In this example, let's select only the columns with numerical data to make the handling of the data easier.
 
 * Select columns 3 to 8 and save them as `expr_data`
      <details>
@@ -703,7 +703,7 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
 
 A histogram shows the distribution of the data points. This graph is widely used to assess if our data is normally distributed or not. If it is, then we can use the common parametric tests, like the t-test to evaluate if the changes we see when we compare to groups are statistically significant. If our data is not normally distributed, then we would need to do some kind of data transformation to approximate our data to a normal distribution. However if the distribution of the data is not normal, then we would need to use non-parametric tests to evaluate the significance of the changes we see.
 
-* Use `histogram()` with ``unlist(expr_data)`` as argument. We use `unlist()` so we transform our data to a vector rather than a data.frame, which is the input type for an histogram.
+* Use `hist()` with ``unlist(expr_data)`` as argument. We use `unlist()` so we transform our data to a vector rather than a data.frame, which is the input type for an histogram.
 
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -774,8 +774,101 @@ A histogram shows the distribution of the data points. This graph is widely used
      ```
     </details>
 
+## Log transformation
+
+As shortly mentioned before, to meet statistical assumptions the data should be close to a normal distribution. To achieve this, we need to transform our data using an adequate technique, like log-ing the data, using the square-root or the reciprocal transformation, among so many others. As our data is a little skewed, we use the Log transformation.
+
+* Use `log2()` with `expr_data` as argument and save it in a variable called `log_expr_data`
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     expr_data_log <- log2(expr_data)
+     ```
+    </details>
+
+* Use the latest code you used to create a histogram, but now using ``unlist(log_expr_data)`` as data argument and modifying the graph title accordingly
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     hist(unlist(expr_data_log), main="Expression data distribution (log)", col="skyblue", ylim=c(0,4000))
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_14_2023.png" width="60%"></p>
+
+    </details>
 
 
+## Principal Component Analysis (PCA)
+
+A PCA is a statistical procedure that summarizes the information in large data tables, like when we are working with NGS data. We won't get into details, however it is the most common tool to explore the variance in the data.
+
+Since we have data per protein, and we want to check the difference per sample and not per gene (at least not yet), we need to transpose the data (changing the columns to rows)
+
+* Use `t()` with `expr_data_log` as data argument and save it as `expr_data_lot_t`
+
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     expr_data_log_t <- t(expr_data_log)
+     ```
+    </details>
+
+* Display the first 4 rows and 4 columns of `expr_data_log` and `expr_data_log_t` to visualize the differences
+
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     expr_data_log[1:4,1:4]
+          Control_1   Control_2   Control_3  Hypoxia_1
+     1  0.046840254 -0.00433459 -0.04990491 -0.1392358
+     2 -0.046921047  0.01863417  0.02005765  0.2714257
+     3 -0.020340448  0.02856915 -0.02326978 -0.0543923
+     4  0.004321606  0.02005765 -0.01887801  0.3207735
+
+     expr_data_log_t[1:4,1:4]
+                      [,1]        [,2]        [,3]
+     Control_1  0.04684025 -0.04692105 -0.02034045
+     Control_2 -0.00433459  0.01863417  0.02856915
+     Control_3 -0.04990491  0.02005765 -0.02326978
+     Hypoxia_1 -0.13923580  0.27142568 -0.05439230
+                       [,4]
+     Control_1  0.004321606
+     Control_2  0.020057652
+     Control_3 -0.018878010
+     Hypoxia_1  0.320773477
+     ```
+    </details>
+
+* Run the following code to calculate the PCA
+
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     pc <- prcomp(expr_data_log_t, center=TRUE, scale=TRUE)
+     ```
+    </details>
+
+* Save the value of `pc$x` in a variable called `pc_comp` and display the result
+
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     pc_comp <- pc$x
+     pc_comp
+
+     ```
+     <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_15_2023.png" width="60%"></p>
+   </details>
+
+   Each bar represents
+    
 
 
 
