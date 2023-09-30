@@ -862,20 +862,121 @@ Since we have data per protein, and we want to check the difference per sample a
      pc_comp <- pc$x
      pc_comp
 
+     Control_1 -21.78749  13.492513 -18.5562064   1.420378
+     Control_2 -23.78424  -6.919167   0.6504717   1.642475
+     Control_3 -23.94487  -3.534305  18.1821496  -3.415268
+     Hypoxia_1  19.43210 -21.433067  -9.3744625   4.139792
+     Hypoxia_2  24.95254   5.663831  -0.3380005 -16.567501
+     Hypoxia_3  25.13197  12.730195   9.4360480  12.780124
+                     PC5           PC6
+     Control_1 -5.031875  1.238961e-14
+     Control_2 14.165258  2.897595e-14
+     Control_3 -8.777509  1.045301e-14
+     Hypoxia_1 -4.657209 -2.610542e-15
+     Hypoxia_2  2.786876 -3.384717e-14
+     Hypoxia_3  1.514459 -1.826534e-14
+     ```
+
+   We have 6 principal components as we have 6 samples, and the numbers tells us the correlation of the items (samples) to each component. PC1 represents the component that explains the most variation in the data, if we plot it against PC2 (representing the second component that explains most variation in the data) we may be able to identify these components.
+
+* Use `plot()` with `pr_comp` as argument
+    
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+     ```r
+     plot(pc_comp)
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_15_2023.png" width="60%"></p>
-   </details>
+     </details>
 
-   Each bar represents
+    * Adjust the color points using `col=sample_colors`
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      plot(pc_comp, col=sample_colors)
+      ```
+      <p  align="center">
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_16_2023.png" width="60%"></p>
+      </details>
+
+    * Change the plotting symbol to the symbol you want, using the `pch` argument. [Here](http://www.sthda.com/english/wiki/r-plot-pch-symbols-the-different-point-shapes-available-in-r) you can find a list of the symbols
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      plot(pc_comp, col=sample_colors, pch=23)
+      ```
+      <p  align="center">
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_17_2023.png" width="60%"></p>
+      </details>
+
+    * Adjust the size of the plotting symbol to your liking by using the `cex` argument
+      <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+      ```r
+      plot(pc_comp, col=sample_colors, pch=23, cex=3)
+      ```
+      <p  align="center">
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_18_2023.png" width="60%"></p>
+      </details>
+  
+
+       At this point, we can see that there samples form two clusters. If we add the sample names it will be easier to understand how and why they cluster.
+
+* Use the following code 
     
+     ```r
+     # plotting pc's
+     plot(pc_comp, col=sample_colors, pch=23, cex=3)
 
+     # adding sample names
+     text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
+     text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
+     ```
 
+    <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+      <p  align="center">
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_19_2023.png" width="60%"></p>
+    </details>
 
+     >Q. Explain the code: `text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)` 
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+     ```r
+     text() -> text draws the strings given in the vector labels at the coordinates given by x and y
 
+     pc_comp[1:3,1] -> selects the PC1 coordinates of the control group
+     Control_1 Control_2 Control_3 
+     -21.78749 -23.78424 -23.94487 
 
+     pc_comp[1:3,2] -> selects the PC2 coordinates of the control group
+     Control_1 Control_2 Control_3 
+     13.492513 -6.919167 -3.534305
 
+     head(expr_data_log[1:3]) -> selects the columns of the control group
+          Control_1   Control_2   Control_3
+     1  0.046840254 -0.00433459 -0.04990491
+     2 -0.046921047  0.01863417  0.02005765
+     3 -0.020340448  0.02856915 -0.02326978
+     4  0.004321606  0.02005765 -0.01887801
+     5 -0.086201035  0.05797007  0.02005765
+
+     colnames(expr_data_log)[1:3] -> with colnames() we select the names of the control samples
+     [1] "Control_1" "Control_2" "Control_3"
+
+     sample_colors[1:3] -> selects the colors we set for the control group
+     [1] "red" "red" "red"
+
+     pos=4 -> a position specifier for the text. 
+              Values of 1, 2, 3 and 4, respectively indicate positions 
+                        below, to the left of, above and to the right of the specified (x,y) coordinates
+     ```
 
 
 
