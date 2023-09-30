@@ -1277,6 +1277,8 @@ The process can be summarized in the following steps:
    ```
    </details>
 
+## Multiple testing correction
+
 When we are testing for potential differences between datasets, the incidence of false positives (in this case, peptides that are falsely called differentially expressed when they are not) will increase when we increase the amount of tests performed. It is therefore necessary to perform a multiple testing correction, which will adjust the individual p-value for each peptide while keeping the overall error rate (or false positive rate).
 
 The `p.adjust()` function harbours several methods to correct our pvalues. In this case we will use the Benjamini and Hochberg test, which deals with the false discover rate (`FDR`): the expected proportion of false discoveries amongst the rejected null hypotheses.
@@ -1435,8 +1437,354 @@ A different visualization of the results is a volcano plot. This graph displays 
 
 >Q. There are some proteins depicted as red dots, what does that mean? Are these proteins also plotted in the heatmap?
 
+# Data grouping
+
+To showcase some other operations and plots, download the `SraRunTable_rnaseq_CANVAS.xlsx` file from Canvas.
+
+* Read the file in a variable called `meta`
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+ 
+   ```r
+   > # reading the file
+   > meta <- read_xlsx("SraRunTable_rnaseq_CANVAS.xlsx")
+   > meta
+   # A tibble: 696 × 34
+      `Sample group` Run       `Assay Type` AvgSpotLen Bases
+      <chr>          <chr>     <chr>             <dbl> <chr>
+    1 A              SRR34747… RNA-Seq             202 7616…
+    2 A              SRR34747… RNA-Seq             202 7132…
+    3 A              SRR34752… RNA-Seq             202 2660…
+    4 A              SRR34752… RNA-Seq             202 2726…
+    5 B              SRR34752… RNA-Seq             202 1125…
+    6 B              SRR34747… RNA-Seq             202 7496…
+    7 B              SRR34747… RNA-Seq             202 3498…
+    8 B              SRR34747… RNA-Seq             202 2929…
+    9 B              SRR34752… RNA-Seq             202 1122…
+   10 C              SRR34747… RNA-Seq             202 9587…
+   # ℹ 686 more rows
+   # ℹ 29 more variables: BioProject <chr>,
+   #   BioSample <chr>, Bytes <dbl>, `Center Name` <chr>,
+   #   Consent <chr>, `DATASTORE filetype` <chr>,
+   #   `DATASTORE provider` <chr>,
+   #   `DATASTORE region` <chr>, Experiment <chr>,
+   #   `GEO_Accession (exp)` <chr>, Instrument <chr>, …
+   # ℹ Use `print(n = ...)` to see more rows
+   ```
+   </details>
+
+* Display the column names with `colnames()` using `meta` as argument
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # displaying all columns
+   > colnames(meta)
+    [1] "Sample group"        "Run"                
+    [3] "Assay Type"          "AvgSpotLen"         
+    [5] "Bases"               "BioProject"         
+    [7] "BioSample"           "Bytes"              
+    [9] "Center Name"         "Consent"            
+   [11] "DATASTORE filetype"  "DATASTORE provider" 
+   [13] "DATASTORE region"    "Experiment"         
+   [15] "GEO_Accession (exp)" "Instrument"         
+   [17] "LibraryLayout"       "LibrarySelection"   
+   [19] "LibrarySource"       "Organism"           
+   [21] "Platform"            "ReleaseDate"        
+   [23] "Sample Name"         "source_name"        
+   [25] "SRA Study"           "AGE"                
+   [27] "gender"              "Histology"          
+   [29] "ps_who"              "Smoking"            
+   [31] "stage_tnm"           "surgery_date"       
+   [33] "dead"                "vital_date"     
+   ```
+   </details>
+
+Let's summarize the data based on gender.
+
+* Display the different genders using the following code
+
+   ```r
+   > # displaying all columns
+   > meta %>% distinct(gender)
+   ```
+
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # displaying all columns
+   > meta %>% distinct(gender)
+   # A tibble: 3 × 1
+     gender
+     <chr> 
+   1 female
+   2 male  
+   3 NA    
+   ```
+   </details>
+
+* Create a table with the total number of samples corresponding to the different genders, and save it as `gender`: 
+
+   ```r
+   > # grouping by gender
+   > gender <- meta %>% group_by(gender) %>% 
+               summarise(samplesNo=n())
+   ```
+
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # grouping by gender
+   > gender <- meta %>% group_by(gender) %>% 
+               summarise(samplesNo=n())
+   # A tibble: 3 × 2
+     gender samplesNo
+     <chr>      <int>
+   1 female       325
+   2 male         275
+   3 NA            96
+   ```
+   </details>
+
+# Plots with ggplot
+
+Although there are base graphics in R (as we have seen in previous examples), ``ggplot2`` is quickly replacing them, as it is an scheme for data visualization which breaks up graphs into semantic components such as scales and layers. It is a little harder to learn, but once you do, your graphs will be spotless!
+
+## Pie chart
+
+Let's create a pie chart using `ggplot()` to visualize this information. Run:
+
+```r
+> # creating pie chart
+> gender %>% 
+  ggplot(aes(x="", y=samplesNo, fill=gender))  +
+  geom_bar(stat="identity") + 
+  coord_polar("y", start=0)
+```
+<details>
+ <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_25_2023.png" width="60%"></p>
+</details>
+
+* Add a title with this argument `labs(title="ADD_YOUR_TITLE_HERE")`
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # adding labels
+   > gender %>% 
+     ggplot(aes(x="", y=samplesNo, fill=gender)) +
+     geom_bar(stat="identity") + 
+     coord_polar("y", start=0) + 
+     labs(title="Gender distribution")
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_26_2023.png" width="60%"></p>
+   </details>
+
+* Add `theme_void()` to make a cleaner plot
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # prettifying the plot
+   > gender %>% 
+     ggplot(aes(x="", y=samplesNo, fill=gender)) +
+     geom_bar(stat="identity") + 
+     coord_polar("y", start=0) + 
+     labs(title="Gender distribution") +
+     theme_void()
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_27_2023.png" width="60%"></p>
+   </details>
+
+>Q. Make a pie chart using `Smoking` instead of `gender`
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```r
+# selecting and grouping the data based on the smoking column
+smoking <- meta %>% group_by(Smoking) %>% 
+  summarise(samplesNo=n()) 
+
+# plotting
+smoking %>% 
+  ggplot(aes(x="", y=samplesNo, fill=Smoking)) +
+  geom_bar(stat="identity") + 
+  coord_polar("y", start=0) + 
+  labs(title="ADD_YOUR_TITLE_HERE") +
+  theme_void() 
+```
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_28_2023.png" width="60%"></p>
+</details>
 
 
+## Barplot
+
+Let's create a subset of our data based on the Histology column, where we would like to show for the different histologies, the number of `females` and `males`. 
+
+First, we investigate the values of all histologies, run:
+
+```r
+# extracting the number of categories
+> table(meta$Histology)
+  1   2   3 
+209 318  73 
+```
+
+There are 3 histologies, where 1 = squamos cell cancer, 2 = unspecified and 3 = Large cell/NOS. This information is found in the metadate of where the data was downloaded. Thus for each one of these categories, we need to extract `gender` and create a list that we can then plot. Try to follow these code:
+
+```r
+> # extracting gender for each category
+> scc <- meta %>%  filter(Histology %in% 1) %>% select(gender) %>% mutate (Sample="SCC")
+> uns <- meta %>%  filter(Histology %in% 2) %>% select(gender) %>% mutate (Sample="uns")
+> nos <- meta %>%  filter(Histology %in% 3) %>% select(gender) %>% mutate (Sample="NOS")
+
+> # concatenating all the variables
+> histology <- bind_rows(scc,uns,nos)
+
+> # checking results
+> table(histology)
+        Sample
+gender   NOS SCC uns
+  female  45  81 199
+  male    28 128 119
+```
+
+* Create a barplot for `histology`
+
+   <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # creating a barplot
+   > histology %>%
+        ggplot(aes(x=Sample, fill=gender)) +  
+        geom_bar(stat="count", position="dodge") +
+        labs(title="ADD_YOUR_TITLE_HERE") +
+        theme_classic()
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_29_2023.png" width="60%"></p>
+   </details>
+
+## Venn diagram
+
+A venn diagram is great to show overlapping features. For instance, let's compare the `Runs` from `non Smokers` and individuals classified with `metastasis`. `Non smokers` can be found in the `Smoking` column with a value of `3`, while `metastasis` is in the `stage_tnm` column annotated as `7`.
+
+Run this code, line by line so you understand what data we are retrieving:
+
+
+```r
+> # creating nonSmokers list
+> nonSmokers <- unlist(meta %>% filter(Smoking %in% 3) %>% select(Run))
+
+> # creating the metastasis list
+> metastasis<- unlist(meta %>% filter(stage_tnm %in% 7) %>% select(Run))
+
+> # comparing lists
+> intersect(nonSmokers,metastasis)
+```
+
+>Q. How many `Runs` are shared between `Non smokers` and individuals with `metastasis`?
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+[1] "SRR3475142" "SRR3475143" "SRR3475144"
+```
+</details>
+
+* Visualize the results with `ggvenn()`
+ 
+   <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # install and load ggvenn if not done already
+   > # install.packages("ggvenn") 
+   > # library(ggvenn)
+
+   > creating a venn diagram
+   > ggvenn(list(nonSmokers=nonSmokers, metastasis=metastasis))
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_30_2023.png" width="60%"></p>
+   </details>
+
+* Modify the color of the plot by using the `fill_color` argument
+
+   <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > adjusting colors
+   > ggvenn(list(nonSmokers=nonSmokers, metastasis=metastasis), fill_color = c("ADD_YOUR_COLOR_HERE", "ADD_YOUR_COLOR_HERE"))
+   ```
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_31_2023.png" width="60%"></p>
+   </details>
+
+## Histograms
+
+Let's look at the `age` distribution and generate a histogram. Run the following examples:
+
+```r
+> # plotting a histogram for age
+> ggplot(meta, aes(x=AGE)) + geom_histogram()
+```
+
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_32_2023.png" width="60%"></p>
+</details>
+
+```r
+> # modifying binwdth
+> ggplot(data, aes(x=AGE)) + geom_histogram(binwidth = ADD_A_BINWIDTH_HERE) 
+```
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_33_2023.png" width="60%"></p>
+</details>
+
+>Q. What is `binwidth`?
+<details>
+
+```r
+ANS = The number of bars of the histogram
+```
+</details>
+
+
+```r
+> # plotting a histogram for age
+> ggplot(meta, aes(x=AGE)) + geom_histogram(binwidth = 5, fill="ADD_COLOR_HERE", color="ADD_ANOTHER_COLOR_HERE") 
+```
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_34_2023.png" width="60%"></p>
+</details>
+
+```r
+> # plotting a histogram for age
+> ggplot(meta, aes(x=AGE, fill=gender)) + geom_histogram() 
+```
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<p  align="ce5nter">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_35_2023.png" width="60%"></p>
+</details>
+
+>Q. What can you conclude from this graph?
 
 
 
