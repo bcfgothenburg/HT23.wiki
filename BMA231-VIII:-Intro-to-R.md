@@ -1318,7 +1318,7 @@ The `p.adjust()` function harbours several methods to correct our pvalues. In th
    ```
    </details>
 
-## Saving results
+# Saving results
 
 At this point it is recommendable to save all the results in a file. We can of course save the filtered results (see next section) however, some downstream tools require all the results to calculate background noise, like when we do a pathway analysis.
 
@@ -1334,7 +1334,7 @@ At this point it is recommendable to save all the results in a file. We can of c
   </details>
 
 
-## Data filtering
+# Data filtering
 
 Now let's apply some filters to narrow down our candidate proteins.
 
@@ -1385,6 +1385,7 @@ Let's identify the statistically significant changes by running the following co
    > expr_data_out$Accession[sig]
    ```
  
+# Some plots
 
 ## Heatmap
 
