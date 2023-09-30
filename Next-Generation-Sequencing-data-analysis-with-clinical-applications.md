@@ -11,6 +11,7 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 
 
   * [Galaxy intro](https://github.com/bcfgothenburg/HT23/wiki/BMA231-VII:-Galaxy-intro) 
+  * [Intro to R](https://github.com/bcfgothenburg/HT23/wiki/BMA231-VIII:-Intro-to-R)
 
 ***
 ### Home: [HT23 courses](https://github.com/bcfgothenburg/HT23)
