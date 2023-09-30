@@ -1,4 +1,4 @@
-_Course: HT23 Next Generation Sequencing data analysis with clinical applications (BMA231)_
+## _Course: HT23 Next Generation Sequencing data analysis with clinical applications (BMA231)_
 <hr>
 
 **The aim of these exercises is to introduce you to R. Due to the limited time we have, these exercises focus only on elements that are used when analyzing variants and gene expression datasets. Learning R requires a lot of time and practice and there are several great resources that you can visit later on if you want to deepen your knowledge (and you should!).**
@@ -101,92 +101,92 @@ Let's start simple
 
 ## Vectors
 
-* Create a vector with the numbers 1, 2, … , 1000 and assign it to the variable ``x``
+* Create a vector with the numbers ``1, 2, … , 1000`` and assign it to the variable ``x``
 * Display the values of ``x`` to check you have the correct values
 
    <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   x <- seq(1:1000)
-   x
-   [1]    1    2    3    4    5    6    7    8    9   10   11   12   13
-  [14]   14   15   16   17   18   19   20   21   22   23   24   25   26
-  [27]   27   28   29   30   31   32   33   34   35   36   37   38   39
-  [40]   40   41   42   43   44   45   46   47   48   49   50   51   52
-  [53]   53   54   55   56   57   58   59   60   61   62   63   64   65
-  [66]   66   67   68   69   70   71   72   73   74   75   76   77   78
-  [79]   79   80   81   82   83   84   85   86   87   88   89   90   91
-  [92]   92   93   94   95   96   97   98   99  100  101  102  103  104
-  [105]  105  106  107  108  109  110  111  112  113  114  115  116  117
-  [118]  118  119  120  121  122  123  124  125  126  127  128  129  130
-  [131]  131  132  133  134  135  136  137  138  139  140  141  142  143
-  [144]  144  145  146  147  148  149  150  151  152  153  154  155  156
-  [157]  157  158  159  160  161  162  163  164  165  166  167  168  169
-  [170]  170  171  172  173  174  175  176  177  178  179  180  181  182
-  [183]  183  184  185  186  187  188  189  190  191  192  193  194  195
-  [196]  196  197  198  199  200  201  202  203  204  205  206  207  208
-  [209]  209  210  211  212  213  214  215  216  217  218  219  220  221
-  [222]  222  223  224  225  226  227  228  229  230  231  232  233  234
-  [235]  235  236  237  238  239  240  241  242  243  244  245  246  247
-  [248]  248  249  250  251  252  253  254  255  256  257  258  259  260
-  [261]  261  262  263  264  265  266  267  268  269  270  271  272  273
-  [274]  274  275  276  277  278  279  280  281  282  283  284  285  286
-  [287]  287  288  289  290  291  292  293  294  295  296  297  298  299
-  [300]  300  301  302  303  304  305  306  307  308  309  310  311  312
-  [313]  313  314  315  316  317  318  319  320  321  322  323  324  325
-  [326]  326  327  328  329  330  331  332  333  334  335  336  337  338
-  [339]  339  340  341  342  343  344  345  346  347  348  349  350  351
-  [352]  352  353  354  355  356  357  358  359  360  361  362  363  364
-  [365]  365  366  367  368  369  370  371  372  373  374  375  376  377
-  [378]  378  379  380  381  382  383  384  385  386  387  388  389  390
-  [391]  391  392  393  394  395  396  397  398  399  400  401  402  403
-  [404]  404  405  406  407  408  409  410  411  412  413  414  415  416
-  [417]  417  418  419  420  421  422  423  424  425  426  427  428  429
-  [430]  430  431  432  433  434  435  436  437  438  439  440  441  442
-  [443]  443  444  445  446  447  448  449  450  451  452  453  454  455
-  [456]  456  457  458  459  460  461  462  463  464  465  466  467  468
-  [469]  469  470  471  472  473  474  475  476  477  478  479  480  481
-  [482]  482  483  484  485  486  487  488  489  490  491  492  493  494
-  [495]  495  496  497  498  499  500  501  502  503  504  505  506  507
-  [508]  508  509  510  511  512  513  514  515  516  517  518  519  520
-  [521]  521  522  523  524  525  526  527  528  529  530  531  532  533
-  [534]  534  535  536  537  538  539  540  541  542  543  544  545  546
-  [547]  547  548  549  550  551  552  553  554  555  556  557  558  559
-  [560]  560  561  562  563  564  565  566  567  568  569  570  571  572
-  [573]  573  574  575  576  577  578  579  580  581  582  583  584  585
-  [586]  586  587  588  589  590  591  592  593  594  595  596  597  598
-  [599]  599  600  601  602  603  604  605  606  607  608  609  610  611
-  [612]  612  613  614  615  616  617  618  619  620  621  622  623  624
-  [625]  625  626  627  628  629  630  631  632  633  634  635  636  637
-  [638]  638  639  640  641  642  643  644  645  646  647  648  649  650
-  [651]  651  652  653  654  655  656  657  658  659  660  661  662  663
-  [664]  664  665  666  667  668  669  670  671  672  673  674  675  676
-  [677]  677  678  679  680  681  682  683  684  685  686  687  688  689
-  [690]  690  691  692  693  694  695  696  697  698  699  700  701  702
-  [703]  703  704  705  706  707  708  709  710  711  712  713  714  715
-  [716]  716  717  718  719  720  721  722  723  724  725  726  727  728
-  [729]  729  730  731  732  733  734  735  736  737  738  739  740  741
-  [742]  742  743  744  745  746  747  748  749  750  751  752  753  754
-  [755]  755  756  757  758  759  760  761  762  763  764  765  766  767
-  [768]  768  769  770  771  772  773  774  775  776  777  778  779  780
-  [781]  781  782  783  784  785  786  787  788  789  790  791  792  793
-  [794]  794  795  796  797  798  799  800  801  802  803  804  805  806
-  [807]  807  808  809  810  811  812  813  814  815  816  817  818  819
-  [820]  820  821  822  823  824  825  826  827  828  829  830  831  832
-  [833]  833  834  835  836  837  838  839  840  841  842  843  844  845
-  [846]  846  847  848  849  850  851  852  853  854  855  856  857  858
-  [859]  859  860  861  862  863  864  865  866  867  868  869  870  871
-  [872]  872  873  874  875  876  877  878  879  880  881  882  883  884
-  [885]  885  886  887  888  889  890  891  892  893  894  895  896  897
-  [898]  898  899  900  901  902  903  904  905  906  907  908  909  910
-  [911]  911  912  913  914  915  916  917  918  919  920  921  922  923
-  [924]  924  925  926  927  928  929  930  931  932  933  934  935  936
-  [937]  937  938  939  940  941  942  943  944  945  946  947  948  949
-  [950]  950  951  952  953  954  955  956  957  958  959  960  961  962
-  [963]  963  964  965  966  967  968  969  970  971  972  973  974  975
-  [976]  976  977  978  979  980  981  982  983  984  985  986  987  988
-  [989]  989  990  991  992  993  994  995  996  997  998  999 1000
+   > x <- seq(1:1000)
+   > x
+     [1]    1    2    3    4    5    6    7    8    9   10   11   12   13
+    [14]   14   15   16   17   18   19   20   21   22   23   24   25   26
+    [27]   27   28   29   30   31   32   33   34   35   36   37   38   39
+    [40]   40   41   42   43   44   45   46   47   48   49   50   51   52
+    [53]   53   54   55   56   57   58   59   60   61   62   63   64   65
+    [66]   66   67   68   69   70   71   72   73   74   75   76   77   78
+    [79]   79   80   81   82   83   84   85   86   87   88   89   90   91
+    [92]   92   93   94   95   96   97   98   99  100  101  102  103  104
+    [105]  105  106  107  108  109  110  111  112  113  114  115  116  117
+    [118]  118  119  120  121  122  123  124  125  126  127  128  129  130
+    [131]  131  132  133  134  135  136  137  138  139  140  141  142  143
+    [144]  144  145  146  147  148  149  150  151  152  153  154  155  156
+    [157]  157  158  159  160  161  162  163  164  165  166  167  168  169
+    [170]  170  171  172  173  174  175  176  177  178  179  180  181  182
+    [183]  183  184  185  186  187  188  189  190  191  192  193  194  195
+    [196]  196  197  198  199  200  201  202  203  204  205  206  207  208
+    [209]  209  210  211  212  213  214  215  216  217  218  219  220  221
+    [222]  222  223  224  225  226  227  228  229  230  231  232  233  234
+    [235]  235  236  237  238  239  240  241  242  243  244  245  246  247
+    [248]  248  249  250  251  252  253  254  255  256  257  258  259  260
+    [261]  261  262  263  264  265  266  267  268  269  270  271  272  273
+    [274]  274  275  276  277  278  279  280  281  282  283  284  285  286
+    [287]  287  288  289  290  291  292  293  294  295  296  297  298  299
+    [300]  300  301  302  303  304  305  306  307  308  309  310  311  312
+    [313]  313  314  315  316  317  318  319  320  321  322  323  324  325
+    [326]  326  327  328  329  330  331  332  333  334  335  336  337  338
+    [339]  339  340  341  342  343  344  345  346  347  348  349  350  351
+    [352]  352  353  354  355  356  357  358  359  360  361  362  363  364
+    [365]  365  366  367  368  369  370  371  372  373  374  375  376  377
+    [378]  378  379  380  381  382  383  384  385  386  387  388  389  390
+    [391]  391  392  393  394  395  396  397  398  399  400  401  402  403
+    [404]  404  405  406  407  408  409  410  411  412  413  414  415  416
+    [417]  417  418  419  420  421  422  423  424  425  426  427  428  429
+    [430]  430  431  432  433  434  435  436  437  438  439  440  441  442
+    [443]  443  444  445  446  447  448  449  450  451  452  453  454  455
+    [456]  456  457  458  459  460  461  462  463  464  465  466  467  468
+    [469]  469  470  471  472  473  474  475  476  477  478  479  480  481
+    [482]  482  483  484  485  486  487  488  489  490  491  492  493  494
+    [495]  495  496  497  498  499  500  501  502  503  504  505  506  507
+    [508]  508  509  510  511  512  513  514  515  516  517  518  519  520
+    [521]  521  522  523  524  525  526  527  528  529  530  531  532  533
+    [534]  534  535  536  537  538  539  540  541  542  543  544  545  546
+    [547]  547  548  549  550  551  552  553  554  555  556  557  558  559
+    [560]  560  561  562  563  564  565  566  567  568  569  570  571  572
+    [573]  573  574  575  576  577  578  579  580  581  582  583  584  585
+    [586]  586  587  588  589  590  591  592  593  594  595  596  597  598
+    [599]  599  600  601  602  603  604  605  606  607  608  609  610  611
+    [612]  612  613  614  615  616  617  618  619  620  621  622  623  624
+    [625]  625  626  627  628  629  630  631  632  633  634  635  636  637
+    [638]  638  639  640  641  642  643  644  645  646  647  648  649  650
+    [651]  651  652  653  654  655  656  657  658  659  660  661  662  663
+    [664]  664  665  666  667  668  669  670  671  672  673  674  675  676
+    [677]  677  678  679  680  681  682  683  684  685  686  687  688  689
+    [690]  690  691  692  693  694  695  696  697  698  699  700  701  702
+    [703]  703  704  705  706  707  708  709  710  711  712  713  714  715
+    [716]  716  717  718  719  720  721  722  723  724  725  726  727  728
+    [729]  729  730  731  732  733  734  735  736  737  738  739  740  741
+    [742]  742  743  744  745  746  747  748  749  750  751  752  753  754
+    [755]  755  756  757  758  759  760  761  762  763  764  765  766  767
+    [768]  768  769  770  771  772  773  774  775  776  777  778  779  780
+    [781]  781  782  783  784  785  786  787  788  789  790  791  792  793
+    [794]  794  795  796  797  798  799  800  801  802  803  804  805  806
+    [807]  807  808  809  810  811  812  813  814  815  816  817  818  819
+    [820]  820  821  822  823  824  825  826  827  828  829  830  831  832
+    [833]  833  834  835  836  837  838  839  840  841  842  843  844  845
+    [846]  846  847  848  849  850  851  852  853  854  855  856  857  858
+    [859]  859  860  861  862  863  864  865  866  867  868  869  870  871
+    [872]  872  873  874  875  876  877  878  879  880  881  882  883  884
+    [885]  885  886  887  888  889  890  891  892  893  894  895  896  897
+    [898]  898  899  900  901  902  903  904  905  906  907  908  909  910
+    [911]  911  912  913  914  915  916  917  918  919  920  921  922  923
+    [924]  924  925  926  927  928  929  930  931  932  933  934  935  936
+    [937]  937  938  939  940  941  942  943  944  945  946  947  948  949
+    [950]  950  951  952  953  954  955  956  957  958  959  960  961  962
+    [963]  963  964  965  966  967  968  969  970  971  972  973  974  975
+    [976]  976  977  978  979  980  981  982  983  984  985  986  987  988
+    [989]  989  990  991  992  993  994  995  996  997  998  999 1000
    ```
    </details>
 
@@ -196,8 +196,8 @@ Let's start simple
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   x1 <- x(1:5)
-   x1
+   > x1 <- x[1:5]
+   > x1
    [1]  1  2  3  4  5 
    ```
    </details>
@@ -208,8 +208,8 @@ Let's start simple
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   x2 <- x(996:1000) 
-   x2
+   > x2 <- x[996:1000]
+   > x2
    [1]  996  997  998  999 1000
    ```
    </details>
@@ -223,8 +223,8 @@ Let's start simple
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   sum <- x1+x2
-   sum
+   > sum <- x1 + x2
+   > sum
    [1]  996  997  998  999 1000
    ```
    </details>
@@ -242,34 +242,43 @@ Now that you have some practice, let's start analyzing some more complex data.
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # analyzing data frames (or any other comment you want)
+   > # analyzing data frames (or any other comment you want)
    ```
    </details>
 
 * Create the vectors ``animal``, ``weight_g``, ``years`` and ``common_pet`` using the following code
 
    ```r
-   # Defining variables
-
-   animal     <- c("chicken", "anaconda", "gecko", "ladybug", "ant", "dog", "rat", "elephant")
-   weight_g   <- c(2500, 250000, 70, 0.02, 0.005, 40000, 140, 4000000)
-   years      <- c(5, 10, 15, 1, 1, 13, 2, 48)
-   common_pet <- c("y","n","n","n","n","y","y","n")
+   > # Defining variables
+   > animal     <- c("chicken", "anaconda", "gecko", "ladybug", "ant", "dog", "rat", "elephant")
+   > weight_g   <- c(2500, 250000, 70, 0.02, 0.005, 40000, 140, 4000000)
+   > years      <- c(5, 10, 15, 1, 1, 13, 2, 48)
+   > common_pet <- c("y","n","n","n","n","y","y","n")
    ```
    </details>
 
-* Create a data frame called ``data`` with these vectors as columns
+* Create a data frame called ``exp`` with these vectors as columns
 
    <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # Creating data frame
-   data <- data****.frame(animal, weight_g, years, common_pet)
+   > # Creating data frame
+   > exp <- data.frame(animal, weight_g, years, common_pet)
+   > exp
+   >   animal weight_g years common_pet
+   1  chicken  2.5e+03     5          y
+   2 anaconda  2.5e+05    10          n
+   3    gecko  7.0e+01    15          n
+   4  ladybug  2.0e-02     1          n
+   5      ant  5.0e-03     1          n
+   6      dog  4.0e+04    13          y
+   7      rat  1.4e+02     2          y
+   8 elephant  4.0e+06    48          n
    ```
    </details>
 
-* Use the following functions to explore the data and answer the corresponding questions 
+* Use the following functions with `exp` as argument, to explore the data and answer the corresponding questions 
   * `head()`
   * `tail()` 
     >Q. What is the difference between `head()` and `tail()`
@@ -277,7 +286,8 @@ Now that you have some practice, let's start analyzing some more complex data.
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      > head(data)
+      > # looking at the beginning of the file
+      > head(exp)
           animal weight_g years common_pet
       1  chicken  2.5e+03     5          y
       2 anaconda  2.5e+05    10          n
@@ -285,8 +295,9 @@ Now that you have some practice, let's start analyzing some more complex data.
       4  ladybug  2.0e-02     1          n
       5      ant  5.0e-03     1          n
       6      dog  4.0e+04    13          y
-   
-      > tail(data)
+      >
+      > # looking at the end of the file
+      > tail(exp)
           animal weight_g years common_pet
       3    gecko  7.0e+01    15          n
       4  ladybug  2.0e-02     1          n
@@ -295,8 +306,8 @@ Now that you have some practice, let's start analyzing some more complex data.
       7      rat  1.4e+02     2          y
       8 elephant  4.0e+06    48          n
 
-       head displays the first rows, while tail displays the last rows
-       ```
+      ANS = head displays the first rows, while tail displays the last rows
+      ```
       </details>
 
   * `dim()` 
@@ -305,11 +316,11 @@ Now that you have some practice, let's start analyzing some more complex data.
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      > dim(data)
+      > dim(exp)
       [1] 8 4
 
-       dim gives us the number of rows and columns
-       ```
+      ANS = dim gives us the number of rows and columns
+      ```
       </details>
 
   * `str()`
@@ -318,14 +329,15 @@ Now that you have some practice, let's start analyzing some more complex data.
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      > str(data)
+      > str(exp)
       'data.frame':	8 obs. of  4 variables:
        $ animal    : chr  "chicken" "anaconda" "gecko" "ladybug" ...
        $ weight_g  : num  2.5e+03 2.5e+05 7.0e+01 2.0e-02 5.0e-03 4.0e+04 1.4e+02 4.0e+06
        $ years     : num  5 10 15 1 1 13 2 48
        $ common_pet: chr  "y" "n" "n" "n" ...head(data)
-       weight and years are numeric while animal and common_pet are strings or characters (char)                 
-       ```
+       
+      ANS = weight and years are numeric while animal and common_pet are strings or characters (char)                 
+      ```
       </details>
 
   * `summary()`
@@ -334,7 +346,7 @@ Now that you have some practice, let's start analyzing some more complex data.
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      > summary(data)
+      > summary(exp)
           animal             weight_g           years      
        Length:8           Min.   :      0   Min.   : 1.00  
        Class :character   1st Qu.:     53   1st Qu.: 1.75  
@@ -347,8 +359,8 @@ Now that you have some practice, let's start analyzing some more complex data.
        Class :character  
        Mode  :character  
                  
-       the heaviest animal weights 4000000 gr while the average life expectancy is 11.88 years                 
-       ```
+      ANS = the heaviest animal weights 4000000 gr while the average life expectancy is 11.88 years                 
+      ```
       </details>
 
 Now, let's investigate how many animals that in average live at least 10 years, are considered not to be common pets. Once again, there are a lot of ways to answer this question, the proposed workflow below is just one way.
@@ -356,76 +368,74 @@ Now, let's investigate how many animals that in average live at least 10 years, 
 First, we would need to select those animals that live at least 10 years and then count which are not considered common pets.
 
 * Select the animals that in average live at least 10 years
-   * Display the column called `years` using ``data$years``
+   * Display the column called `years` using ``exp$years``
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-       # Selecting data
-       data$years
+       > # Selecting data
+       > exp$years
        [1]  5 10 15  1  1 13  2 48
-      
        ```
      </details>
-   * Query which elements (years) are 10 years or more, using the `>=` operator<br>
+
+   * Query which elements (years) are equal to 10 years or more, using the `>=` operator<br>
      You will see a vector of _logical_ operators (the answer of our comparison for each value)
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-       # querying data
-       data$years >= 10
+       > # querying data
+       > exp$years >= 10
        [1] FALSE  TRUE  TRUE FALSE FALSE  TRUE FALSE  TRUE
-      ```
+       ```
      </details>
+
    * Extract the indexes of the `TRUE` comparisons using `which()` with the expression used above as argument
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-
-       # extracting TRUE positions
-       which(data$years >= 10)
+       > # extracting TRUE positions
+       > which(exp$years >= 10)
        [1] 2 3 6 8
-
       ```
      </details>
+
    * Save the result to a variable called `pos`
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-
-       # saving the positions to a variable
-       pos <- which(data$years >= 10)
-     ```
+       > # saving the positions to a variable
+       > pos <- which(exp$years >= 10)
+       ```
      </details>
-   * Extract all the rows from `data` that match the row numbers in `pos`<br>
+
+   * Extract all the rows from `exp` that match the row numbers in `pos`<br>
      Remember that inside the square brackets you first tell which rows, then which columns you want to see
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-
-       # extracting rows belonging to animals that live at least 10 years
-       data[pos,]
-         animal weight_g years common_pet
+       > # extracting rows belonging to animals that live at least 10 years
+       > exp[pos,]
+           animal weight_g years common_pet
        2 anaconda   250000    10          n
        3    gecko       70    15          n
        6      dog    40000    13          y
        8 elephant  4000000    48          n
-     ```
+       ```
      </details>
 
-   * Save the result to a variable called `data_filt`
+   * Save the result to a variable called `exp_filt`
 
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-
-       # saving results
-       data_filt <- data[pos,]
+       > # saving results
+       > exp_filt <- exp[pos,]
        ```
      </details>
 
@@ -434,34 +444,34 @@ First, we would need to select those animals that live at least 10 years and the
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-       data_filt$animal
+       > # displaying the animal column
+       > exp_filt$animal
        [1] "anaconda" "gecko"    "dog"      "elephant"
        ```
      </details>
 
-
 * Select and count animals considered not to be common pets
-   * Display the column called `common_pet` from `data_filt`
+   * Display the column called `common_pet` from `exp_filt`
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-       # displaying the common_pet category of the filtered data
-       data_filt$common_pet
+       > # displaying the common_pet category of the filtered data
+       > exp_filt$common_pet
+       [1] "n" "n" "y" "n"
       ```
      </details>
 
-   * Use `table()` with the expression used above
+   * Run `table()` with the expression used above
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
        ```r
-       # creating a contingency table (counts of each value in the variable)
-       table(data_filt$common_pet)
+       > # creating a contingency table (counts of each value in the variable)
+       > table(exp_filt$common_pet)
 
        n y 
        3 1 
-
       ```
      </details>
 
@@ -471,16 +481,16 @@ First, we would need to select those animals that live at least 10 years and the
 
        ```
        3
-      ```
+       ```
      </details>
 
 
 # Installing packages
 
-``tidyverse`` is a collection of packages for data science. If you google how to install it, you fill find this code:
+R packages are a set of R functions, compiled code, and sample data in a standardized collection format that any user can install and apply to analyze data. In these exercises we will be using ``tidyverse``, if you google how to install it, you fill find this code:
 
 ```r
-install.packages("tidyverse")
+> install.packages("tidyverse")
 ```
 
 * Go ahead and run it
@@ -489,6 +499,7 @@ install.packages("tidyverse")
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
+   > install.packages("tidyverse")
    WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
 
    https://cran.rstudio.com/bin/windows/Rtools/
@@ -510,7 +521,7 @@ install.packages("tidyverse")
     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     library("tidyverse")
+     > library("tidyverse")
      ── Attaching core tidyverse packages ────────────────────────────────────────────── tidyverse 2.0.0 ──
      ✔ dplyr     1.1.0     ✔ readr     2.1.4
      ✔ forcats   1.0.0     ✔ stringr   1.5.0
@@ -543,7 +554,7 @@ Other packages we will be using are: `readxl` and `writexl`
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   install.packages("readxl")
+   > install.packages("readxl")
 
     WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
 
@@ -560,7 +571,8 @@ Other packages we will be using are: `readxl` and `writexl`
     The downloaded binary packages are in
 	C:\Users\Marcela\AppData\Local\Temp\Rtmpcn9gYd\downloaded_packages
 
-    install.packages("writexl")
+    > install.packages("writexl")
+
     WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
 
     https://cran.rstudio.com/bin/windows/Rtools/
@@ -574,75 +586,97 @@ Other packages we will be using are: `readxl` and `writexl`
 
     The downloaded binary packages are in
 	C:\Users\Marcela\AppData\Local\Temp\Rtmpcn9gYd\downloaded_packages
-     ```
-     </details>
+    ```
+    </details>
 
-* Load them using ´library()´
+* Load them using `library()`
 
   <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   library("readxl")
+   > library("readxl")
    Warning message:
    package ‘readxl’ was built under R version 4.2.3 
 
-   library("writexl")
+   > library("writexl")
    Warning message:
    package ‘writexl’ was built under R version 4.2.3 
    ```
    </details>
 
-We will also be using ´EnhancedVolcano()´, however this package is from Bioconductor, so its installation is a little different. Run the following:
+We will also be using `EnhancedVolcano()`, however this package is from Bioconductor, so its installation is a little different. Run the following:
 
-   ```r
-   if (!requireNamespace('BiocManager', quietly = TRUE))
-    install.packages('BiocManager')
-   BiocManager::install('EnhancedVolcano')
+```r
+ > if (!requireNamespace('BiocManager', quietly = TRUE))
+ >  install.packages('BiocManager')
+ > BiocManager::install('EnhancedVolcano')
+```
 
-   'getOption("repos")' replaces Bioconductor standard
-   repositories, see 'help("repositories", package =
-   "BiocManager")' for details.
-   Replacement repositories:
-       CRAN: https://cran.rstudio.com/
-   Bioconductor version 3.16 (BiocManager 1.30.20), R 4.2.2
-     (2022-10-31 ucrt)
-   Installation paths not writeable, unable to update
-     packages
-     path: C:/Program Files/R/R-4.2.2/library
-        packages:
-       boot, class, codetools, foreign, KernSmooth,
-       lattice, MASS, Matrix, mgcv, nlme, nnet, spatial,
-       survival
-   Old packages: 'askpass', 'BiocManager', 'broom',
-     'bslib', 'cli', 'cpp11', 'curl', 'dbplyr',
-     'DelayedArray', 'digest', 'dplyr', 'dqrng', 'DT',
-     'evaluate', 'fontawesome', 'fs', 'gargle', 'ggplot2',
-     'googledrive', 'googlesheets4', 'gtable', 'haven',
-     'htmltools', 'httr', 'jsonlite', 'knitr', 'labeling',
-     'lme4', 'lubridate', 'markdown', 'MatrixModels',
-     'minqa', 'mvtnorm', 'openssl', 'pkgload', 'polyclip',
-     'prettyunits', 'processx', 'promises', 'ps', 'purrr',
-     'quantreg', 'Rcpp', 'RcppArmadillo', 'RcppHNSW',
-     'rematch', 'reticulate', 'rlang', 'rmarkdown',
-     'rstudioapi', 'sass', 'sctransform', 'Seurat',
-     'SeuratObject', 'snakecase', 'spatstat.explore',
-     'spatstat.geom', 'spatstat.random', 'sys', 'testthat',
-     'tibble', 'tinytex', 'tzdb', 'uuid', 'V8', 'vctrs',
-     'viridisLite', 'waldo', 'withr', 'xfun', 'xml2', 'zoo'
-   Update all/some/none? [a/s/n]: 
-   n
-   Warning message:
-   package(s) not installed when version(s) same as or
-     greater than current; use `force = TRUE` to
-     re-install: 'EnhancedVolcano' 
+<details>
+<summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+ 
+```r
+    > if (!requireNamespace('BiocManager', quietly = TRUE))
+    >  install.packages('BiocManager')
+    > BiocManager::install('EnhancedVolcano')
+ 
+    'getOption("repos")' replaces Bioconductor standard
+    repositories, see 'help("repositories", package =
+    "BiocManager")' for details.
+    Replacement repositories:
+        CRAN: https://cran.rstudio.com/
+    Bioconductor version 3.16 (BiocManager 1.30.20), R 4.2.2
+      (2022-10-31 ucrt)
+    Installation paths not writeable, unable to update
+      packages
+      path: C:/Program Files/R/R-4.2.2/library
+         packages:
+        boot, class, codetools, foreign, KernSmooth,
+        lattice, MASS, Matrix, mgcv, nlme, nnet, spatial,
+        survival
+    Old packages: 'askpass', 'BiocManager', 'broom',
+      'bslib', 'cli', 'cpp11', 'curl', 'dbplyr',
+      'DelayedArray', 'digest', 'dplyr', 'dqrng', 'DT',
+      'evaluate', 'fontawesome', 'fs', 'gargle', 'ggplot2',
+      'googledrive', 'googlesheets4', 'gtable', 'haven',
+      'htmltools', 'httr', 'jsonlite', 'knitr', 'labeling',
+      'lme4', 'lubridate', 'markdown', 'MatrixModels',
+      'minqa', 'mvtnorm', 'openssl', 'pkgload', 'polyclip',
+      'prettyunits', 'processx', 'promises', 'ps', 'purrr',
+      'quantreg', 'Rcpp', 'RcppArmadillo', 'RcppHNSW',
+      'rematch', 'reticulate', 'rlang', 'rmarkdown',
+      'rstudioapi', 'sass', 'sctransform', 'Seurat',
+      'SeuratObject', 'snakecase', 'spatstat.explore',
+      'spatstat.geom', 'spatstat.random', 'sys', 'testthat',
+      'tibble', 'tinytex', 'tzdb', 'uuid', 'V8', 'vctrs',
+      'viridisLite', 'waldo', 'withr', 'xfun', 'xml2', 'zoo'
+    Update all/some/none? [a/s/n]: 
+    n
+    Warning message:
+    package(s) not installed when version(s) same as or
+      greater than current; use `force = TRUE` to
+      re-install: 'EnhancedVolcano' 
+```
+</details>
+  
+And load it with
+  
+```r
+> library('EnhancedVolcano')
+```
 
-   library('EnhancedVolcano')
+<details>
+ <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-   Loading required package: ggrepel
-   Warning message:
-   package ‘ggrepel’ was built under R version 4.2.3
-   ```
+ ```r
+> library('EnhancedVolcano')
+Loading required package: ggrepel
+Warning message:
+package ‘ggrepel’ was built under R version 4.2.3
+```
+</details>
+
 # Reading data
 
 Download ``expression_data.xlsx`` from Canvas and save it in your Desktop (or in your working directory)
@@ -654,19 +688,20 @@ This file has proteomic data from 3 samples grown in low oxygen conditions and 3
     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     dat <- read_xlsx("expression_data.xlsx")
+     > # reading data
+     > dat <- read_xlsx("expression_data.xlsx")
      ```
   </details>
 
-* Inspect the data with `dim()` and `head()`
+* Use `dim()` and `head()` with `dat` as argument to explore the data
   <details>
     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     dim(dat)
+     > dim(dat)
      [1] 2870   8
 
-     head(dat)
+     > head(dat)
      # A tibble: 6 × 8
        Accession Description     Control_1 Control_2 Control_3
        <chr>     <chr>               <dbl>     <dbl>     <dbl>
@@ -690,39 +725,45 @@ This file has proteomic data from 3 samples grown in low oxygen conditions and 3
      ```
     </details>
 
-
-
-
 # Data selection
 
-Filtering our data (selecting values above a threshold, genes that belong to the same pathway, certain samples, etc) is one important step during data analysis. We will practice this during the practicals, showcasing several common strategies. 
+Filtering our data (selecting values above a threshold, genes that belong to the same pathway or targeting certain samples, etc) is one important step during data analysis. We will practice this during the practicals, showcasing several common strategies. 
 
 In this example, there are proteins without expression values (common in a proteomics experiment). These values (`NA`) need to be removed so we can do the proper calculations.
 
 
 * Use the `drop_na` function as follows
      ```r
-     dat <- dat %>% drop_na
-     dim(dat)
+     > # removing NA values
+     > dat <- dat %>% drop_na
      ```
-   >Q. How many NA values did you remove?
+   >Q. How many NA values did you remove? Hint: use `dim()`
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
+     > dim(dat)
      5
      ```
     </details>
 
-Now let's select data columns that contain the protein expression values saving them in a new variable calles `expr_data`:
-     <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+Now let's select the columns where the sample data is stored and save them in a new variable called `expr_data`:
 
-     ```r
-     expr_data <- dat %>% select(Control_1:Hypoxia_3)
-     head(expr_data)
-     ```
-    </details>
+```r
+> # Selecting columns with expression data
+> expr_data <- dat %>% select(Control_1:Hypoxia_3)
+> head(expr_data)
+# A tibble: 6 × 6
+  Control_1 Control_2 Control_3 Hypoxia_1 Hypoxia_2
+      <dbl>     <dbl>     <dbl>     <dbl>     <dbl>
+1     1.03      0.997     0.966     0.908     0.869
+2     0.968     1.01      1.01      1.21      1.20 
+3     0.986     1.02      0.984     0.963     0.925
+4     1.00      1.01      0.987     1.25      1.19 
+5     0.942     1.04      1.01      0.941     0.894
+6     0.998     1.02      0.983     0.992     0.921
+# ℹ 1 more variable: Hypoxia_3 <dbl>
+```
 
 # Descriptive statistics
 
@@ -738,7 +779,8 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data)
+     > # plotting a boxplot
+     > boxplot(expr_data)
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_5_2023.png" width="60%"></p>
@@ -749,19 +791,19 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
+     ANS =
      x = samples
      y = values, in this case expression data of the proteins
      ```
     </details>
-
-
 
    * Add the `xlab` and `ylab` arguments, describing what is plotted
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE")
+     > # adding labels to axes
+     > boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_6_2023.png" width="60%"></p>
@@ -772,7 +814,8 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
+     > # adding colors to data points
+     > boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_7_2023.png" width="60%"></p>
@@ -783,8 +826,9 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     sample_colors= rep(c("ADD_COLOR_FOR_GROUP_1_HERE","ADD_COLOR_FOR_GROUP_2_HERE"),each=3)
-     sample_colors
+     > # color vector per sample category
+     > sample_colors= rep(c("ADD_COLOR_FOR_GROUP_1_HERE","ADD_COLOR_FOR_GROUP_2_HERE"),each=3)
+     > sample_colors
      [1] "red"  "red"  "red"  "blue" "blue" "blue"
      ```
    * Use `sample_colors` as argument for `col`
@@ -792,7 +836,8 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col=sample_colors)
+     > # adding category colors
+     > boxplot(expr_data, ylab="ADD_Y_AXIS_TITLE_HERE", xlab="ADD_X_AXIS_TITLE_HERE", col=sample_colors)
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_8_2023.png" width="60%"></p>
@@ -803,7 +848,7 @@ A boxplot shows locality, spread and skewness of numerical data and R has a basi
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```
-
+     ANS = the distribution of the data is similar among samples of the same group, where the hypoxia samples have a higher variation
      ```
      </details>
 
@@ -818,7 +863,8 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data))
+     > # plotting a histogram
+     > hist(unlist(expr_data))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_9_2023.png" width="60%"></p>
@@ -830,7 +876,8 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE")
+     > # adding a title to the plot
+     > hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_10_2023.png" width="60%"></p>
@@ -842,7 +889,8 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
+     > # adding a custom color to the plot
+     > hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE")
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_11_2023.png" width="60%"></p>
@@ -854,22 +902,11 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
+     > # adjusting the limits to be plotted
+     > hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/master_r_12_2023.png" width="60%"></p>
-    </details>
-
-   * Adjust the y-axis to 4000 using the `ylim` argument 
-
-     <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-     ```r
-     hist(unlist(expr_data), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
-     ```
-     <p  align="center">
-     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_13_2023.png" width="60%"></p>
     </details>
 
    >Q. Do you think our data is normally distributed? Here some examples of different distributions
@@ -880,6 +917,7 @@ A histogram shows the distribution of the data points. This graph is widely used
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
+     ANS = slightly skewed
      ```
     </details>
 
@@ -892,7 +930,8 @@ As shortly mentioned before, to meet statistical assumptions the data should be 
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     expr_data_log <- log2(expr_data)
+     > # log transformation
+     > expr_data_log <- log2(expr_data)
      ```
     </details>
 
@@ -901,7 +940,8 @@ As shortly mentioned before, to meet statistical assumptions the data should be 
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     hist(unlist(expr_data_log), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
+     > # plotting the log transformed data
+     > hist(unlist(expr_data_log), main="ADD_PLOT_TITLE_HERE", col="ADD_COLOR_NAME_HERE", ylim=c(0,4000))
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_14_2023.png" width="60%"></p>
@@ -921,7 +961,8 @@ Since we have data per protein, and we want to check the difference per sample a
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     expr_data_log_t <- t(expr_data_log)
+     > # transposing data
+     > expr_data_log_t <- t(expr_data_log)
      ```
     </details>
 
@@ -931,14 +972,16 @@ Since we have data per protein, and we want to check the difference per sample a
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     expr_data_log[1:4,1:4]
+     > # data per gene/protein
+     > expr_data_log[1:4,1:4]
           Control_1   Control_2   Control_3  Hypoxia_1
      1  0.046840254 -0.00433459 -0.04990491 -0.1392358
      2 -0.046921047  0.01863417  0.02005765  0.2714257
      3 -0.020340448  0.02856915 -0.02326978 -0.0543923
      4  0.004321606  0.02005765 -0.01887801  0.3207735
 
-     expr_data_log_t[1:4,1:4]
+     > # data per sample
+     > expr_data_log_t[1:4,1:4]
                       [,1]        [,2]        [,3]
      Control_1  0.04684025 -0.04692105 -0.02034045
      Control_2 -0.00433459  0.01863417  0.02856915
@@ -954,13 +997,10 @@ Since we have data per protein, and we want to check the difference per sample a
 
 * Run the following code to calculate the PCA
 
-    <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-     ```r
-     pc <- prcomp(expr_data_log_t, center=TRUE, scale=TRUE)
-     ```
-    </details>
+```r
+     > # calculating the principal component
+     > pc <- prcomp(expr_data_log_t, center=TRUE, scale=TRUE)
+```
 
 * Save the value of `pc$x` in a variable called `pc_comp` and display the result
 
@@ -968,8 +1008,9 @@ Since we have data per protein, and we want to check the difference per sample a
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     pc_comp <- pc$x
-     pc_comp
+     > # displaying all PCAs
+     > pc_comp <- pc$x
+     > pc_comp
 
      Control_1 -21.78749  13.492513 -18.5562064   1.420378
      Control_2 -23.78424  -6.919167   0.6504717   1.642475
@@ -986,7 +1027,7 @@ Since we have data per protein, and we want to check the difference per sample a
      Hypoxia_3  1.514459 -1.826534e-14
      ```
 
-   We have 6 principal components as we have 6 samples, and the numbers tells us the correlation of the items (samples) to each component. PC1 represents the component that explains the most variation in the data, if we plot it against PC2 (representing the second component that explains most variation in the data) we may be able to identify these components.
+We have 6 principal components as we have 6 samples, and the numbers tells us the correlation of the items (samples) to each component. PC1 represents the component that explains the most variation in the data, if we plot it against PC2 (representing the second component that explains most variation in the data) we may be able to identify these components.
 
 * Use `plot()` with `pr_comp` as argument
     
@@ -994,7 +1035,8 @@ Since we have data per protein, and we want to check the difference per sample a
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
-     plot(pc_comp)
+     > # plotting the components
+     > plot(pc_comp)
      ```
      <p  align="center">
      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_15_2023.png" width="60%"></p>
@@ -1005,7 +1047,8 @@ Since we have data per protein, and we want to check the difference per sample a
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      plot(pc_comp, col=sample_colors)
+      > # adding colors per sample
+      > plot(pc_comp, col=sample_colors)
       ```
       <p  align="center">
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_16_2023.png" width="60%"></p>
@@ -1016,7 +1059,8 @@ Since we have data per protein, and we want to check the difference per sample a
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE)
+      > # changing the plotting symbol
+      > plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE)
       ```
       <p  align="center">
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_17_2023.png" width="60%"></p>
@@ -1027,24 +1071,24 @@ Since we have data per protein, and we want to check the difference per sample a
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
       ```r
-      plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
+      > # adjusting the size of the plotting symbols
+      > plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
       ```
       <p  align="center">
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_18_2023.png" width="60%"></p>
       </details>
   
-
-       At this point, we can see that there samples form two clusters. If we add the sample names it will be easier to understand how and why they cluster.
+At this point, we can see that there samples form two clusters. If we add the sample names it will be easier to understand how and why they cluster.
 
 * Use the following code 
     
      ```r
-     # plotting pc's
-     plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
+     > # plotting pc's
+     > plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE)
 
-     # adding sample names
-     text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
-     text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
+     > # adding sample names
+     > text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
+     > text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
      ```
 
     <details>
@@ -1058,6 +1102,8 @@ Since we have data per protein, and we want to check the difference per sample a
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
      ```r
+     ANS = 
+
      text() -> text draws the strings given in the vector labels at the coordinates given by x and y
 
      pc_comp[1:3,1] -> selects the PC1 coordinates of the control group
@@ -1092,12 +1138,12 @@ Since we have data per protein, and we want to check the difference per sample a
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # plotting pc's
-   plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE, xlim=c(-30,30), ylim=c(-30,20))
+   > # adjusting the printing limits
+   > plot(pc_comp, col=sample_colors, pch=ADD_PLOTTING_SYMBOL_HERE, cex=ADD_PLOTTING_SIZE_HERE, xlim=c(-30,30), ylim=c(-30,20))
 
-   # adding sample names
-   text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
-   text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
+   > # adding sample names
+   > text(pc_comp[1:3,1], pc_comp[1:3,2], colnames(expr_data_log)[1:3], col=sample_colors[1:3], pos=4)
+   > text(pc_comp[4:6,1], pc_comp[4:6,2], colnames(expr_data_log)[4:6], col=sample_colors[4:6], pos=2)
    ```
    <p  align="center">
    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
@@ -1121,17 +1167,21 @@ The process can be summarized in the following steps:
 ## Fold change
 
 * Use the following code to create a new variable called `expr_data_out`
+   ```r
+   > # calculating the mean for both groups
+   > expr_data_out <- cbind(Accession=dat$Accession,
+                            expr_data, 
+                            mean_Control = apply(expr_data[,1:3], 1, mean), 
+                            mean_Hypoxia = apply(expr_data[,4:6], 1, mean))
+   > head(expr_data_out)
+   ```
+
   <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # calculating the mean for both groups
-   expr_data_out <- cbind(Accession=dat$Accession,
-                          expr_data, 
-                          mean_Control = apply(expr_data[,1:3], 1, mean), 
-                          mean_Hypoxia = apply(expr_data[,4:6], 1, mean))
-   head(expr_data_out)
-   Accession Control_1 Control_2 Control_3 Hypoxia_1
+   > head(expr_data_out)
+     Accession Control_1 Control_2 Control_3 Hypoxia_1
    1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
    2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
    3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
@@ -1146,61 +1196,63 @@ The process can be summarized in the following steps:
    5 0.8937926 0.9129364    0.9988815    0.9158610
    6 0.9207342 0.8771933    0.9999676    0.9299282
    ```
-   <p  align="center">
-   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
    </details>
 
 * Compute the log2-fold change with the following code
- 
+
+   ```r
+   > # calculating the mean for both groups
+   > expr_data_out <- expr_data_out %>% 
+                      mutate(log2FC = log2(mean_Hypoxia/mean_Control))
+   > head(expr_data_out)
+   ```
+
   <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-   ```r
-   # calculating the mean for both groups
-   expr_data_out <- expr_data_out %>% 
-                    mutate(log2FC = log2(mean_Hypoxia/mean_Control))
-
-   head(expr_data_out)
-   Accession Control_1 Control_2 Control_3 Hypoxia_1
-   1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
-   2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
-   3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
-   4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
-   5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
-   6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
-     Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
-   1 0.8687352 0.8796478    0.9986251    0.8853274
-   2 1.1955181 1.1898906    0.9984535    1.1973286
-   3 0.9253854 0.9130711    0.9969611    0.9338668
-   4 1.1944714 1.1596355    1.0011651    1.2011973
-   5 0.8937926 0.9129364    0.9988815    0.9158610
-   6 0.9207342 0.8771933    0.9999676    0.9299282
-       log2FC
-   1 -0.17373212
-   2  0.26205210
-   3 -0.09432032
-   4  0.26279317
-   5 -0.12518487
-   6 -0.10476197
-   ```
-   <p  align="center">
-   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
-   </details>
+    ```r
+    > head(expr_data_out)
+      Accession Control_1 Control_2 Control_3 Hypoxia_1
+    1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
+    2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
+    3    P21333 0.9863230 1.0202332 0.9843270 0.9631440
+    4    O75369 1.0025070 1.0141024 0.9868860 1.2494849
+    5    P78527 0.9415689 1.0411724 1.0139032 0.9408542
+    6    P07900 0.9977023 1.0187355 0.9834650 0.9918571
+      Hypoxia_2 Hypoxia_3 mean_Control mean_Hypoxia
+    1 0.8687352 0.8796478    0.9986251    0.8853274
+    2 1.1955181 1.1898906    0.9984535    1.1973286
+    3 0.9253854 0.9130711    0.9969611    0.9338668
+    4 1.1944714 1.1596355    1.0011651    1.2011973
+    5 0.8937926 0.9129364    0.9988815    0.9158610
+    6 0.9207342 0.8771933    0.9999676    0.9299282
+           log2FC
+    1 -0.17373212
+    2  0.26205210
+    3 -0.09432032
+    4  0.26279317
+    5 -0.12518487
+    6 -0.10476197
+    ```
 
 ## Statistical significance
 
 * Use the following code to determine if the fold changes you just calculated are statistically significant
  
-  <details>
+   ```r
+   > # calculating the mean for both groups
+   > expr_data_out <- cbind(expr_data_out, 
+                            pvalue = apply(expr_data_log, 1, function(x) {t.test(x[1:3], x[4:6])$p.value}))
+
+
+   > head(expr_data_out)
+   ```
+
+   <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # calculating the mean for both groups
-   expr_data_out <- cbind(expr_data_out, 
-                      pvalue = apply(expr_data_log, 1, function(x) {t.test(x[1:3], x[4:6])$p.value}))
-
-
-   head(expr_data_out)
+   > head(expr_data_out)
    Accession Control_1 Control_2 Control_3 Hypoxia_1
    1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
    2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
@@ -1215,7 +1267,7 @@ The process can be summarized in the following steps:
    4 1.1944714 1.1596355    1.0011651    1.2011973
    5 0.8937926 0.9129364    0.9988815    0.9158610
    6 0.9207342 0.8771933    0.9999676    0.9299282
-         log2FC      pvalue
+          log2FC      pvalue
    1 -0.17373212 0.009422054
    2  0.26205210 0.004481209
    3 -0.09432032 0.034120750
@@ -1223,24 +1275,25 @@ The process can be summarized in the following steps:
    5 -0.12518487 0.085029848
    6 -0.10476197 0.167316618
    ```
-   <p  align="center">
-   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
    </details>
 
 When we are testing for potential differences between datasets, the incidence of false positives (in this case, peptides that are falsely called differentially expressed when they are not) will increase when we increase the amount of tests performed. It is therefore necessary to perform a multiple testing correction, which will adjust the individual p-value for each peptide while keeping the overall error rate (or false positive rate).
 
-The p.adjust function harbours several methods to correct our pvalues. In this case we will use the Benjamini and Hochberg test, which deals with the false discover rate (FDR): the expected proportion of false discoveries amongst the rejected null hypotheses:
+The `p.adjust()` function harbours several methods to correct our pvalues. In this case we will use the Benjamini and Hochberg test, which deals with the false discover rate (`FDR`): the expected proportion of false discoveries amongst the rejected null hypotheses.
 
- 
+* Run the following:
+
+   ```r
+   > # calculating the mean for both groups
+   > expr_data_out <- cbind(expr_data_out, fdr = p.adjust(expr_data_out$pvalue, method="BH"))
+
+   > head(expr_data_out)
+   ```
+
   <details>
    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
    ```r
-   # calculating the mean for both groups
-   expr_data_out <- cbind(expr_data_out, fdr = p.adjust(expr_data_out$pvalue, method="BH"))
-
-
-   head(expr_data_out)
    Accession Control_1 Control_2 Control_3 Hypoxia_1
    1    Q09666 1.0328136 0.9969049 0.9661567 0.9075991
    2    Q15149 0.9682882 1.0134108 1.0136614 1.2065772
@@ -1262,28 +1315,137 @@ The p.adjust function harbours several methods to correct our pvalues. In this c
    4  0.26279317 0.007762774 0.04793582
    5 -0.12518487 0.085029848 0.18275358
    6 -0.10476197 0.167316618 0.28171728
-
    ```
-   <p  align="center">
-   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_20_2023.png" width="60%"></p>
    </details>
 
+## Saving results
+
+At this point it is recommendable to save all the results in a file. We can of course save the filtered results (see next section) however, some downstream tools require all the results to calculate background noise, like when we do a pathway analysis.
+
+* Use `write_xlsx()` to save `expr_data_out` in a file named `results.xls`
+
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   # saving results to a file
+   # write_xlsx(exprdata_out, "results.xlsx")
+   ```
+  </details>
 
 
-* Select a threshold for the fold change so we can filter out data and save it under a variable called `FC`
+## Data filtering
+
+Now let's apply some filters to narrow down our candidate proteins.
+
+* Select a threshold for the FDR and save is as ``alfa``
+* Select a threshold for the fold change and save is as ``FC``
+
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # setting some thresholds
+   > alfa=ADD_YOUR_THRESHOLD_HERE
+   > FC=ADD_YOUR_THRESHOLD_HERE
+   ```
+  </details>
+
+Let's identify the statistically significant changes by running the following code:
+
+```r
+> # calculating the number of statistically significant changes using FDR
+> sum(expr_data_out$fdr < alfa)
+[1] 529
+
+> # calculating the number of statistically significant changes using p-value
+> sum(expr_data_out$pvalue < alfa)
+[1] 39
+```
+
+>Q.Why are there less statistically significant changes when we filter our data based on FDR?
+
+* Save the indexes of the proteins that passed our threshold in a variable called `sig`
+
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # protein indexes that are statistically significant
+   > sig <- expr_data_out$fdr < alfa
+   ```
+
+* Use `sig` to display the name of the selected proteins from `expr_data_out`
+
+  <details>
+   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+   ```r
+   > # displaying selected proteins 
+   > expr_data_out$Accession[sig]
+   ```
+ 
+
+## Heatmap
+
+A common visualization is a heatmap of the log values, where we can see the expression of the significant proteins across all the samples.
+
+```r
+> # plotting expression data per sample
+> heatdata <- as.matrix(expr_data_out[sig,2:7])
+> rownames(heatdata) <- expr_data_out[sig,1] -> rownames(heatdata)
+> heatmap(heatdata, margins = c(7,5))
+```
+
+<details>
+ <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+ <p  align="center">
+ <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_21_2023.png" width="60%"></p>
+</details>
+
+## Scatterplot
+
+A different visualization of the results is a volcano plot. This graph displays all the data and colors them based on different thresholds.
+
+```r
+> # plotting a volcano plot
+> EnhancedVolcano(exprdata_out,                         # data to plot
+                  lab = exprdata_out$Accession,         # labels (protein name)
+                  x = "log2FC",                         # value to plot in the X-axis
+                  y = "pvalue",                         # value to plot in the Y-axis
+                  pCutoff = alfa,                       # cut off for the pvalue
+                  FCcutoff = FC,                        # cut off for the fold change
+                  title = "ADD_YOUR_TITLE_HERE",        # Title of the plot
+                  subtitle = NULL,                      # Remove subtitle to create more space for the plot
+                  caption = NULL,                       # Remove caption to create more space for the plot 
+                                                        # (if you remove this line you will get the number of proteins plotted)
+                  legendPosition = "top",               # Position the legend on top of the plot
+                  axisLabSize = 11,                     # Set font size for axis labels
+                  labSize = 2.8,                        # Set font size for protein labels
+                  xlim = c(-3,3),                       # Set x-axis limits to -3 and 3 so the plot is symmetric
+                  ylim = c(0, 7))                       # Set y-axis limits to 0 and 7
+```
+
+<details>
+ <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+   <p  align="center">
+   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_r_22_2023.png" width="60%"></p>
+</details>
+
+>Q. There are some proteins depicted as red dots, what does that mean? Are these proteins also plotted in the heatmap?
 
 
 
 
 
-   >Q.
+
 
 
 ***
 ### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications) 
 ***
 
-_Created by Marcela Dávila, 2023._
+_Created by Marcela Dávila with material from Maria Nethander, 2023._
 
 
 
