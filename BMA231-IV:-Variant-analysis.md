@@ -10,7 +10,7 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 ***
 
 
-## The Data
+# The Data
 
 You will be working with data from two siblings with Papillion-Lefèvre Syndrome (PLS). PLS is a very rare disorder of autosomal recessive inheritance distinguished by palmar plantar hyperkeratosis and early onset of periodontitis affecting the dentition.
 
@@ -89,7 +89,7 @@ since we already had a good dataset
 As we are dealing with DNA, we will use [BWA](http://bio-bwa.sourceforge.net/), an aligner based on the Burrows-Wheeler transform that has been optimized for 
 aligning short reads. The mapping was already run in Galaxy using ``BWA mem`` where the output files are in ``BAM format``.
 
-To evaluate if the mapping is acceptable, some statistics were generated with ``samtools`` and gathered with ``MultiQC``, also in Galaxy. Inspect either the samtools reports (``*samtools_flagstat.txt and *_samtools_idxstats.tsv``) or the MulqiQC html report (``MultiQC_aligned.html``) and answer the following:
+To evaluate if the mapping is acceptable, some statistics were generated with ``samtools`` and gathered with ``MultiQC``, also in Galaxy. Inspect either the samtools reports (``*samtools_flagstat.txt and *_samtools_idxstats.tsv``) or the MultiQC html report (``MultiQC_aligned.html``) and answer the following:
 
 
 >Q9. What is the percentage of mapped reads for each sample? Is this acceptable? The data we are analyzing covers one chromosome, which one?
@@ -147,7 +147,6 @@ When dealing with variant calling, an important step is to identify possible PCR
 * Search for ``RmDup remove PCR duplicates``  in the ``Tools panel``
 * Click on the tool
 * Set the following parameters as indicated:
-
   * **BAM File** 
       * Select the icon for ``Multiple datasets``
       * Select both alignments --> ``*_filtered_bwa-mem.bam``
@@ -565,10 +564,10 @@ It is important to have an overview of the entire dataset, so summary statistics
 
 ### 1. Number of mutations per sample
 
-In a complete dataset we may have different alleles in one same position:
+In a complete dataset we may have different alleles in one same position. For example: in chromosome 1, at position 1, our reference ``A`` could show in some reads the nucleotide ``C``, while others show ``G``:
 
-  &nbsp;&nbsp;&nbsp; 1:10-10   A > C<br>
-  &nbsp;&nbsp;&nbsp; 1:10-10   A > G
+  &nbsp;&nbsp;&nbsp; 1:10-10&nbsp;&nbsp;   A > C<br>
+  &nbsp;&nbsp;&nbsp; 1:10-10&nbsp;&nbsp;   A > G
 
 
 Thus we need to differentiate them by checking not only the position, but the alleles. In our case, since we annotated the variants specifying ``Show one selected consequence per variant`` during the variant annotation with ``VEP``, we will not have more variants than the ones we used as input. However let's exemplify how we would calculate this:
@@ -737,8 +736,41 @@ A_tmp
 ```
 </details>
 
-Repeat for sample B and create ``B_tmp``
+Try to use the ``summarise()`` function, grouping by `Consequence`, to create a summary table of the Consequences.
 
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```r
+# summarizing the consequences distribution
+A_tmp %>% 
+   group_by(Consequence) %>% 
+   summarise(N_variants=n())
+```
+
+```{console}
+# A tibble: 14 × 2
+   Consequence                       N_variants
+   <chr>                                  <int>
+ 1 3_prime_UTR_variant                       16
+ 2 5_prime_UTR_variant                        1
+ 3 TF_binding_site_variant                    8
+ 4 downstream_gene_variant                  107
+ 5 intergenic_variant                      1528
+ 6 intron_variant                          2269
+ 7 intron_variant,non_coding_transc…        854
+ 8 missense_variant                          14
+ 9 non_coding_transcript_exon_varia…         20
+10 regulatory_region_variant                129
+11 splice_region_variant,splice_pol…          1
+12 splice_region_variant,splice_pol…          1
+13 synonymous_variant                         6
+14 upstream_gene_variant                    103
+```
+</details>
+
+
+Repeat for sample B and create ``B_tmp``
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -767,6 +799,31 @@ B_tmp
  9 regulatory_region_variant B     
 10 regulatory_region_variant B     
 # ... with 7,257 more rows
+```
+
+```r
+B_tmp %>%
+  group_by(Consequence) %>%
+  summarise(N_variants=n()) 
+```
+
+```{console}
+# A tibble: 13 × 2
+    Consequence                       N_variants
+    <chr>                                  <int>  
+ 1 3_prime_UTR_variant                       24  
+ 2 5_prime_UTR_variant                        3  
+ 3 TF_binding_site_variant                   10  
+ 4 downstream_gene_variant                  120  
+ 5 intergenic_variant                      2155  
+ 6 intron_variant                          3370  
+ 7 intron_variant,non_coding_transc…       1230  
+ 8 missense_variant                          14  
+ 9 non_coding_transcript_exon_varia…         31 
+10 regulatory_region_variant                169 
+11 splice_region_variant,splice_pol…          1 
+12 synonymous_variant                         7 
+13 upstream_gene_variant                    134
 ```
 </details>
 
@@ -886,14 +943,14 @@ A_tmp
 ```
 </details>
 
-Then, we can plot the information as a pie chart:
+Then, we can plot the information as a pie chart. **Don't forget to add the title**:
 
 ```r
-ggplot(B_tmp, aes(x="", y=Freq, fill=BIOTYPE)) + 
+ggplot(A_tmp, aes(x="", y=Freq, fill=BIOTYPE)) + 
   geom_bar(stat="identity") + 
   coord_polar("y",start=0) + 
   theme_void() +
-  labs(title="Sample A")
+  labs(title="ADD_YOUR_TITLE_HERE")
 ```
 
 
@@ -977,6 +1034,14 @@ B_tmp
 9          protein_coding      B 3580
 10        TF_binding_site      B    2
 11 transcribed_pseudogene      B    5
+```
+
+```r
+ggplot(B_tmp, aes(x="", y=Freq, fill=BIOTYPE)) + 
+  geom_bar(stat="identity") + 
+  coord_polar("y",start=0) + 
+  theme_void() +
+  labs(title="ADD_YOUR_TITLE_HERE")
 ```
 
 
@@ -1435,3 +1500,5 @@ In our case, ``CTSC 88309301`` is the mutation we are looking for!
 
 
 _Developed by Marcela Dávila, Jari Martikainen and Björn Andersson, 2021_
+
+
