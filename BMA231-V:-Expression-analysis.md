@@ -2,7 +2,7 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 <hr>
 
 
-The aim of this practical is to introduce you to a general workflow to analyze bulk RNAseq data. To be able to work within the allocated time, you will be processing just a portion of the real dataset to illustrate the overall workflow. For the interpretation of the results, you will be provided with the results of the entire dataset. This will be indicated accordingly.
+**The aim of this practical is to introduce you to a general workflow to analyze bulk RNAseq data. To be able to work within the allocated time, you will be processing just a portion of the real dataset to illustrate the overall workflow. For the interpretation of the results, you will be provided with the results of the entire dataset. This will be indicated accordingly.**
 
 ***
 <p  align="center">
@@ -28,12 +28,22 @@ Their entire data is available at GEO under [GSM5251610](https://www.ncbi.nlm.ni
 | Metadata (complete dataset) | ``covid_metadata.tsv``|
 
 
+You find this files in CANVAS under the ``Expression analysis`` module:
+
+* ``RNAseq_alignments.zip``
+* ``MultiQC_expression.zip``
+* ``covid_counts.tsv``
+* ``covid_metadata.tsv``
+* ``GRCh38_90.bed``
+ 
+
 # Sequencing data pre-processing
 
+## Quality check with FastQC and MultiQC
 
 As we have learnt, the first thing to do when you receive data is to check its quality. Then trim the data based on quality, and after inspection, map the reads to a reference genome.
 
-It is also important to get familiar with the data. Have a look at the sample information file ``covid_metadata.tsv``. There are 15 samples from adults and 6 from children, where 12 are males and 9 are females. This metadata will be important to assess any biases in the DE analysis.
+It is also important to get familiar with any extra information related to our data, what we call ``metadata``. Have a look at the sample information file ``covid_metadata.tsv``. There are 15 samples from adults and 6 from children, where 12 are males and 9 are females. This metadata will be important to assess any biases in the DE analysis.
 
 
 <details>
@@ -41,7 +51,7 @@ It is also important to get familiar with the data. Have a look at the sample in
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_1_2022.png)
 
-</details><br>
+</details>
 
 
 These samples were analyzed with [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) in Galaxy (``all_raw_data.html``). Then they were filtered with [TrimGalore!](http://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) using default parameters. Since we are dealing with RNA, the mapping was done with [STAR](https://github.com/alexdobin/STAR), an aligner that can handle the non-contiguous transcript structure of RNAseq experiments (also with default parameters). Some statistics were generated with ``samtools``, and all the resulting files were compiled in a [``MultiQC``](https://multiqc.info/) html report (``all_aligned_data.html``).
@@ -61,7 +71,7 @@ Focus on ``Basic Statistics``, ``Per base sequence quality``, ``Per sequence qua
 We directly see we have duplications, typical for an RNAseq experiment
 ```
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16.png" width="50%"> 
 
 
 
@@ -69,7 +79,7 @@ We directly see we have duplications, typical for an RNAseq experiment
 All sample quality is ok, maybe a little too good, so maybe there was already some trimming
 ```
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17.png" width="50%"> 
 
 
 
@@ -78,10 +88,10 @@ All samples fail the per base sequence content.
 There is a bias a the beginning of the reads, which in this case is
 expected and shows enzymatic shearing
 ```
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18a.png" width="50%"> 
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18a.png)
 <hr>
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18b.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18b.png" width="50%"> 
 
 
 ```{console}
@@ -90,7 +100,7 @@ there is a high rate of duplication, but this is expected since it
 is RNA sequencing data, which shows how much a gene is being expressed,
 thus the more duplications the more expression
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_19.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_19.png" width="50%"> 
 
 
 ```{consoles}
@@ -102,12 +112,13 @@ For instance if a cDNA fragment is 50 bp, and we are sequencing 100 cycles,
 Adapter trimming is needed to remove this artifact
 ```
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_20.png)
-
-</details><br>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_20.png" width="50%"> 
 
 
-Now look at the ``all_aligned_data`` report:
+</details>
+
+
+Now look at the ``all_aligned_data.html`` report:
 
 >Q2. What is the highest number of sequences that were removed during the filtering process? <br><br>
  Are there any low mapping samples? If there are, what would be your approach to investigate the source of the low amount of reads mapped?<br><br>
@@ -124,8 +135,8 @@ Now look at the ``all_aligned_data`` report:
 The higher number of sequences removed accounts for a 3.7% (SRR1426764)
 so not many reads were removed in general
 ```
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_100a_2022.png" width="50%"> 
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_100a_2022.png)
 
 ```{console}
 there are 3 samples with low mapping number of sequences:
@@ -138,7 +149,7 @@ or use some reads and blast them to identify what are the
 non-mapping reads and try to figure out if
 there was any contamination
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_100b_2022.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_100b_2022.png" width="50%"> 
 
 ```{console}
 Listed are females according to the metadata.
@@ -157,7 +168,7 @@ SRR14267566
 
 If this is relevant for the analysis this needs further investigation
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_33.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_33.png" width="50%"> 
 
 ```{console}
 in terms of mapped read, chr14 seems to have higher coverage
@@ -165,16 +176,16 @@ in some samples than others,
 the same in chr21 and MT, after the analysis we could check if
 statistically significant DE genes contribute to this behaviour
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_34.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_34.png" width="50%"> 
 
 
 ```{console}
 As seen before, there are 3 samples with low mapping %,
 and we see here that it is due to too short reads
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_35.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_35.png" width="50%"> 
 
-</details><br>
+</details>
 
 # Gene counts
 
@@ -183,14 +194,6 @@ For this part, you will be using [Galaxy](https://galaxyproject.eu/).
 
 * Log in into your account
 * Create a history called ``RNAseq practical``. You do this in the right ``History panel``.
-
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_1.png)
-</details><br>
-
 
 You will be analyzing only 4 of the 21 samples with data from chr18, since we just want to exemplify the workflow. The data was extracted from the complete alignments.
 
@@ -204,29 +207,29 @@ You will be analyzing only 4 of the 21 samples with data from chr18, since we ju
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
 * Click on ``Start``
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_2_2022.png" width="50%"> 
+   </details>
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_2_2022.png)
-</details><br>
-
-
-Wait until the data has been uploaded
-
-
-You will see that both of your jobs were added on the ``History panel`` to your right
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_3_2022.png)
-</details><br>
+* Wait until the data has been uploaded
+  * You will see that both of your jobs were added on the ``History panel``
+     <details>
+      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_3_2022.png" width="20%"> 
+     </details>
 
 
 ## Alignment QC with RseQC
 
 
-[RSeQC](http://rseqc.sourceforge.net/) is a package that provides a number of useful modules to evaluate RNA-seq data. Here we will check the distribution of reads across known gene features (``Read distribution``), check if there is any bias in coverage (``Gene body coverage``) and check the strandness (``Infer  Experiment``), which will help us to correctly set the parameters when we do the gene counting. And then we'll gather results with ``MultiQC``.
+[RSeQC](http://rseqc.sourceforge.net/) is a package that provides a number of useful modules to evaluate RNA-seq data. Here we will check:
+
+* the distribution of reads across known gene features (``Read distribution``), 
+* check if there is any bias in coverage (``Gene body coverage``) and, 
+* check the strandness (``Infer  Experiment``)
+
+which will help us to correctly set the parameters when we do the gene counting. And then we'll gather results with ``MultiQC``.
 
 For most of these calculations we need a file describing the genes within our genome. This is usually a tab delimited file (``BED format``) with information about where the genes/exons are located. To make this quicker, use the ``hg38.90_chr18.bed`` which contains information only from chr18.
 
@@ -238,32 +241,29 @@ For most of these calculations we need a file describing the genes within our ge
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
 * Click on ``Start``
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_4_2022.png)
-</details><br>
-
+   <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_4_2022.png" width="40%"> 
+   </details>
 
 
+### Read distribution
 
 * Search for ``Read Distribution``  in the ``Tools panel``
 * Click on the tool
 * Set the following parameters as indicated:
-
    * **Input .bam/.sam file**
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
    * **Reference gene model** --> ``hg38.90_chr18.bed``
    * Click **Execute**
+      <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_5_2023.png" width="40%"> 
+      </details>
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_5_2022.png)
-</details><br>
-
+### Gene body coverage
 
 * Search for ``Gene Body Coverage (BAM)``  in the ``Tools panel``
 * Click on the tool
@@ -275,18 +275,15 @@ For most of these calculations we need a file describing the genes within our ge
       * Select all four alignments --> ``*chr18_star.bam``
   * **Reference gene model** --> ``hg38.90_chr18.bed``
   * Click **Execute**
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_6_2023.png" width="40%"> 
+       </details>
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_6_2022.png)
-</details><br>
-
+### Infer experiment
 
 
-
-* Search for ``Infer experiment``  in the ``Tools panel``
+* Search for ``Infer experiment`` in the ``Tools panel``
 * Click on the tool
 * Set the following parameters as indicated:
 
@@ -295,53 +292,41 @@ For most of these calculations we need a file describing the genes within our ge
       * Select all four alignments --> ``*chr18_star.bam``
   * **Reference gene model** --> ``hg38.90_chr18.bed``
   * Click **Execute**
+     <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_7_2023.png" width="40%"> 
+       </details>
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_7_2022.png)
-</details><br>
-
-
-
-
+### Compiling results with MultiQC
 
 * Search for ``MultiQC`` in the ``Tools panel``
 * Click on the tool
 * Set the following parameters as indicated:
 
   * **Which tool was used generate logs?** --> ``RSeQC``
-  * **Type of RSeQC output?** --> ``read_distribution``
-  * **RSeQC read_distribution output** --> all ``Read Distribution on data X and data X`` files<br><br>
+  * **RSeQC output** --> **Type of RSeQC output?** --> ``Read distribution``
+  * **RSeQC read distribution: stats output** --> all ``Read Distribution on data X and data X`` files<br><br>
 
   * Click on **Insert RSeQC ouptut**
-  * **Type of RSeQC output?** --> ``gene_body_coverage``
-  * **RSeQC gene_body_coverage output** --> ``Gene Body Coverage (BAM) on data X and data X (text)`` files<br><br>
+  * **Type of RSeQC output?** --> ``Gene body coverage``
+  * **RSeQC gene body_coverage: stats file** --> ``Gene Body Coverage (BAM) on data X and data X (text)`` files<br><br>
 
 
   * Click on **Insert RSeQC ouptut**
-  * **Type of RSeQC output?** --> ``infer_experiment``
-  * **RSeQC infer_experiment output** --> all ``Infer Experiment on data X and data X`` files<br><br>
+  * **Type of RSeQC output?** --> ``Infer experiment``
+  * **RSeQC infer experiment: configuration output** --> all ``Infer Experiment on data X and data X`` files<br><br>
 
   * **Report title** --> ``Aligned data extra stats``
   * **Custom comment** --> ``Aligned data extra stats``<br><br>
 
   * Click **Execute**
+     <details>
+     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_8_2023.png" width="40%"> 
+      </details>
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_8_2022.png)
-
-</details><br>
-
-
-Have a look at the resulting html file and answer the following:
-
-
->Q3. To which region are most of the reads mapping? Why?<br><br>
-What can you conclude frome the Gene body coverage plot? <br><br>
+>Q3. To which region are most of the reads mapping? Why?<br>
+What can you conclude frome the Gene body coverage plot? <br>
 Which library protocol was used for these samples (stranded, reverse stranded or unstranded)?
 
 <details>
@@ -364,9 +349,8 @@ reads were antisense. This is important to know for the
 counting process
 
 ```
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png)
-</details><br>
-
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png" width="40%"> 
+</details>
 
 
 ## Gene count with featureCounts
@@ -380,22 +364,21 @@ Let's count the number of reads that are aligned towards the genes so we can ass
    * **Alignment files**
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
-   * **Specify strand information** --> ``Stranded reverse``
+   * **Specify strand information** --> ``Stranded (Reverse)``
    * **Gene annotation file** --> ``featureCounts built-in``
    * **Select built-in genome** --> ``hg38``
-   * Display the **Options for paired-end reads**
-       * **Count fragments instead of reads** --> ``Enabled; fragments (or templates) will be counted instead of reads``
+   * **Does the input have read pairs?** --> ``Yes, paired-end and count them as 1 single fragment``
+   * **Read filtering options**
+      * Minimum mapping quality per read** --> ``20``
    * Click **Execute**
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+      <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_10_2023.png" width="40%"> 
+      </details>
 
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_10_2022.png)
-</details><br>
-
-
-You will get 2 output files:
+You will get 2 output files per sample:
 
 1. One labeled as **Counts**: ``featureCounts on data X: Counts``
 
@@ -403,35 +386,27 @@ You will get 2 output files:
      This file contains all the genes and their corresponding counts (or expression values).<br>
      Most are ceros because we only have data from chr18
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_42.png)
-</details><br>
+      <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_42.png" width="40%"> 
+      </details>
 
 
 2. The second file is labeled as **Summary**: ``featureCounts on data X: Summary``
 
    * Click on the ``eye icon``<br>
      This file tells you how the different reads (or fragments in our case) were found according to the gene location.
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43.png)
-</details><br>
+      <details>
+       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43.png" width="40%"> 
+      </details>
 
 Remember, you can use ``MultiQC`` to gather this information and have an overall visual representation of all the samples.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43b_2022.png)
-</details><br>
-
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43b_2022.png" width="40%"> 
+</details>
 
 
 Now let's gather the information to create the count matrix, which will be the input in the DE analysis.
@@ -448,17 +423,14 @@ Now let's gather the information to create the count matrix, which will be the i
    * **Number of header lines in each input file** --> ``1``
    * **Add column name to header** --> ``No``
    * Click **Execute**
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_11_2022.png)
-</details><br>
+      <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_11_2023.png" width="40%"> 
+      </details>
 
 The output file will look like:
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_12_2022.png)
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_12_2023.png" width="40%"> <br>
 
 As you see, the identifiers of the genes are ENTREZ IDs. Let's change it to a more meaningful name (for us):
 
@@ -467,35 +439,26 @@ As you see, the identifiers of the genes are ENTREZ IDs. Let's change it to a mo
 * Click on the tool
 * Set the following parameters as indicated:
 
-   * **File with IDs**
-      * Select the file ``Column join on data X, data X, and others``
+   * **File with IDs** --> ``Column join on data X, data X, and others``
    * **File has header?** --> ``Yes``
    * **Organism** --> ``Human``
    * **ID Type** --> ``Entrez``
    * **Output columns** --> Select ``ENSEMBL``, ``ENTREZID`` and ``SYMBOL`` (just for demonstration purposes)
    * Click **Execute**
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_13_2022.png)
-</details><br>
+      <details>
+        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_13_2023.png" width="40%">
+      </details>
 
 The output file will contain columns with different identifiers (the ones you chose).
 
-
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_14_2022.png)
-
-</details><br>
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_14_2023.png" width="40%">
+</details>
 
 
 Now we need to merge both tables:
-
-
 
 * Search for ``Join two Datasets``  in the ``Tools panel``
 * Click on the tool
@@ -510,27 +473,19 @@ Now we need to merge both tables:
   * **Fill empty columns** --> ``No``
   * **Keep the header lines** --> ``Yes``
   * Click **Execute**
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_15_2022.png)
-</details><br>
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_15_2023.png" width="40%">
+   </details>
 
 The output file will contain all columns from both tables.
 
-
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16_2022.png)
-
-</details><br>
+  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16_2023.png" width="40%">
+</details>
 
 And finally, we select the important columns:
-
-
 
 * Search for ``Cut``  in the ``Tools panel``
 * Click on the tool
@@ -540,22 +495,17 @@ And finally, we select the important columns:
   * **Delimited by** --> ``Tab``
   * **From** --> ``Join two Datasets on data X and data X``
   * Click **Execute**
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17_2022.png)
-</details><br>
+   <details>
+    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17_2023.png" width="40%">
+   </details>
 
 This last table is the input for the DE analysis, where each column is a sample, each row is a gene and each value is the expression value (raw counts).
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18_2022.png)
-
-</details><br>
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18_2023.png" width="40%">
+</details>
 
 
 # DE analysis with DESeq
@@ -699,99 +649,65 @@ SRR14267564     adult female 58.00
 SRR14267565     adult female 20.00
 SRR14267566     adult female 82.00
 ```
-</details><br>
+</details>
 
+## Exploratory analysis
 
-Let's create some summary graphs. **<font color="SteelBlue">In the code below, add ``group`` or ``sex`` where it is indicated (in lower case and without quotes when it is a variable name, and within quotes wuen it is text)</font>**:
-
+Let's create some summary graphs, run the following code:
 
 ```r
-# group or sex distribution
+# sex distribution
 # Creating a data frame with frequencies
-ADD_HERE_GROUP_OR_SEX <- data.frame(round(100*table(sampleInfo$ADD_HERE_GROUP_OR_SEX)/nrow(sampleInfo),2))
-colnames(ADD_HERE_GROUP_OR_SEX) <- c("ADD_HERE_GROUP_OR_SEX","freq")
-ADD_HERE_GROUP_OR_SEX
-```
-
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-```{console}
 sex <- data.frame(round(100*table(sampleInfo$sex)/nrow(sampleInfo),2))
 colnames(sex) <- c("sex","freq")
 sex
-
-```
-
-
-```{console}
-     sex  freq
-1 female 42.86
-2   male 57.14
-
-```
-
-```{console}
-group <- data.frame(round(100*table(sampleInfo$group)/nrow(sampleInfo),2))
-colnames(group) <- c("group","freq")
-group
-
-```
-
-
-```{console}
-      group  freq
-1     adult 71.43
-2 pediatric 28.57
-
-```
-
-</details><br>
-
-
-```r
-# Plotting pie chart
-ggplot(ADD_HERE_GROUP_OR_SEX, aes(x="", y=freq, fill=ADD_HERE_GROUP_OR_SEX))+
-  geom_bar(stat = "identity") +
-  coord_polar("y", start=0) +
-  theme_void() +
-  geom_text(aes(label = paste0(freq, "%")), position = position_stack(vjust=0.5))
-
-```
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-```{console}
-
 # Plotting pie chart
 ggplot(sex, aes(x="", y=freq, fill=sex))+
   geom_bar(stat = "identity") +
   coord_polar("y", start=0) +
   theme_void() +
   geom_text(aes(label = paste0(freq, "%")), position = position_stack(vjust=0.5))
-
 ```
 
-![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_19_2022.png)
-
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```{console}
+     sex  freq
+1 female 42.86
+2   male 57.14
+```
+![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_19_2022.png)
 
+</details>
+
+
+>Q. What is the distribution between adults and children? **<font color="SteelBlue">Replace ``sex`` with ``group`` in the previous code</font>**:
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```r
+# groupdistribution
+# Creating a data frame with frequenciesgroup <- data.frame(round(100*table(sampleInfo$group)/nrow(sampleInfo),2))
+colnames(group) <- c("group","freq")
+group
 # Plotting pie chart
 ggplot(group, aes(x="", y=freq, fill=group))+
   geom_bar(stat = "identity") +
   coord_polar("y", start=0) +
   theme_void() +
   geom_text(aes(label = paste0(freq, "%")), position = position_stack(vjust=0.5))
-
 ```
 
+```{console}
+      group  freq
+1     adult 71.43
+2 pediatric 28.57
+```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_20_2022.png)
 
 </details><br>
-
 
 
 Now let's see how the ages are distributed across the groups, using a heatmap:
@@ -811,7 +727,22 @@ ggplot(sampleInfo, aes(x=age, fill=group)) +
 
 </details><br>
 
-Remember always to inspect your data from different angles!
+>Q. Create a boxplot showing the age distribution per group. Use <br> ``ggplot(... , aes(x=... , y=...)) + geom_boxplot()`` <br> Replace the ``...`` for the data variable, the column you want in the x axis and the column you want in the y axis. You could have a look at [this tutorial](http://www.sthda.com/english/wiki/ggplot2-box-plot-quick-start-guide-r-software-and-data-visualization) if you need help.
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```r
+# age distribution
+ggplot(sampleInfo, 
+       aes(x=group, y=age, fill=group)) +
+       geom_boxplot()
+```
+
+![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_21b_2023.png)
+
+</details>
+
 
 ## Set up the sample information
 
@@ -850,7 +781,7 @@ condition
 20     adult
 21     adult
 ```
-</details><br>
+</details>
 
 
 ```r
@@ -874,12 +805,10 @@ rowData names(0):
 colnames(21): SRR14267546 SRR14267547 ... SRR14267565 SRR14267566
 colData names(1): condition
 ```
-</details><br>
-
-
+</details>
 
 ```r
-# Having a lookt at the data
+# Having a look at the data
 head(assay(dds))
 ```
 <details>
@@ -922,11 +851,13 @@ MIR1302-2HG           0
 MIR1302-2             0
 FAM138A               0
 ```
-</details><br>
+</details>
 
 ## Quality check
 
 The next step is a quality check, we need to assess the overall similarity between the groups of samples (since we expect them to cluster based on their expression levels).
+
+### PCA
 
 One way is through a **PCA plot**. For this we will use the ``rlogTransformation()`` function to transform the count data to the log2scale, and then the ``plotPCA()`` function for the plotting:
 
@@ -951,7 +882,7 @@ colnames(21): SRR14267546 SRR14267547 ... SRR14267565 SRR14267566
 colData names(2): condition sizeFactor
 ```
 
-</details><br>
+</details>
 
 
 ```r
@@ -999,7 +930,7 @@ MIR1302-2HG    0.000000
 MIR1302-2      0.000000
 FAM138A        0.000000
 ```
-</details><br>
+</details>
 
 
 ```r
@@ -1012,8 +943,9 @@ plotPCA(rld)
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_22_2022.png)
 
-</details><br>
+</details>
 
+### Euclidean distance
 
 Another way to evaluate how similar or different the samples are based on the overall difference on gene expression is plotting the **euclidean distances**. First we calculate the euclidean distance of the transformed data using the ``dist()`` function and then we plot the matrix with the ``pheatmap()`` function. **<font color="SteelBlue"> In the code below, select the colors to be used in the heatmap. Make sure the name is within double quotes</font>**:
 
@@ -1052,7 +984,7 @@ SRR14267566   127.67278   135.15633   122.97428   130.45261   111.05707   132.62
 ...
 ```
 
-</details><br>
+</details>
 
 
 
@@ -1092,7 +1024,7 @@ SRR14267565    133.4831    135.4943   121.20408   129.81212    127.1546   138.11
 SRR14267566    127.6728    135.1563   122.97428   130.45261    111.0571   132.62800   109.08286   137.59213    95.75607    107.5859    142.6965
 ```
 
-</details><br>
+</details>
 
 ```r
 # Adding colors according to the sample group
@@ -1131,13 +1063,13 @@ SRR14267565     adult
 SRR14267566     adult
 ```
 
-</details><br>
+</details>
 
 
 
 ```r
 # Defining the colors to use - SELECT THE COLORS TO BE USED
-annotation_colors <- list(Group = c(adult="TYPE_YOUR_COLOR_HERE",pediatric="TYPE_YOUR_COLOR_HERE"))
+annotation_colors <- list(Group = c(adult="TYPE_YOUR_COLOR_HERE", pediatric="TYPE_YOUR_COLOR_HERE"))
 annotation_colors
 ```
 
@@ -1149,7 +1081,7 @@ annotation_colors
 
 
 ```{console}
-annotation_colors <- list(Group = c(adult="deeppink3",pediatric="cadetblue2"))
+annotation_colors <- list(Group = c(adult="deeppink3", pediatric="cadetblue2"))
 annotation_colors
 ```
 
@@ -1159,7 +1091,7 @@ $Group
  "deeppink3" "cadetblue2"
 ```
 
-</details><br>
+</details>
 
 
 
@@ -1174,7 +1106,7 @@ pheatmap(sampleDistMtx, cluster_rows=sampleDist, cluster_cols=sampleDist,
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_23_2022.png)
-</details><br>
+</details>
 
 
 >Q4. What do you conclude from the clustering? Do the PCA and the heatmap reflect each other? Are there any sample outliers?
@@ -1189,7 +1121,7 @@ Would be good to investigate the Sample SRR14267554
 (female, 1 year old) as it doesn't cluster with the
 pediatric samples
 ```
-</details><br>
+</details>
 
 
 ## DE analysis
@@ -1220,7 +1152,7 @@ colnames(21): SRR14267546 SRR14267547 ... SRR14267565 SRR14267566
 colData names(3): condition sizeFactor replaceable
 ```
 
-</details><br>
+</details>
 
 ```r
 # Extracting the results
@@ -1244,7 +1176,9 @@ MIR1302-2HG   0.00000             NA        NA        NA        NA        NA
 MIR1302-2     0.00000             NA        NA        NA        NA        NA
 FAM138A       0.00000             NA        NA        NA        NA        NA
 ```
-</details><br>
+</details>
+
+### Statistical significance
 
 It is important to remember that since we are doing a lot of tests, as many tests as genes in our experiment, we need to correct our ``pvalues``. ``DESeq()`` already did this while testing for differences among our groups, so let's create a histogram of these ``adjusted pvalues`` and an ``MA-plot`` to inspect if there is any enrichment of DE genes. **<font color="SteelBlue"> In the code below, select a number that gives the breakpoints between histogram cells, and the colors to use in the histogram. Make sure the name is within double quotes</font>**:
 
@@ -1267,7 +1201,7 @@ hist(res$padj, breaks=100,
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_24_2022.png)
 
 
-</details><br>
+</details>
 
 
 ```r
@@ -1280,7 +1214,7 @@ plotMA(res, main="child_vs_adult")
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_25_2022.png)
 
-</details><br>
+</details>
 
 Every point in the ``MA plot`` is a gene. Genes that have a padj < 0.1 (default significance level threshold) will be seen in blue/red. If you see any triangles in the plot, then those genes are outside the limits of the graph.
 
@@ -1288,6 +1222,7 @@ Run ``plotMA()`` again, but add ``alpha=0.01`` to show only genes with a padj<0.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
 ```r
 # MA-plot
 plotMA(res, main="child_vs_adult", alpha=0.01, ylim=c(-7,8))
@@ -1295,7 +1230,7 @@ plotMA(res, main="child_vs_adult", alpha=0.01, ylim=c(-7,8))
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_25_2022a.png)
 
-</details><br>
+</details>
 
 
 >Q5. What does the histogram and the MA plot tell you?
@@ -1312,7 +1247,7 @@ the groups
 From the MA plot, we can see even if these differences
 are up or down regulated, based on the foldchange
 ```
-</details><br>
+</details>
 
 ## Data filtering and visualization
 
@@ -1329,7 +1264,7 @@ nrow(res)
 ```{console}
 [1] 56648
 ```
-</details><br>
+</details>
 
 ```r
 # checking how many genes have NA
@@ -1341,7 +1276,7 @@ sum(is.na(res$padj))
 ```{console}
 [1] 34111
 ```
-</details><br>
+</details>
 
 ```r
 # removing the NA padj
@@ -1356,7 +1291,7 @@ nrow(res)
 ```{console}
 [1] 22537
 ```
-</details><br>
+</details>
 
 
 
@@ -1368,7 +1303,7 @@ nrow(res)
 ```r
 34111/56648 =  0.6021572
 ```
-</details><br>
+</details>
 
 
 We can filter our significant genes based on the ``false discovery rate`` (FDR). This will remove genes with no actual difference in expression. **<font color="SteelBlue"> In the code below, select an FDR threshold. Make sure the number is not within double quotes</font>**:
@@ -1393,10 +1328,10 @@ sig <- which(res$padj < 0.01)
 [61] 11502 11531 11532 11534 11673 11675 12264 12677 12679 12689 13027 13512 13573 14282 14321 14386 16398 16578 16707 16708
 [81] 16710 16711 16935 16959 16970 17024 17103 17355 17401 17533 19412 19503 19879 21063 21167 21920 22066
 ```
-</details><br>
+</details>
 
 ```r
-
+# counting the number of genes
 length(sig)
 ```
 <details>
@@ -1406,7 +1341,7 @@ length(sig)
 [1] 97
 ```
 
-</details><br>
+</details>
 
 
 ```r
@@ -1436,7 +1371,7 @@ BCAM     443.7774       -1.33175  0.297989  -4.46913 7.85370e-06  0.00345258
 SEC14L3  931.7518       -2.41949  0.576828  -4.19448 2.73496e-05  0.00795230
 CACNA1I   52.4173        2.29684  0.522092   4.39931 1.08597e-05  0.00429367
 ```
-</details><br>
+</details>
 
 ```r
 # Sorting the data based on foldchange
@@ -1465,7 +1400,7 @@ KDR       48.3249        3.41633  0.594774   5.74391 9.25149e-09 5.21252e-05
 TRIM31   894.8934        3.42141  0.587097   5.82766 5.62091e-09 4.22262e-05
 TNIP3    123.9705        3.62437  0.685931   5.28386 1.26488e-07 4.86443e-04
 ```
-</details><br>
+</details>
 
 Replace ``log2FoldChange`` with ``padj``. You will have your list sorted by padj. The top genes may or not be the same.
 
@@ -1495,7 +1430,7 @@ TSKU       568.5625       -1.69189  0.413217  -4.09442 4.23226e-05  0.00990385
 FHOD3      176.1418       -2.28741  0.558885  -4.09281 4.26181e-05  0.00990385
 CYP2B6     419.8018       -1.99239  0.486809  -4.09276 4.26265e-05  0.00990385
 ```
-</details><br>
+</details>
 
 To see the top 20 most down-regulated genes:
 
@@ -1536,20 +1471,21 @@ Table: 20 most down-regulated genes
 |AC092691.1 |   77.660374|      -2.975431| 0.6924747| -4.296809| 1.73e-05| 0.0059168|
 |HBZ        |   57.464223|      -2.968994| 0.6451887| -4.601745| 4.20e-06| 0.0024022|
 ```
-</details><br>
+</details>
 
 To see the top 20 most up-regulated genes, run the same code replacing ``decreasing=FALse`` with ``decreasing=TRUE``
 
+
+
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```r
 sig_down_20 <- res_sig[ order(res_sig$log2FoldChange, decreasing=TRUE),][1:20,]
 
 knitr::kable(sig_down_20, caption = "20 most down-regulated genes")
 ```
-
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```{console}
 Table: 20 most up-regulated genes
@@ -1578,7 +1514,7 @@ Table: 20 most up-regulated genes
 |GBP1       | 3033.974711|       1.995022| 0.4761204| 4.190162| 2.79e-05| 0.0079523|
 ```
 
-</details><br>
+</details>
 
 
 Let's create a heatmap of the significantly DE genes:
@@ -1603,7 +1539,7 @@ pheatmap(sig2heatmap_Mean,
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_26_2022.png)
 
-</details><br>
+</details>
 
 
 And if we focus on the top 20 most significant genes, we can better pinpoint the important genes:
@@ -1630,7 +1566,7 @@ pheatmap(top2heatmap_Mean,
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_27_2022.png)
 
-</details><br>
+</details>
 
 Another way to visualize the data is through a Volcano plot, this will plot all genes. Here we will use the ``EnhancedVolcano()`` function. **<font color="SteelBlue"> In the code below, select a pvalue and fold change threshold, as well as a title to be displayed.</font>**:
 
@@ -1679,7 +1615,7 @@ EnhancedVolcano(res,                                  # data to plot
 ```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_28_2022.png)
 
-</details><br>
+</details>
 
 
 *Well done! now you have the general workflow to identify differentially expressed genes!*
