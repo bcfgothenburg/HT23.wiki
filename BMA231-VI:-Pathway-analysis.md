@@ -4,6 +4,12 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 
 **The aim of this practical is to introduce you to a general workflow to perform a functional analysis based on the results of an RNAseq experiment.**
 
+***
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/pathway_analysis.png" width="80%"></p>
+
+***
+
 
 # The Data
 
@@ -30,27 +36,63 @@ res<-read.table("covid_res.tsv",
 head(res)
 ```
 
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+            baseMean log2FoldChange     lfcSE
+WASH7P     67.203529     0.04007269 0.2978377
+MIR6859-1   9.853639     0.10833982 0.7756060
+AL627309.7 42.703556    -0.04152576 0.7635039
+AL627309.8 36.545260    -0.19776336 0.8294208
+AL627309.5 19.409275    -0.19343763 0.6184701
+FO538757.1 87.863796    -0.26871845 0.3189023
+                  stat    pvalue      padj
+WASH7P      0.13454539 0.8929713 0.9770008
+MIR6859-1   0.13968410 0.8889096 0.9766949
+AL627309.7 -0.05438841 0.9566257 0.9896494
+AL627309.8 -0.23843551 0.8115433 0.9581304
+AL627309.5 -0.31276796 0.7544570 0.9422520
+FO538757.1 -0.84263572 0.3994322 0.8016662
+```
+
+</details>
+
+
+
 >Q1. How many genes were loaded. Hint: type ``str(res)``
 
 >Q2. What is ``padj``?
 
 
-Just to visualize (and remember) how the data looks like, create a volcano plot. Select a ``FOLD CHANGE`` threshold and three different ``COLORS`` to highlight the genes:
+Just to visualize (and remember) how the data looks like, let's create a volcano plot. 
+
+* Select a threshold for the fold change and save it in a variable called ``foldChange``
+* Define a threshold for the pvalue and save it in a variable called ``alfa``
+* Create a ``mycolors`` vector, containing 3 different colors for ``down-regulated``, ``no_change``, and ``up-regulated`` genes
+* Then, run the following code:
 
 ```r
 # Loading library
 library(ggplot2)
 
+# defining thresholds
+foldChange <- ...
+mycolors <- ...
+
+# labeling DE by creating an extra column
+res$de<-"no change"
+res$de[res$log2FoldChange > foldChange & res$pvalue < alfa] <- "up-regulated"
+res$de[res$log2FoldChange < -foldChange & res$pvalue < alfa] <- "down-regulated"
+
 # Plotting fold changes vs pvalues, highlighting up and down-regulated
-ggplot(data=res, aes(x=log2FoldChange, y=-log10(pvalue))) + 
-  geom_point(aes(colour = cut(log2FoldChange, c(-10, -ADD_YOUR_THRESHOLD_HERE,ADD_YOUR_THRESHOLD_HERE, 10)))) + 
-  scale_color_manual(name  = "fold change",
-                    values = c("(-10,-ADD_YOUR_THRESHOLD_HERE]"                       = "ADD_YOUR_COLOR_HERE",
-                               "(-ADD_YOUR_THRESHOLD_HERE,ADD_YOUR_THRESHOLD_HERE]"   = "ADD_YOUR_COLOR_HERE",
-                               "(ADD_YOUR_THRESHOLD_HERE, 10]"                        = "ADD_YOUR_COLOR_HERE"),
-                    labels = c("under-expressed", "no change", "over-expressed"))
+ggplot(data=res, 
+       aes(x=log2FoldChange, y=-log10(pvalue), col=de, label=rownames(res))) + 
+       geom_point() + 
+       scale_colour_manual(values = mycolors)
 ```
->Q3. Which thresholds did you select? Why?
+
+>Q3. Which thresholds did you select? Why?. Include the graph in your report.
 
 
 # Gene Ontology analysis 
@@ -122,7 +164,7 @@ The different columns in the table are described below:
 * **Expected** - Number of genes that are expected to be significant by chance 
 * **Weigth1_KS** - P-value from the KS test with the weight01 method  
 
-As you can see, most of the GO terms are related to ``immune response``.
+>Q5. How many GOs would you say are related to ``immune response``. Include the table in your report
 
 We can generate the GO graph of these results and directly save it to a ``pdf`` file:
 
@@ -139,9 +181,11 @@ printGraph(res_GO,
 ```
 
 
-Open the graph (look under your working directly). Squares are the significant GO terms, while the shade of red will depict the degree of significance. 
+Open the graph (look under your working directory). Squares are the significant GO terms, while the shade of red will depict the degree of significance. 
 
 Repeat the same analysis focusing on the ``Cellular Component`` (CC). _Hint: you just need to replace ``ONT="BP"`` to ``ONT="CC"`` and when running the ``GeneTable()`` function, save it as ``res_GO_table_CC``_
+
+
 
 <!--
 ```{r}
@@ -172,7 +216,7 @@ knitr::kable(res_GO_table_CC, caption= "Cellular Component top 20")
 ```
 -->
 
->Q5. What is the most significant term and it's p-value? What type of hits do you get using ``Cellular Component`` as Ontology?
+>Q6. What is the most significant term and it's p-value? Are these ontologies also related to ``immune response``?. Include the table in your report
 
 Now, do the same analysis with the final GO class ``Molecular Function`` (MF). _Hint: you just need to set ``ONT="MF"`` and when running the ``GeneTable()`` function, save it as ``res_GO_table_MF``_
 
@@ -205,10 +249,10 @@ knitr::kable(res_GO_table_MF, caption = "Molecular Function top 20")
 ```
 -->
 
->Q6. Do your top 20 significant GO terms relate to ``immune response``?
+>Q7. Which ontologies relate to ``immune response``? Include the table in your report
 
 
-# Gene annotation
+# ID mapping
 
 Different programs prefer different annotation identifiers. Our data is annotated with the gene ``symbol``. For the following exercises we need to change that to the ``entrez ID`` so let´s use the ``AnnotationDbi`` to do the annotation:
 
@@ -229,6 +273,39 @@ res$entrez <- mapIds(org.Hs.eg.db,
 head(res)
 ```
 
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+            baseMean log2FoldChange     lfcSE        stat
+WASH7P     67.203529     0.04007269 0.2978377  0.13454539
+MIR6859-1   9.853639     0.10833982 0.7756060  0.13968410
+AL627309.7 42.703556    -0.04152576 0.7635039 -0.05438841
+AL627309.8 36.545260    -0.19776336 0.8294208 -0.23843551
+AL627309.5 19.409275    -0.19343763 0.6184701 -0.31276796
+FO538757.1 87.863796    -0.26871845 0.3189023 -0.84263572
+              pvalue      padj        de nolabel    entrez
+WASH7P     0.8929713 0.9770008 no change      NA    653635
+MIR6859-1  0.8889096 0.9766949 no change      NA 102466751
+AL627309.7 0.9566257 0.9896494 no change      NA      <NA>
+AL627309.8 0.8115433 0.9581304 no change      NA      <NA>
+AL627309.5 0.7544570 0.9422520 no change      NA      <NA>
+FO538757.1 0.3994322 0.8016662 no change      NA      <NA>
+```
+</details>
+
+>Q8. What percentage of genes were you able to annotate with an ENTREZID? 
+
+<!--
+table(is.na(res$entrez))
+
+FALSE  TRUE 
+17511  5026 
+> dim(res)
+[1] 22537     9
+> 17511  /22537 
+[1] 0.776989
+-->
 
 # ReactomePA
 
@@ -257,9 +334,41 @@ res_sig_ePA <- enrichPathway(gene         = res_sig$entrez,
 res_sig_ePA
 ```
 
->Q7. How many significant genes are we selecting? Hint: use ``nrow(NAME_OF_THE_SIGNIFICANT_GENES_LIST)``
 
->Q8. there is only one significant pathway, which one is it? Hint: use ``head(NAME_OF_THE_ENRICHMENT_RESULTS)``
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+#
+# over-representation test
+#
+#...@organism 	 human 
+#...@ontology 	 Reactome 
+#...@keytype 	 ENTREZID 
+#...@gene 	 chr [1:332] "55966" "3604" "26270" "55092" NA "1188" ...
+#...pvalues adjusted by 'BH' with cutoff <0.1 
+#...6 enriched terms found
+'data.frame':	6 obs. of  9 variables:
+ $ ID         : chr  "R-HSA-877300" "R-HSA-3000157" "R-HSA-1474244" "R-HSA-381426" ...
+ $ Description: chr  "Interferon gamma signaling" "Laminin interactions" "Extracellular matrix organization" "Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)" ...
+ $ GeneRatio  : chr  "9/202" "5/202" "15/202" "9/202" ...
+ $ BgRatio    : chr  "92/10899" "30/10899" "300/10899" "125/10899" ...
+ $ pvalue     : num  4.97e-05 2.03e-04 4.63e-04 5.17e-04 6.84e-04 ...
+ $ p.adjust   : num  0.0315 0.0646 0.0821 0.0821 0.0868 ...
+ $ qvalue     : num  0.0291 0.0595 0.0757 0.0757 0.08 ...
+ $ geneID     : chr  "GBP3/GBP1/GBP4/GBP5/TRIM31/HLA-DRA/HLA-DRB1/CIITA/SOCS1" "COL7A1/LAMB2/LAMA4/LAMB1/COL4A6" "COL7A1/LAMB2/CD47/KDR/ADAM19/DST/LAMA4/ELN/LAMB1/COL4A6/COL22A1/ITGB7/LTBP2/FBN1/BMP7" "LAMB2/ENAM/LAMB1/PRSS23/IGF1/GAS6/FBN1/C3/APOL1" ...
+ $ Count      : int  9 5 15 9 3 8
+#...Citation
+  Guangchuang Yu, Qing-Yu He. ReactomePA: an R/Bioconductor package for
+  reactome pathway analysis and visualization. Molecular BioSystems
+  2016, 12(2):477-479 
+```
+</details>
+
+
+>Q9. How many significant genes are we selecting? Hint: use ``nrow(NAME_OF_THE_SIGNIFICANT_GENES_LIST)``
+
+>Q10. there is only one significant pathway, which one is it? Hint: use ``head(NAME_OF_THE_ENRICHMENT_RESULTS)``
 
 
 We can visualize these results in many ways. One is the ``barplot``:
@@ -289,8 +398,7 @@ names(res_sig_fc) <- res_sig$entrez
 head(res_sig_fc)
 
 cnetplot(res_sig_ePA, 
-         foldChange = res_sig_fc, 
-         colorEdge  = TRUE)
+         foldChange = res_sig_fc)
 ```
 When we have several categories, the ``emapplot`` can get quite busy. An alternative visualization is the ``heatplot``, a heatmap plot showing the different functional classifications:
 
@@ -299,6 +407,8 @@ heatplot(res_sig_ePA,
          foldChange = res_sig_fc)
 ```
 
+>Q11. Are the results from the GO analysis in agreement with the results from ReactomePA? Include all the graphs from ReactomePA in your report
+
 *Great! you now have an idea on what kind of functional analysis and visualization can be done!*
 
 ***
@@ -306,5 +416,5 @@ heatplot(res_sig_ePA,
 ***
 
 
-_Developed by Marcela Dávila, 2021_
+_Developed by Marcela Dávila, 2021. Updated by Marcela Dávila, 2023._
 
