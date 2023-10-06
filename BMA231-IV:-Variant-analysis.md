@@ -92,7 +92,7 @@ aligning short reads. The mapping was already run in Galaxy using ``BWA mem`` wh
 To evaluate if the mapping is acceptable, some statistics were generated with ``samtools`` and gathered with ``MultiQC``, also in Galaxy. Inspect either the samtools reports (``*samtools_flagstat.txt and *_samtools_idxstats.tsv``) or the MultiQC html report (``MultiQC_aligned.html``) and answer the following:
 
 
->Q9. What is the percentage of mapped reads for each sample? Is this acceptable? The data we are analyzing covers one chromosome, which one?
+>Q3. What is the percentage of mapped reads for each sample? Is this acceptable? The data we are analyzing covers one chromosome, which one?
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -239,7 +239,7 @@ You will get 1 output file: ``FreeBayes on data x (variants)``
         </details>
 
 
->Q10. How many variants did you call for each sample? _Hint: Click on the process name_
+>Q4. How many variants did you call for each sample? _Hint: Click on the process name_
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -305,7 +305,7 @@ Then, we select only the variants that are within the canonical chromosomes with
           <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_16_2023.png" width="40%">   
      </details>
 
->Q11. How many variants did you end up with? _Hint: Click on the process name_
+>Q5. How many variants did you end up with? _Hint: Click on the process name_
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -340,7 +340,7 @@ We can also set up thresholds on different statistics like sequencing depth, all
          <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_exome_18_2023.png" width="40%">  
        </details>
     
->Q12. How many variants did you end up with? _Hint: Click on the process name_
+>Q6. How many variants did you end up with? _Hint: Click on the process name_
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -400,7 +400,7 @@ Once the annotations are done, click on ``View results``
   <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_dna_51.png" width="40%">  
 </details>
 
->Q13. How many variants were processed for each sample? Where are most of the variants located within the genome for each sample? Which type of ``coding consequences`` are more common in each sample? 
+>Q7. How many variants were processed for each sample? Where are most of the variants located within the genome for each sample? Which type of ``coding consequences`` are more common in each sample? 
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -537,7 +537,7 @@ B
 </details>
 
 
->Q14. Are the number of variants the same as in the ``*txt`` files? This may be trivial, however it may happen an error while copying files or R connection problems.
+>Q8. Are the number of variants the same as in the ``*txt`` files? This may be trivial, however it may happen an error while copying files or R connection problems.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -683,7 +683,7 @@ unique(c(A$Consequence,B$Consequence))
 </details>
 
 
->Q15. Which consequences would you select to create a simplified overview? [Here](http://www.ensembl.org/info/genome/variation/prediction/predicted_data.html) is a reminder of what each consequence means.
+>Q9. Which consequences would you select to create a simplified overview? [Here](http://www.ensembl.org/info/genome/variation/prediction/predicted_data.html) is a reminder of what each consequence means.
 
 
 <details>
@@ -1488,7 +1488,7 @@ From this result, you should end up with 3 or 4 candidate genes when using ``Pol
 
 The next step would be to read about these genes and try to find a connection to the disease, in our case, to *PLS*. Once we have justified some of those genes to be causative, then we would do some experimental validations to prove that tehse candidate variants are indeed responsible for *PLS*. 
 
-In our case, ``CTSC 88309301`` is the mutation we are looking for!
+In our case, ``CTSC 88309301`` is the mutation we are looking for! (hope you got it)
 
 
 *Well done! now you have the general workflow to identify disease causing mutations!*
@@ -1499,6 +1499,6 @@ In our case, ``CTSC 88309301`` is the mutation we are looking for!
 
 
 
-_Developed by Marcela Dávila, Jari Martikainen and Björn Andersson, 2021_
+_Developed by Marcela Dávila, Jari Martikainen and Björn Andersson, 2021. Updated by Marcela Dávila, 2023_
 
 
