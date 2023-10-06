@@ -2,7 +2,7 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 <hr>
 
 
-The aim of this practical is to introduce you to a general workflow to perform a functional analysis based on the results of an RNAseq experiment.
+**The aim of this practical is to introduce you to a general workflow to perform a functional analysis based on the results of an RNAseq experiment.**
 
 
 # The Data
@@ -302,7 +302,7 @@ heatplot(res_sig_ePA,
 *Great! you now have an idea on what kind of functional analysis and visualization can be done!*
 
 ***
-### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-Analysis-with-clinical-applications)
+### Home: [Next Generation Sequencing Analysis with clinical applications](https://github.com/bcfgothenburg/HT23/wiki/Next-Generation-Sequencing-data-analysis-with-clinical-applications)
 ***
 
 
