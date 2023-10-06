@@ -682,7 +682,7 @@ ggplot(sex, aes(x="", y=freq, fill=sex))+
 </details>
 
 
->Q. What is the distribution between adults and children? **<font color="SteelBlue">Replace ``sex`` with ``group`` in the previous code</font>**:
+>Q4. What is the distribution between adults and children? **<font color="SteelBlue">Replace ``sex`` with ``group`` in the previous code</font>**:
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -727,7 +727,7 @@ ggplot(sampleInfo, aes(x=age, fill=group)) +
 
 </details><br>
 
->Q. Create a boxplot showing the age distribution per group. Use <br> ``ggplot(... , aes(x=... , y=...)) + geom_boxplot()`` <br> Replace the ``...`` for the data variable, the column you want in the x axis and the column you want in the y axis. You could have a look at [this tutorial](http://www.sthda.com/english/wiki/ggplot2-box-plot-quick-start-guide-r-software-and-data-visualization) if you need help.
+>Q5. Create a boxplot showing the age distribution per group. Use <br> ``ggplot(... , aes(x=... , y=...)) + geom_boxplot()`` <br> Replace the ``...`` for the data variable, the column you want in the x axis and the column you want in the y axis. You could have a look at [this tutorial](http://www.sthda.com/english/wiki/ggplot2-box-plot-quick-start-guide-r-software-and-data-visualization) if you need help.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -1109,7 +1109,7 @@ pheatmap(sampleDistMtx, cluster_rows=sampleDist, cluster_cols=sampleDist,
 </details>
 
 
->Q4. What do you conclude from the clustering? Do the PCA and the heatmap reflect each other? Are there any sample outliers?
+>Q6. What do you conclude from the clustering? Do the PCA and the heatmap reflect each other? Are there any sample outliers?
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -1233,7 +1233,7 @@ plotMA(res, main="child_vs_adult", alpha=0.01, ylim=c(-7,8))
 </details>
 
 
->Q5. What does the histogram and the MA plot tell you?
+>Q7. What does the histogram and the MA plot tell you?
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -1295,7 +1295,7 @@ nrow(res)
 
 
 
->Q6. How many genes were removed?
+>Q8. How many genes were removed?
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
