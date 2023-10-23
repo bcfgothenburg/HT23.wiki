@@ -47,6 +47,55 @@ subread/2.0.6
 * If you want to remove a module (maybe you are using the incorrect version) use ```module unload program_name/version```
 * And if you want to know which programs are installed in any server go for ```module avail```
 
+## Bash scripting
+
+Bash Scripts can be used to queue in jobs on nodes. Basically it is a text file containing the commands you will run and the adress to where you want to run it. Right now you are in the login node. If you type ```qstat -u '*' -f``` you can list all nodes and their amount of cores. We have 3 nodes at the server with 16 cores each.
+
+```
+
+all.q@barteldan.sa.gu.lcl
+all.q@damogran.sa.gu.lcl
+all.q@eadrax.sa.gu.lcl
+
+```
+
+With heavy jobs that takes long time or require a lot of cores it is important to use the nodes instead of the loign node. Below is an example of a bash script that generates an index file for your bam file. The script is called ```runSamtoolsIndex.sh```.
+
+```
+
+#!/bin/bash -l
+
+#$ -N samtools 
+#$ -j y
+#$ -cwd
+#$ -pe mpi 1
+#$ -q all.q
+
+
+module load samtools/1.17 # load the required modules
+
+echo "
+
+samtools index $1 # print the command
+
+"
+
+samtools index $1 # Running the command, $1 means the first user input 
+
+echo "Fin"
+
+```
+
+You would run this script using qsub 
+
+
+
+
+
+
+
+
+
 ## Alignment QC
 
 As you have already performed the quality filtering and alignment steps in previous exercises, we are taking on the analysis from the alignment files. So, just to refresh our minds:
