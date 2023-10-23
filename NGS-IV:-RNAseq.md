@@ -42,7 +42,10 @@ samtools/1.17
 subread/2.0.6
 
 ```
-Reload your ``.bashrc`` with the ``source`` command.
+
+* If you would like to know which modules are loaded, type ```module list```
+* If you want to remove a module (maybe you are using the incorrect version) use ```module unload program_name/version```
+* And if you want to know which programs are installed in any server go for ```module avail```
 
 ## Alignment QC
 
