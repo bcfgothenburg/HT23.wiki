@@ -32,8 +32,15 @@ Modules are a great way to have different versions of the same program. Load the
 
 
 ```
-SUBREAD_HOME=$bin/../.local/bin
-SUBREADFC_HOME=$bin/subread-2.0.0-Linux-x86_64/bin
+
+blast+/2.14
+fastqc/0.12.1
+igv/2.16.1
+multiqc/1.14
+rseqc/5.0.1
+samtools/1.17
+subread/2.0.6
+
 ```
 Reload your ``.bashrc`` with the ``source`` command.
 
