@@ -25,10 +25,11 @@ The purpose of the experiment was to investigate the role of the estrogen recept
 
 Connect to the server using MobaXterm (PC users) or your local Terminal (MACS users):
 ```
-    ssh -X your_account@rudy.biomedicine.gu.se
+    ssh -Y your_account@remote_server
 ```
 
-Set the environment by adding the following paths to your ``.bashrc`` file:
+Modules are a great way to have different versions of the same program. Load the following modules so we can access the programs we will be using without needing to write the absolute path. Use module load _program_name/version for the following programs (you can list all of them in the same line, for less typing):
+
 
 ```
 SUBREAD_HOME=$bin/../.local/bin
