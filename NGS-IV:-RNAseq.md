@@ -127,10 +127,10 @@ Within it, create the folders ``db``, ``Alignment`` and ``Counts``.
 
 Create links to:
 
-1. Alignment files from ``/home/teacher5/rnaseq/Alignment`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
+1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
 
 ```
-for i in /home/teacher5/rnaseq/Alignment/*; do ln -s $i Alignment/; done
+for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
 ```
 2. Database files from ``/home/teacher5/rnaseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
 
