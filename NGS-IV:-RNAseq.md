@@ -49,6 +49,8 @@ subread/2.0.6
 
 ## Bash scripting
 
+Here we give an example on how you would use bash scripting on antares which uses SGE for the job schedule system. 
+
 Bash Scripts can be used to queue in jobs on nodes. Basically it is a text file containing the commands you will run and the adress to where you want to run it. Right now you are in the login node. If you type ```qstat -u '*' -f``` you can list all nodes and their amount of cores. We have 3 nodes at the server with 16 cores each.
 
 <p  align="center">
