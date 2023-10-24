@@ -68,7 +68,7 @@ With heavy jobs that takes long time or require a lot of cores it is important t
 #$ -N samtools 
 #$ -j y
 #$ -cwd
-#$ -pe mpi 1
+#$ -pe mpi 1 
 #$ -q all.q
 
 
@@ -86,10 +86,9 @@ echo "Fin"
 
 ```
 
-You would run this script using qsub 
+You would run this script by typing ```qsub Path/to/runSamtoolsIndex.sh Path/to/bamfile``` into the terminal. Dont forget that you could check the jobs using ```qstat -u '*' -f ```.
 
-
-
+Things can always go wrong, to kill the job you can use ```qdel jobid```.
 
 
 
