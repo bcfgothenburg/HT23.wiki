@@ -51,6 +51,10 @@ subread/2.0.6
 
 Bash Scripts can be used to queue in jobs on nodes. Basically it is a text file containing the commands you will run and the adress to where you want to run it. Right now you are in the login node. If you type ```qstat -u '*' -f``` you can list all nodes and their amount of cores. We have 3 nodes at the server with 16 cores each.
 
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/NGS_RNAseq_AntaresNodes_empty.png" width="70%"></p>
+
+
 ```
 
 all.q@barteldan.sa.gu.lcl
@@ -88,10 +92,12 @@ echo "Fin"
 
 You would run this script by typing ```qsub Path/to/runSamtoolsIndex.sh Path/to/bamfile``` into the terminal. Dont forget that you could check the jobs using ```qstat -u '*' -f ```.
 
+<p  align="center">
+<img src="https://github.com/bcfgothenburg/Images/blob/master/NGS_RNAseq_AntaresNodes_samtools.png" width="70%"></p>
+
+
 Things can always go wrong, to kill the job you can use ```qdel jobid```.
-
-
-
+So in the example above if the job called samtools went wrong, you see the jobid to the left. Then you can kill it using ```qdel 132```.
 
 
 
