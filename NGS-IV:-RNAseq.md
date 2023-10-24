@@ -95,11 +95,20 @@ You would run this script by typing ```qsub Path/to/runSamtoolsIndex.sh Path/to/
 <p  align="center">
 <img src="https://github.com/bcfgothenburg/Images/blob/master/NGS_RNAseq_AntaresNodes_samtools.png" width="70%"></p>
 
-
 Things can always go wrong, to kill the job you can use ```qdel jobid```.
 So in the example above if the job called samtools went wrong, you see the jobid to the left. Then you can kill it using ```qdel 132```.
 
+You now have a bash script that you can reuse anytime you want to generate an index for your alignment file which is great. It will save you alot of time. But you might have many bamfiles. To increase the speed further you can use the forloop. The idea is to loop through all files that end with *bam, for every bamfile you will submit your bash script.
 
+Below is an example on how you would do this. 
+
+```
+
+for i in *bam; do qsub Path/to/runSamtoolsIndex.sh $i; done
+
+```
+
+Finally scripting in this practical is ```optional```, if you want to try it out please go ahed! 
 
 ## Alignment QC
 
