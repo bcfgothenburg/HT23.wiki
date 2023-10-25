@@ -28,7 +28,7 @@ Connect to the server using MobaXterm (PC users) or your local Terminal (MACS us
     ssh -Y your_account@remote_server
 ```
 
-Modules are a great way to have different versions of the same program. Load the following modules so we can access the programs we will be using without needing to write the absolute path. Use module load _program_name/version for the following programs (you can list all of them in the same line, for less typing):
+Modules are a great way to have different versions of the same program. Load the following modules so we can access the programs we will be using without needing to write the absolute path. Use ```module load _program_name/version``` for the following programs (you can list all of them in the same line, for less typing):
 
 
 ```
@@ -40,6 +40,7 @@ multiqc/1.14
 rseqc/5.0.1
 samtools/1.17
 subread/2.0.6
+
 
 ```
 
@@ -132,23 +133,27 @@ Create links to:
 ```
 for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
 
+```
+
 2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
 
 ## Alignment QC with samtools
 
 [Samtools](http://www.htslib.org/doc/samtools.html) is a great tool to gather the alignment statistics. 
 
-Go into your ``Alignment`` directory and ``index`` your BAM files, using this CMD line:
+Go into your ``Alignment`` directory and ``index`` your BAM files:
 
 ```
 samtools index YOUR_BAM_FILE
 ```
 
-_NOTE: Remember that we can use a_ **loop** _to run a command on multiple samples. See below how you can do it for the ``flagstat`` command_:
+_NOTE: Remember that we can use a_ **loop** _to run a command on multiple samples. See below how you can do it for the ``flagstat`` command:
 
 ```
-for i in  *.bam; do /samtools flagstat $i > ${i%.bam}.flagstat; done
+for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
 ```
+
+_NOTE2: if you want to can also try create a bash script for this, if you are stuck go back and check the bash scripting part again. 
 
 Now, create ``idxstats` files for each sample:, create statistic files using ``flagstat`` files and ``idxstats`` for each sample:
 
@@ -175,7 +180,7 @@ Have a look at the ``multiqc HTML report``.
 
 >Q3. What is the overall sequencing quality? 
 
-The header of the alignment file contains information of used chromosomes, as well as command lines used to generate the ``BAM`` file among others. This can be handy if you don't know how the alignment was created. Use ``$SAMTOOLS_HOME/samtools view`` with the ``-H`` flag to display the header:
+The header of the alignment file contains information of used chromosomes, as well as command lines used to generate the ``BAM`` file among others. This can be handy if you don't know how the alignment was created. Use ``samtools view`` with the ``-H`` flag to display the header (dont forget to load the samtools modele first! ):
 
 ```
 samtools view -H YOUR_BAM_FILE
