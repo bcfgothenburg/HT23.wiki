@@ -131,8 +131,8 @@ Create links to:
 
 ```
 for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
-```
-2. Database files from ``/home/teacher5/rnaseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
+
+2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
 
 ## Alignment QC with samtools
 
