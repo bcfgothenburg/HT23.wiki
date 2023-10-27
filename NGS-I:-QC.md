@@ -120,7 +120,7 @@ Now that we have all the data needed, we need to tell ``fastq_screen`` where it 
 * Copy the ``fastq_screen.conf.example`` from ``/home/ftp_courses/NGS/QC``
 * Remember to set the correct permission so you can modify the file
    * Use ``chmod``
-* Open the file with ``gedit`` 
+* Open the file with ``nedit`` 
    * you can also use ``vim`` if you are more comfortable with this text editor
 * Modify as follows:
 
@@ -141,7 +141,7 @@ Now that we have all the data needed, we need to tell ``fastq_screen`` where it 
 
 * Go to your home directory
 * Create a directory called ``FastQScreen``
-* Rub ``fastq_screen`` on all your samples, selecting the flags you think are important
+* Run ``fastq_screen`` on all your samples, selecting the flags you think are important
    * Don't forget to use ``bowtie2`` as aligner
 
 Once you are done have look at the output files.
