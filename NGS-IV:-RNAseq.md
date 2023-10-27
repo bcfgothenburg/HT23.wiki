@@ -239,12 +239,6 @@ Extract all mapped read from chr5 and save it as ``SRS308866_chr5_Aligned.sorted
 
 >Q8. How many unmapped reads did you have? How many reads are mapped to chr5? 
 
-### Investigating unmapped reads
-
-From the unmapped file extract the unmapped read SRR479053.3428. 
-
->Q9. Why didn't this sequence mapped to our reference genome? Hint: Use blastn to identify the origin of this sequence. Full blastn database is found here ``/home/teacher5/db_nt_2019/nt``. You need to save the unmapped read as a fasta file and input it as a query in the search. Read more about blastn by typing ``blastn -h`` in the terminal.  
-
 ### Understanding CIGAR string
 
 Let's have a look at the CIGAR string, which contains information about how the read mapped. For instance, an ``M`` means a match while an ``N`` means that there has been a splice in the alignment compared to the reference. The ``N`` is very common in RNA-seq.
@@ -253,7 +247,7 @@ Extract the reads that match the ``SRR479053.13403051`` identifier from ``SRS308
 
 Have a look at the CIGAR string (column 6). 
 
->Q10. Explain the CIGAR string
+>Q9. Explain the CIGAR string
 
 Now have a look at the reads that match the ``SRR479053.3965599`` identifier. 
 
@@ -263,14 +257,14 @@ Here you can find an ``S``, which stands for soft clipping. Soft clipping happen
 
 Load ``SRS308866_chr5_Aligned.sortedByCoord.out.bam`` into [IGV](http://software.broadinstitute.org/software/igv/). Make sure that you have the alignment file and the indexed file in the same folder.
 
->Q11. Is the alignment stranded or not? Does it agree with what you found using the ``infer_experiment.py`` script? 
+>Q10. Is the alignment stranded or not? Does it agree with what you found using the ``infer_experiment.py`` script? 
 
 Zoom in so you can see the ``SRR479053.3965599``
 
 * Tips 1: Remember that the position of that read is chr5:10250370
 * Tips 2: You can select a read by rightclick the read track, and click select by name... (type the readname there).
 
->Q12. To which region does the ``N`` of the CIGAR string corresponds to? Would you have a higher/lower proportion of ``Ns`` in your alignments if you would've mapped towards the transcriptome instead of the entire reference genome?
+>Q11. To which region does the ``N`` of the CIGAR string corresponds to? Would you have a higher/lower proportion of ``Ns`` in your alignments if you would've mapped towards the transcriptome instead of the entire reference genome?
 
 Now let's have a look a the soft clipped reads. Go to ``View -> Preferences -> Alignments -> Show soft-clipped bases`` if it is not already enabled. 
 
@@ -279,7 +273,7 @@ Zoom in to ``SRR479053.3965599``.
 * Tips 1: Remember that the position of that read is chr5:14651936
 * Tips 2: You can select a read by rightclick at the read track, and click select by name... (type the readname there).
 
->Q13.  What is the nucleotide sequence that has been soft-clipped? 
+>Q12.  What is the nucleotide sequence that has been soft-clipped? 
 
 ## Gene counts
 Lets go back to our original alignment files of chromosome 21.
@@ -296,14 +290,14 @@ $SUBREADFC_HOME/featureCounts -p -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION
 
 Familiarize yourself with the ``*.counts`` output files and answer the following:
 
->Q14. How many genes have no expression across all samples?
+>Q13. How many genes have no expression across all samples?
  
 ## Paired DE analysis (DESeq2)
 
 ``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
 
 
->Q15. What are the dimensions of your matrix? 
+>Q14. What are the dimensions of your matrix? 
 
 
 Now you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution. In this exercise you will try some different design options.
@@ -365,7 +359,7 @@ vsd <- vst(dst, blind=FALSE)
 plotPCA(vsd, intgroup=c("patient", "treatment"))
 ```
 
->Q16. What does the PCA plot tell you? What type of data cluster together?
+>Q15. What does the PCA plot tell you? What type of data cluster together?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -424,7 +418,7 @@ pheatmap(sampleDistMatrix,
          col=colors)
 ```
 
->Q17. Is the hierarchical clustering in accordance with the PCA?
+>Q16. Is the hierarchical clustering in accordance with the PCA?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -450,7 +444,7 @@ res_DPN <-results(dst, name="treatment_DPN_vs_Control")
 head(res_DPN[order(res_DPN$padj),], 10)
 ```
 
->Q18. Do you find any significantly (padj < 0.05) differentially expressed genes?
+>Q17. Do you find any significantly (padj < 0.05) differentially expressed genes?
 
 
 <!--
@@ -496,7 +490,7 @@ hist(res_OHT$padj,
      xlim   = c(0,1))
 ```
 
->Q19. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
+>Q18. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
 
 <!--
 <details>
@@ -525,7 +519,7 @@ dsp <- DESeq(dsp)
 resultsNames(dsp)
 
 ```
->Q20. Which comparisons are available through this design?
+>Q19. Which comparisons are available through this design?
 <!--                               
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -556,7 +550,7 @@ head(res_DPN_paired[order(res_DPN_paired$padj),], 10)
 dim(res_DPN_paired[which(res_DPN_paired$padj < 0.05), ])
 
 ```
->Q21. Do you find any significant DEG now when using this paired design instead?
+>Q20. Do you find any significant DEG now when using this paired design instead?
 
 <!--
 <details>
@@ -569,7 +563,7 @@ Yes we find 138 significant genes based on padjusted < 0.05
 </details><br>
 
 -->
->Q22. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
+>Q21. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
 
 <!--
 
@@ -604,7 +598,7 @@ res_DPN_paired_sig <- res_DPN_paired[ which(res_DPN_paired$padj < 0.01), ]
 # checking data
 res_DPN_paired_sig
 ```
->Q23. How many genes have an adjusted p-value < 0.01? 
+>Q22. How many genes have an adjusted p-value < 0.01? 
 
 <!--
 <details>
@@ -630,7 +624,7 @@ res_OHT_paired_sig <- res_OHT_paired[ which(res_OHT_paired$padj < 0.01), ]
 res_OHT_paired_sig
 ```
 
->Q24. How many genes have a adjusted p-value < 0.01?
+>Q23. How many genes have a adjusted p-value < 0.01?
 
 <!--
 <details>
@@ -661,7 +655,7 @@ ggvenn(list(DPN=rownames(res_DPN_paired_sig),
        fill_color = c("red", "blue"))
 ```
 
->Q25. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
+>Q24. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
 
 <!--
 <details>
@@ -697,7 +691,7 @@ res_DPN_OHT_paired_sig <- res_DPN_OHT_paired[ which(res_DPN_OHT_paired$padj < 0.
 res_DPN_OHT_paired_sig
 ```
 
->Q26. How many genes have a adjusted p-value < 0.01 between treatments?
+>Q25. How many genes have a adjusted p-value < 0.01 between treatments?
 
 <!--
 <details>
@@ -719,7 +713,7 @@ plotMA(res_DPN_OHT_paired,
        ylim=c(-3,3))
 ```
 
->Q27. What does the triangles in the graph mean?
+>Q26. What does the triangles in the graph mean?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -930,7 +924,7 @@ length(ressigFC)
 
 
 <!--
-> Q28. How many genes lack ENTREZ id?
+> Q27. How many genes lack ENTREZ id?
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
@@ -963,7 +957,7 @@ knitr::kable(dfx)
 
 
 <!--
-> Q29. How many pathways are statistically significant? Hint: use ``dfx[which(dfx$p.adjust<0.01),]``
+> Q28. How many pathways are statistically significant? Hint: use ``dfx[which(dfx$p.adjust<0.01),]``
 
 ```{r}
 dfx[which(dfx$p.adjust<0.01),]
@@ -1022,7 +1016,7 @@ dev.off()
 -->
 Investigate the outputs ``DPN_OHT_ReactomePA.txt`` and ``DPN_OHT_ReactomePA_Plots.pdf``. 
 
-> Q30. Do you find any interesting pathways that can be linked to this study? 
+> Q29. Do you find any interesting pathways that can be linked to this study? 
 
 <!--
 <details>
@@ -1044,3 +1038,4 @@ Estrogen affect blood cholesterol. In postmenapausal women lack of estrogen can 
 _Developed by Sanna Abrahamsson and Katarina Truvé, 2018_
 _Modified by Marcela Davila, 2019._
 _Modified by Sanna Abrahamsson and Marcela Dávila, 2021_
+_Modified by Sanna Abrahamsson, 2023_
