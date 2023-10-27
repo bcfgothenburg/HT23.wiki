@@ -38,6 +38,7 @@ fastqc/0.12.1
 igv/2.16.1
 multiqc/1.14
 rseqc/5.0.1
+R/4.3.1
 samtools/1.17
 subread/2.0.6
 
@@ -201,30 +202,31 @@ Before running ``RSeQC``, let's prepare the reference gene model file (``-r``):
      * Create a new file with only genes belonging to ``chr21`` (use ``grep`` or ``awk``)
      * Save it as ``hg38_RefSeq_chr21.bed`` under your ``db`` directory
 
-Run ``$SUBREAD_HOME/infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
+Run ``infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
 
 ```
-$SUBREAD_HOME/infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_FILE > YOUR_BAM_FILE.infer_experiment
+infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_FILE > YOUR_BAM_FILE.infer_experiment
 ```
 
 >Q5. What RNA-seq experiment design did you infer?. You can check the documentation if you need help to interpret the results
 
-Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``$SUBREAD_HOME/geneBody_coverage.py``:
+Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``geneBody_coverage.py``:
 
 ```
-$SUBREAD_HOME/geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage.pdf &
+geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage &
 ```
 
 The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. 
 
 >Q6. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
 
-Another useful metric is to know where the reads have mapped. Since RNAseq data targets mRNA, we do not expect to have a lot of sequencing data in introns for instance. Use ``$SUBREAD_HOME/read_distribution.py`` on your ``bam`` files.
+Another useful metric is to know where the reads have mapped. Since RNAseq data targets mRNA, we do not expect to have a lot of sequencing data in introns for instance. Use ``read_distribution.py`` on your ``bam`` files.
 
 
 ```
-$SUBREAD_HOME/read_distribution.py -i YOUR_BAM_FILE -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed > YOUR_BAM_FILE.distribution
+read_distribution.py -i YOUR_BAM_FILE -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed > YOUR_BAM_FILE.distribution
 ```
+
 >Q7. Which feature has the most reads, does that correlate with the type of sequencing we have?
 
 ## Investigating the BAM file
