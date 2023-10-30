@@ -249,7 +249,7 @@ featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATIO
 
 Familiarize yourself with the ``*.counts`` output files and answer the following:
 
->Q13. How many genes have no expression across all samples?
+>Q8. How many genes have no expression across all samples?
  
 ## Paired DE analysis (DESeq2)
 
