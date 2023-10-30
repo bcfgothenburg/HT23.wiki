@@ -148,22 +148,30 @@ Go into your ``Alignment`` directory and ``index`` your BAM files:
 samtools index YOUR_BAM_FILE
 ```
 
-_NOTE: Remember that we can use a_ **loop** _to run a command on multiple samples. See below how you can do it for the ``flagstat`` command:
+*NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_*
 
 ```
-for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
+for i in *bam; do samtools index $i; done
+
 ```
 
-_NOTE2: if you want to can also try create a bash script for this, if you are stuck go back and check the bash scripting part again. 
-
-Now, create ``idxstats` files for each sample:, create statistic files using ``flagstat`` files and ``idxstats`` for each sample:
+Now, create statistics files using ``flagstat`` files and ``idxstats`` for each sample:
 
 ```
 samtools flagstat YOUR_BAM_FILE > YOUR_BAM_FILE.flagstat
 samtools idxstats YOUR_BAM_FILE > YOUR_BAM_FILE.idxstats
 ``` 
 
-Run also ``fastqc`` on each sample, using the following CMD line: 
+You could ofcourse to it with for loop again. See below how you can do it for the ``flagstat`` command:
+
+
+```
+for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
+```
+
+*NOTE: using the ${i%.bam}.flagstat we are remove the suffix .bam from the output name and replaces it with the suffix ".flagstat".*
+
+Run ``fastqc`` on each sample, using the following CMD line: 
 
 ```
 fastqc YOUR_BAM_FILE
@@ -187,7 +195,7 @@ The header of the alignment file contains information of used chromosomes, as we
 samtools view -H YOUR_BAM_FILE
 ```
 
->Q4. Which aligner was used to map the reads? Which organism and version are we using?
+>Q4. Which aligner was used to map the reads, which tool version and what organism are we using?
 
 
 ## Alignment QC using RSeQC 
@@ -208,9 +216,7 @@ Run ``infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
 infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_FILE > YOUR_BAM_FILE.infer_experiment
 ```
 
-``Optional: Make a bash script for this and run it on the nodes``
-
->Q5. What RNA-seq experiment design did you infer?. You can check the documentation if you need help to interpret the results
+>Q5. What RNA-seq experiment design did you infer? You can check the documentation if you need help to interpret the results
 
 Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``geneBody_coverage.py``:
 
@@ -218,20 +224,9 @@ Sometimes you can have problems with the RNA being fragmented (e.g degraded). Yo
 geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage &
 ```
 
-The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. ``Optional: Make a bash script for this and run it on the nodes instead``
+The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. 
 
 >Q6. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
-
-Another useful metric is to know where the reads have mapped. Since RNAseq data targets mRNA, we do not expect to have a lot of sequencing data in introns for instance. Use ``read_distribution.py`` on your ``bam`` files.
-
-
-```
-read_distribution.py -i YOUR_BAM_FILE -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed > YOUR_BAM_FILE.distribution
-```
-
-``Optional: Make a bash script for this and run it on the nodes``
-
->Q7. Which feature has the most reads, does that correlate with the type of sequencing we have?
 
 ## Gene counts
 
@@ -245,15 +240,14 @@ Run ``featureCounts`` on your ``bam`` files. Use ``Homo_sapiens.GRCh38.109.chr21
 featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION_OF_YOUR_FILE/Homo_sapiens.GRCh38.109.chr21.gtf -o COUNTS_DIRECTORY/21.counts YOUR_BAM_FILES_SEPARATED_BY_SPACE
 ```
 
-``Optional: Make a bash script for this and run it on the nodes``
+Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and answer the following:
 
-Familiarize yourself with the ``*.counts`` output files and answer the following:
+>Q8. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
 
->Q8. How many genes have no expression across all samples?
- 
+
 ## Paired DE analysis (DESeq2)
 
-q``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
+``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
 
 
 >Q14. What are the dimensions of your matrix? 
