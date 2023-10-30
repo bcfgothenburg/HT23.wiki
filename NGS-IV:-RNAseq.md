@@ -250,7 +250,7 @@ Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and
 ``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
 
 
->Q14. What are the dimensions of your matrix? 
+>Q8. What are the dimensions of your matrix? 
 
 
 Now you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution. In this exercise you will try some different design options.
@@ -268,21 +268,29 @@ Let's load the program ``DESeq2`` and read the count data (``all_counts.txt``) a
 
 ```r
 # loading library
+
 library(DESeq2)
+# Not installed? Run:
+# install.packages("ggplot2")
 library(ggplot2)
+# Not installed? Run: 
+# if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("DESeq2")
 
 # reading data
 counts <- read.delim("all_counts.txt", row.names=1)
-
 # look at the data
-head(counts)                                             
+head(counts)
+
+# read metadata
 samples <-read.delim("sample_description.txt")
 
-# check what information you have about the samples 
-samples                                                  
+# check what information you have about the samples
+samples
 
 # make sure patient number is not numeric
-samples$patient <-as.factor(samples$patient)      
+samples$patient <-as.factor(samples$patient)
 ```
 
 ### Single factor design  
@@ -312,7 +320,7 @@ vsd <- vst(dst, blind=FALSE)
 plotPCA(vsd, intgroup=c("patient", "treatment"))
 ```
 
->Q15. What does the PCA plot tell you? What type of data cluster together?
+>Q9. What does the PCA plot tell you? What type of data cluster together?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -328,8 +336,8 @@ You can customize the PCA plot, to better visualize the different samples:
 
 ```r
 # obtaining the PCA values
-pcaData <- plotPCA(vsd, 
-                   intgroup   = c("treatment", "patient"), 
+pcaData <- plotPCA(vsd,
+                   intgroup   = c("treatment", "patient"),
                    returnData = TRUE)
 
 # Calculating the variance
@@ -339,9 +347,8 @@ percentVar <- round(100 * attr(pcaData, "percentVar"))
 ggplot(pcaData, aes(PC1, PC2, color=treatment, shape=patient)) +
   geom_point(size=3) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +
-  ylab(paste0("PC2: ",percentVar[2],"% variance")) + 
+  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
     coord_fixed()
-
 ```
 
 Another way to visualize the clustering of the samples is by applying the ``dist()`` function to the transpose of the transformed count matrix to get sample-to-sample distances, and then provide a hierarchical clustering (hc) to the heatmap function based on the sample distances:  
@@ -351,6 +358,9 @@ Another way to visualize the clustering of the samples is by applying the ``dist
 sampleDists <- dist(t(assay(vsd)))
 
 suppressMessages(library("RColorBrewer"))
+# Not installed? Run:
+#install.packages("RColorBrewer")
+
 
 # Calculating distances
 sampleDistMatrix <- as.matrix(sampleDists)
@@ -363,15 +373,18 @@ colnames(sampleDistMatrix) <- rownames(sampleDistMatrix)
 colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255)
 
 suppressMessages(library(pheatmap))
+# Not installed? Run:
+# install.packages("pheatmap")
 
 # printing heatmap
 pheatmap(sampleDistMatrix,
          clustering_distance_rows=sampleDists,
          clustering_distance_cols=sampleDists,
          col=colors)
+
 ```
 
->Q16. Is the hierarchical clustering in accordance with the PCA?
+>Q10. Is the hierarchical clustering in accordance with the PCA?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -397,7 +410,7 @@ res_DPN <-results(dst, name="treatment_DPN_vs_Control")
 head(res_DPN[order(res_DPN$padj),], 10)
 ```
 
->Q17. Do you find any significantly (padj < 0.05) differentially expressed genes?
+>Q11. Do you find any significantly (padj < 0.05) differentially expressed genes?
 
 
 <!--
@@ -443,7 +456,7 @@ hist(res_OHT$padj,
      xlim   = c(0,1))
 ```
 
->Q18. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
+>Q12. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
 
 <!--
 <details>
@@ -472,7 +485,7 @@ dsp <- DESeq(dsp)
 resultsNames(dsp)
 
 ```
->Q19. Which comparisons are available through this design?
+>Q13. Which comparisons are available through this design?
 <!--                               
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -503,20 +516,20 @@ head(res_DPN_paired[order(res_DPN_paired$padj),], 10)
 dim(res_DPN_paired[which(res_DPN_paired$padj < 0.05), ])
 
 ```
->Q20. Do you find any significant DEG now when using this paired design instead?
+>Q14. Do you find any significant DEG now when using this paired design instead?
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-Yes we find 138 significant genes based on padjusted < 0.05
+Yes we find 179 significant genes based on padjusted < 0.05
 
 ```
 </details><br>
 
 -->
->Q21. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
+>Q15. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
 
 <!--
 
@@ -551,14 +564,14 @@ res_DPN_paired_sig <- res_DPN_paired[ which(res_DPN_paired$padj < 0.01), ]
 # checking data
 res_DPN_paired_sig
 ```
->Q22. How many genes have an adjusted p-value < 0.01? 
+>Q16. How many genes have an adjusted p-value < 0.01? 
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-67 st genes
+74 st genes
 
 ```
 </details><br>
@@ -577,15 +590,14 @@ res_OHT_paired_sig <- res_OHT_paired[ which(res_OHT_paired$padj < 0.01), ]
 res_OHT_paired_sig
 ```
 
->Q23. How many genes have a adjusted p-value < 0.01?
+>Q17. How many genes have a adjusted p-value < 0.01?
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-
-9 significant genes in the OHT comparison
+15 significant genes in the OHT comparison
 
 ```
 </details><br>
@@ -600,26 +612,31 @@ intersect(rownames(res_DPN_paired_sig),rownames(res_OHT_paired_sig))
 And make a graphical representation:  
 
 ```r
+# Not installed? 
+# install.packages("ggvenn") # install via CRAN
+
 library("ggvenn")
 
 # gene names
 ggvenn(list(DPN=rownames(res_DPN_paired_sig),
-            OHT=rownames(res_OHT_paired_sig)),   
+            OHT=rownames(res_OHT_paired_sig)),
        fill_color = c("red", "blue"))
+
 ```
 
->Q24. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
+>Q18. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-There are 3 significant genes that are shared in the treatments these are 
+There are 4 significant genes that are shared in the treatments these are
 
-ENSG00000142192 - App gene, amyloid beta precursor protein 
-ENSG00000189060 - H1-0, linker histone 
-ENSG00000221869 - CEBPD, CCAAT enhancer binding protein delta 
+ENSG00000142192 - App gene, amyloid beta precursor protein
+ENSG00000189060 - H1-0, linker histone
+ENSG00000168542 - collagen type III alpha 1 chain
+ENSG00000119946 - cyclin and CBS domain divalent metal cation transport mediator 1
 
 ```
 </details><br>
@@ -644,14 +661,15 @@ res_DPN_OHT_paired_sig <- res_DPN_OHT_paired[ which(res_DPN_OHT_paired$padj < 0.
 res_DPN_OHT_paired_sig
 ```
 
->Q25. How many genes have a adjusted p-value < 0.01 between treatments?
+>Q19. How many genes have a adjusted p-value < 0.01 between treatments?
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-41 significant genes comparing the treatment DPN and OHT
+52 significant genes comparing the treatment DPN and OHT
+
 
 ```
 </details><br>
@@ -666,7 +684,7 @@ plotMA(res_DPN_OHT_paired,
        ylim=c(-3,3))
 ```
 
->Q26. What does the triangles in the graph mean?
+>Q20. What does the triangles in the graph mean?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -684,10 +702,10 @@ Modify the ``ylim`` parameter so you include all the values. _Hint: one way is t
 ```r
 summary(res_DPN_OHT_paired$log2FoldChange)
 
-plotMA(res_DPN_OHT_paired, 
+plotMA(res_DPN_OHT_paired,
        main = "res_DPN_OHT_paired",
-       cex  = 0.8, 
-       ylim = c(-22,5))
+       cex  = 0.8,
+       ylim = c(-3.5,19))
 ```
 -->
 
@@ -830,13 +848,33 @@ head(res)
 Then we load the packages:
 
 ```r
-# you might need to install ghe ggnewscale package
-# install.packages("ggnewscale")
 
 library(ReactomePA)
+# Not installed? Run:
+#if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("ReactomePA")
+
 library(AnnotationDbi)
+# Not installed? Run: 
+#if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+
+#BiocManager::install("AnnotationDbi")
+
 library(org.Hs.eg.db)
+# Not installed? Run:  
+#if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+
+#BiocManager::install("org.Hs.eg.db")
+
 library(DOSE)
+#if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("DOSE")
+
+
 ```
 
 We select the significant genes (padj < 0.05) and save them to new dataframe called ``res_sig``:
@@ -864,8 +902,6 @@ We extract the ``fold changes`` of all the significant genes and we set the ENTR
 ```r
 # Selecting fold changes
 ressigFC<-res_sig$log2FoldChange
-head(ressigFC)
-length(ressigFC)
 
 # Adding the gene name to the list of fold changes
 names(ressigFC)<-res_sig$Entrez
@@ -875,25 +911,6 @@ ressigFC<-ressigFC[!is.na(names(ressigFC))]
 length(ressigFC)
 ```
 
-
-<!--
-> Q27. How many genes lack ENTREZ id?
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-```
-3
-
-ENSG00000213846  350.72543     -0.3722082 0.10261184 -3.627342 2.863538e-04 3.780928e-02   <NA>
-ENSG00000232187  668.01204      0.4506787 0.12464478  3.615705 2.995316e-04 3.817442e-02   <NA>
-ENSG00000155130  940.63366     -0.3202525 0.08844296 -3.621007 2.934591e-04 3.784575e-02   <NA>
-
-
-```
-</details><br>
-
--->
-
 Then we run an over-representation analysis using ``enrichPathway``. This function uses a hypergeometric model to test if the amount of genes from the input list associated to the pathway is larger then expected. Read more [here](https://yulab-smu.top/biomedical-knowledge-mining-book/enrichment-overview.html#ora-algorithm).
 
 ```r
@@ -901,21 +918,11 @@ Then we run an over-representation analysis using ``enrichPathway``. This functi
 x <- enrichPathway(gene         = names(ressigFC),
                    pvalueCutoff = 0.05, 
                    readable     = T)
-x
 
 # Looking at the results
 dfx<-data.frame(x)
 knitr::kable(dfx)
 ```
-
-
-<!--
-> Q28. How many pathways are statistically significant? Hint: use ``dfx[which(dfx$p.adjust<0.01),]``
-
-```{r}
-dfx[which(dfx$p.adjust<0.01),]
-```
--->
 
 Output columns are described as follows 
 
@@ -942,23 +949,16 @@ Let's plot the most significant pathways:
 
 
 ```r
-# Running dotplot
-p1 <- dotplot(x)
 
-# Running cnetplots with 2 different layouts
-p2 <- cnetplot(x, foldChange = ressigFC)
-p3 <- cnetplot(x, 
-               foldChange = ressigFC, 
-               circular   = TRUE, 
-               colorEdge  = TRUE) 
+edox <- setReadable(x, 'org.Hs.eg.db', 'ENTREZID')
 
-# Saving the plots to a pdf
+p1 <- cnetplot(x, color.params=list(foldChange=ressigFC))
+p2 <- cnetplot(x, color.params=list(foldChange=ressigFC), circular = TRUE)
+
 pdf("DPN_OHT_ReactomePA_Plots.pdf", height = 15, width= 15)
 p1
 p2
-p3
 dev.off()
-
 ```
 <!--
 
@@ -969,15 +969,14 @@ dev.off()
 -->
 Investigate the outputs ``DPN_OHT_ReactomePA.txt`` and ``DPN_OHT_ReactomePA_Plots.pdf``. 
 
-> Q29. Do you find any interesting pathways that can be linked to this study? 
+> Q21. Do you find any interesting pathways that can be linked to this study? 
 
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
-Metabolism of steroids, estrogen is a steroid so it makes sense it is affected. 
-Estrogen affect blood cholesterol. In postmenapausal women lack of estrogen can lead to elevated blood cholesterol.
+Regulation of Choloesterol biosynthesis, Activation of gene expression by SREBF: Estrogen affect blood cholesterol. In postmenapausal women lack of estrogen can lead to elevated blood cholesterol.
 
 ```
 </details><br>
