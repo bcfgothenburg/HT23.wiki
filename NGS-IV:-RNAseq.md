@@ -208,6 +208,8 @@ Run ``infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
 infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_FILE > YOUR_BAM_FILE.infer_experiment
 ```
 
+``Optional: Make a bash script for this and run it on the nodes``
+
 >Q5. What RNA-seq experiment design did you infer?. You can check the documentation if you need help to interpret the results
 
 Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``geneBody_coverage.py``:
@@ -216,7 +218,7 @@ Sometimes you can have problems with the RNA being fragmented (e.g degraded). Yo
 geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage &
 ```
 
-The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. 
+The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. ``Optional: Make a bash script for this and run it on the nodes instead``
 
 >Q6. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
 
@@ -227,68 +229,23 @@ Another useful metric is to know where the reads have mapped. Since RNAseq data 
 read_distribution.py -i YOUR_BAM_FILE -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed > YOUR_BAM_FILE.distribution
 ```
 
+``Optional: Make a bash script for this and run it on the nodes``
+
 >Q7. Which feature has the most reads, does that correlate with the type of sequencing we have?
 
-## Investigating the BAM file
-
-We can also use [samtools](http://www.htslib.org/doc/samtools.html) to inspect and filter alignment files. So let's try it.
-
-### Extracting reads
-
-Use ``samtools view`` with the flag for filter ``-f`` to extract all the unmapped reads from the ``SRS308866_Aligned.sortedByCoord.out.bam`` in ``/home/teacher5`` and save to a new file. You can use [this](https://broadinstitute.github.io/picard/explain-flags.html) page to find the correct value to ``-f``. The flag values are found in the second column in the alignment file and contains the properties of the different reads (mapped, unmapped, first in pair, mapping strain etc).  
-
-Extract all mapped read from chr5 and save it as ``SRS308866_chr5_Aligned.sortedByCoord.out.bam``. Don't forget to create the corresponding index file.
-
->Q8. How many unmapped reads did you have? How many reads are mapped to chr5? 
-
-### Understanding CIGAR string
-
-Let's have a look at the CIGAR string, which contains information about how the read mapped. For instance, an ``M`` means a match while an ``N`` means that there has been a splice in the alignment compared to the reference. The ``N`` is very common in RNA-seq.
-
-Extract the reads that match the ``SRR479053.13403051`` identifier from ``SRS308866_Aligned_chr5.sortedByCoord.out.bam``. Have [this](https://broadinstitute.github.io/picard/explain-flags.html) page in mind.
-
-Have a look at the CIGAR string (column 6). 
-
->Q9. Explain the CIGAR string
-
-Now have a look at the reads that match the ``SRR479053.3965599`` identifier. 
-
-Here you can find an ``S``, which stands for soft clipping. Soft clipping happens when the first part of the read is clipped away while the second part of the read maps perfectly. This might be due to many things: there might be a drop in the sequencing quality or a problem in the alignment. However this might also be a clue about possible fusions (one part of the gene being inserted somewhere else in the genome). Have this in mind when we are going to the following section about IGV. 
-
-### Visualization with IGV 
-
-Load ``SRS308866_chr5_Aligned.sortedByCoord.out.bam`` into [IGV](http://software.broadinstitute.org/software/igv/). Make sure that you have the alignment file and the indexed file in the same folder.
-
->Q10. Is the alignment stranded or not? Does it agree with what you found using the ``infer_experiment.py`` script? 
-
-Zoom in so you can see the ``SRR479053.3965599``
-
-* Tips 1: Remember that the position of that read is chr5:10250370
-* Tips 2: You can select a read by rightclick the read track, and click select by name... (type the readname there).
-
->Q11. To which region does the ``N`` of the CIGAR string corresponds to? Would you have a higher/lower proportion of ``Ns`` in your alignments if you would've mapped towards the transcriptome instead of the entire reference genome?
-
-Now let's have a look a the soft clipped reads. Go to ``View -> Preferences -> Alignments -> Show soft-clipped bases`` if it is not already enabled. 
-
-Zoom in to ``SRR479053.3965599``.
-
-* Tips 1: Remember that the position of that read is chr5:14651936
-* Tips 2: You can select a read by rightclick at the read track, and click select by name... (type the readname there).
-
->Q12.  What is the nucleotide sequence that has been soft-clipped? 
-
 ## Gene counts
-Lets go back to our original alignment files of chromosome 21.
 
-The next step is to count the amount of reads aligned towards the genes in the reference genome so we can assess gene expression. 
+The next step is to count the amount of reads aligned towards the genes in the reference genome so we can assess gene expression. Lets extract the gene counts for your alignment files of chr21. 
 
 There are multiple tools to extract the gene counts, here we will be using [featureCounts](http://subread.sourceforge.net/), one program from the ``Subread`` package which comprises a suite of software programs for processing next-gen sequencing read data.
 
-Run ``$SUBREADFC_HOME/featureCounts`` on your ``bam`` files. Use ``Homo_sapiens.GRCh38.90.chr21.gtf`` as the reference ``gtf`` file, which contains the feature (exon/genes) coordinates in the reference genome. Dont forget to set the flags for paired-end data and for unstranded data. Save the results in your ``Counts`` directory and go to that location:
+Run ``featureCounts`` on your ``bam`` files. Use ``Homo_sapiens.GRCh38.109.chr21.gtf`` as the reference ``gtf`` file, which contains the feature (exon/genes) coordinates in the reference genome. Dont forget to set the flags for paired-end data and for unstranded data. Save the results in your ``Counts`` directory and go to that location:
 
 ```
-$SUBREADFC_HOME/featureCounts -p -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION_OF_YOUR_FILE/Homo_sapiens.GRCh38.90.chr21.gtf -o COUNTS_DIRECTORY/21.counts YOUR_BAM_FILES_SEPARATED_BY_SPACE
+featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION_OF_YOUR_FILE/Homo_sapiens.GRCh38.109.chr21.gtf -o COUNTS_DIRECTORY/21.counts YOUR_BAM_FILES_SEPARATED_BY_SPACE
 ```
+
+``Optional: Make a bash script for this and run it on the nodes``
 
 Familiarize yourself with the ``*.counts`` output files and answer the following:
 
@@ -296,7 +253,7 @@ Familiarize yourself with the ``*.counts`` output files and answer the following
  
 ## Paired DE analysis (DESeq2)
 
-``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
+q``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
 
 
 >Q14. What are the dimensions of your matrix? 
