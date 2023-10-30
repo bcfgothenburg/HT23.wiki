@@ -169,7 +169,7 @@ You could ofcourse to it with for loop again. See below how you can do it for th
 for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
 ```
 
-*NOTE: using the ${i%.bam}.flagstat we are remove the suffix .bam from the output name and replaces it with the suffix ".flagstat".*
+*NOTE: using the ```${i%.bam}.flagstat``` we are remove the suffix .bam from the output name and replaces it with the suffix ```".flagstat".```*
 
 Run ``fastqc`` on each sample, using the following CMD line: 
 
@@ -242,7 +242,7 @@ featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATIO
 
 Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and answer the following:
 
->Q8. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
+>Q7. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
 
 
 ## Paired DE analysis (DESeq2)
