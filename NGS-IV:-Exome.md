@@ -16,7 +16,7 @@ Our data involves exome sequencing data from an affected individual with Alpers 
 | Sample    | Description   | 
 | --------- |:-------------:| 
 | AS_2      | Affected      | 
-| AS_ctrl  | Unaffected    | 
+| AS_ctrl   | Unaffected    | 
 
 
 ## The server
@@ -26,38 +26,53 @@ Connect to the server using MobaXterm (PC users) or your local Terminal (MACS us
     ssh -X your_account@remote_server
 ```
 
-Set the environment by adding the following paths to your ``.bashrc`` file:
+Load the following modules:
 
 ```
-SAMTOOLS_HOME=$bin/samtools-1.9/bin
-PICARD_HOME=$bin
+samtools/1.17
+picard/3.0.0
+trimgalore/0.6.10
+bwa-mem2/2.2.1
+gatk/4.4.0.0
+annovar/20200608
+multiqc/1.14
+delly/1.1.6
+bcftools/1.17
+igv/2.16.1
+
 chr11_ref=/home/teacher4/db/chr11.fa
 dbsnp_138=/home/teacher4/db/dbsnp_138.b37.vcf 
-TRIMGALORE_HOME=$bin/TrimGalore-0.6.4
-BWAMEM2_HOME=$bin/bwa-mem2-2.0pre1_x64-linux
-GATK_HOME=$bin/gatk-4.1.8.1
-ANNOVAR_HOME=$bin/annovar_2018
-MULTIQC_HOME=$bin
-IGV_HOME=$bin/IGV_Linux_2.6.3
-DELLY_HOME=/home/marcela/bin/delly/src
-BCFTOOLS_HOME=/home/marcela/bin/bcftools
 chr17_ref=/home/teacher5/SV_analysis/ref/Homo_sapiens_assembly19.fasta
 ```
-Don't forget to reload it using the ``source`` command.
 
-Copy and untar ``exome.tar.gz`` from ``/home/teacher4/``. Have a look at the different folders.
+* Create a directory called `Exome`
+* Go to this directory
+* Create a soft link of the entire `/home/ftp_courses/NGS/Exome/Fastq` 
 
+
+Remember that you can create bash scripts so your jobs use the resources of the cluster rather than only the login node. Although it is not compulsory for this practical, it would be a good practice. Besides if you submit a job and you get disconnected from the cluster (for whatever reason) the job will keep on running/queued!
 
 ## QC, filtering and mapping
 
-Due to limit in time, we will be working with chr11. The control sample has already been analyzed from top to toe, 
-while the patient sample was only mapped as shown below. You will be in charge of running the last steps of the analysis for the 
-patient sample. 
+Due to limit in time, we will be working with data from chr11.
 
-The data was trimmed using ``trim_galore`` **(DON'T RUN!)**:
+* Run ``FastQC`` on your samples and evaluate the quality of the data
 
+_NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_
 ```
-time $TRIMGALORE_HOME/trim_galore \
+# running in the command line
+for i in *bam; do samtools index $i; done
+
+# running as a job
+for i in *bam; do qsub runSamtools.sh $i;done
+```
+
+
+* Run ``TrimGalore!`` as you see fit and check that your approach improved your data quality
+
+<!--
+```
+time $trim_galore \
      -q 20 \
      --phred33 \
      --fastqc \
@@ -67,13 +82,15 @@ time $TRIMGALORE_HOME/trim_galore \
      Fastq/AS_2.chr11.R1.fastq.gz \
      Fastq/AS_2.chr11.R2.fastq.gz  
 ```
+-->
 
->Q1. How does the quality look like, before and after trimming? How many reads were trimmed for both the control and the patient sample? Have a look under the ``FastQC`` folder for the raw fastq files, and under the ``TrimGalore`` for the filtered fastq files.
+>Q. How does the quality look like, before and after trimming? How many reads were trimmed for both the control and the patient sample? Have a look under the ``FastQC`` folder for the raw fastq files, and under the ``TrimGalore`` for the filtered fastq files.
 
-Then, the trimmed data was mapped towards ``$chr11_ref`` using ``bwa-mem2`` **(DON'T RUN!)**:
 
+* Map the filtered reads towards ``chr11.fa`` using ``bwa-mem2``. The reference genome is at ``/home/ftp_courses/NGS/Exome/db``. You could also create a soft link to the entire folder.
+<!--
 ```
-time $BWAMEME2_HOME/bwa_mem2 \
+time $BWAMEME2_HOME/bwa_mem2 mem\
      $chr11_ref \
      TrimGalore/AS_2.chr11.R1_val_1.fq.gz \
      TrimGalore/AS_2.chr11.R2_val_2.fq.gz | \
@@ -82,9 +99,17 @@ time $BWAMEME2_HOME/bwa_mem2 \
      -o Alignment/AS_2.bwa.bam \
      - &
 ```
-Metadata was added with ``picard`` and then sorted and indexed with ``samtools`` **(DON'T RUN!)**.
+-->
 
-```
+* Add the following metadata with ``picard``. Remember you can sort and create the index with the same tool. You can of course use several commands:
+   * RGID=AS_2 or AS_ctrl 
+   * RGLB=TruSeq 
+   * RGPL=Illumina 
+   * RGPU=CGG 
+   * RGSM=AS_2 or AS_ctrl
+
+<!--
+
 time $SAMTOOLS_HOME/samtools sort -o Alignment/AS_2.bwa.sort.bam Alignment/AS_2.bwa.bam 
 
 time java -jar $PICARD_HOME/picard.jar AddOrReplaceReadGroups \
@@ -98,31 +123,36 @@ time java -jar $PICARD_HOME/picard.jar AddOrReplaceReadGroups \
    RGSM=AS_2 & 
 
 $SAMTOOLS_HOME/samtools index Alignment/AS_2.bwa.sort.fix.bam
-```
->Q2. What is the mapping rate in the sample? Is it really sequencing data from chr11? _Hint: Use ``$SAMTOOLS_HOME/samtools idxstats YOUR_BAM_FILE``_  
+
+-->
+
+
+>Q. What is the mapping rate in the sample? Is it really sequencing data from chr11? _Hint: Use ``samtools idxstats``_  
+
 
 ## On-target coverage
 
 Since the data was from a targeted approach, let's inspect the on-target coverage plots. ``GATK``'s ``DepthOfCoverage`` can help us in this task, however, in the current version (4.1.8.1) the tool is still in its BETA version, so using a previous version (3.5) **(DON'T RUN!)**:
 
 ```
-time java -Xmx16g -jar  /apps/bio/apps/gatk/3.5/GenomeAnalysisTK.jar -T DepthOfCoverage \
+gatk DepthOfCoverage \
    -I AS_2.bwa.sort.fix.bam \
-   -R chr11.fa \
-   -o AS_2 \
-   -L chr11.exon.intervals \
-   --summaryCoverageThreshold 10 \
-   --summaryCoverageThreshold 30 \
-   --summaryCoverageThreshold 50 
+   -R db/chr11.fa \
+   -O AS_2 \
+   -L chr11.exon.intervals_.intervals \
+   --output-format TABLE \
+   --summary-coverage-threshold 10 \
+   --summary-coverage-threshold 30 \
+   --summary-coverage-threshold 50 
 ```
 
 Several files are generated, have a look at ``*.sample.summary`` files. 
 
->Q3. What is the mean coverage per sample? Do you think it is enough sequencing?
+>Q. What is the mean coverage per sample? Do you think it is enough sequencing?
 
-Now, have a look a the ``*.sample_interval_summary`` files. The coverage of each targeted region (exons) is displayed at different depths (last seven columns).
+Now, have a look a the ``*.sample_interval_summary`` files. The coverage of each targeted region (exons) is displayed at different depths (last three columns).
 
->Q4. For each sample, which exon (if any) is 100% covered more than 300 times? What percentage of the exons are covered at least 50 times? 
+>Q. For each sample, which exon (if any) is 100% covered more than 300 times? What percentage of the exons are covered at least 50 times? 
   
 The ``*.sample_cumulative_coverage_proportions`` files have two rows (really long rows!). Showing the first five columns:
 
@@ -133,7 +163,7 @@ AS_ctrl 1.00    0.96    0.94    0.93
 
 We can see that the first row, indicates the coverage while the second row shows the aggregated proportion of the regions with >= of the corresponding coverage. In other words, ``gte_0 - 1.00`` tells us that 100% of the regions are covered cero or more times; ``gte_1 - 0.96`` tells us that 96% of the regions are covered one or more times; and so on. 
 
-To better understand this data, let's make a plot with this information. (Work within the ``Alignment`` directory)
+To better understand this data, let's make a plot with this information. 
 
 * First we transform our file so we have columns instead of rows and convert it to percentage (remember you can use your own code, this is just one way of doing it):
 
@@ -173,11 +203,13 @@ dev.off()
 ```
 * Type ``q()`` to exit the ``R`` session
 
->Q5. Looking at the plots, do we need to be worried about under-sequencing?
+>Q. Looking at the plots, do we need to be worried about under-sequencing?
 
 ## PCR duplicates
 
-When dealing with variant calling, an important step is to identify possible PCR duplicates, this to remove any bias when we are doing the actual calling, for this use ``MarkDuplicates`` from ``picard`` tools. Once you have your new BAM file, don't forget to index it.
+When dealing with variant calling, an important step is to identify possible PCR duplicates, this to remove any bias when we are doing the actual calling.
+
+* Use ``MarkDuplicates`` from ``picard``. Once you have your new BAM file, don't forget to index it.
 
 ```
 time java -jar $PICARD_HOME/picard.jar MarkDuplicates\
