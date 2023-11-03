@@ -21,186 +21,180 @@ Our data involves exome sequencing data from an affected individual with Alpers 
 
 ## The server
 
-Connect to the server using MobaXterm (PC users) or your local Terminal (MACS users):
-```
-    ssh -X your_account@remote_server
-```
+* Connect to the server using MobaXterm (PC users) or your local Terminal (MACS users):
+   ```sh
+   ssh -Y your_account@remote_server 
+   ```
 
-Load the following modules:
+* Load the following modules:
 
-```
-samtools/1.17
-picard/3.0.0
-trimgalore/0.6.10
-bwa-mem2/2.2.1
-gatk/4.4.0.0
-annovar/20200608
-multiqc/1.14
-delly/1.1.6
-bcftools/1.17
-igv/2.16.1
-
-chr11_ref=/home/teacher4/db/chr11.fa
-dbsnp_138=/home/teacher4/db/dbsnp_138.b37.vcf 
-chr17_ref=/home/teacher5/SV_analysis/ref/Homo_sapiens_assembly19.fasta
-```
+   ```sh
+   annovar/20200608
+   bcftools/1.17
+   bwa-mem2/2.2.1
+   delly/1.1.6
+   fastqc/0.12.1
+   gatk/4.4.0.0
+   igv/2.16.1
+   multiqc/1.14
+   R/4.3.1
+   samtools/1.17
+   picard/3.0.0
+   trimgalore/0.6.10
+   ```
 
 * Create a directory called `Exome`
 * Go to this directory
 * Create a soft link of the entire `/home/ftp_courses/NGS/Exome/Fastq` 
+* Create another soft link of the entire `/home/ftp_courses/NGS/Exome/db` 
 
+   _NOTE: if you need to remove a soft link, use_:
+   ```sh
+   unlink <link_name>
+   ```
 
 Remember that you can create bash scripts so your jobs use the resources of the cluster rather than only the login node. Although it is not compulsory for this practical, it would be a good practice. Besides if you submit a job and you get disconnected from the cluster (for whatever reason) the job will keep on running/queued!
 
 ## QC, filtering and mapping
 
-Due to limit in time, we will be working with data from chr11.
+Due to limit in time, we will be working with data from chr11 (so some results may look bad).
 
 * Run ``FastQC`` on your samples and evaluate the quality of the data
 
-_NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_
-```
-# running in the command line
-for i in *bam; do samtools index $i; done
+   _NOTE: Remember that we can use a `loop` to run a command on multiple samples. Here an example on how to index all bam files in a directory_
+   ```sh
+   # running in the command line
+   for i in *bam; do samtools index $i; done
 
-# running as a job
-for i in *bam; do qsub runSamtools.sh $i;done
-```
+   # running as a job
+   for i in *bam; do qsub runSamtools.sh $i;done
+   ```
 
 
-* Run ``TrimGalore!`` as you see fit and check that your approach improved your data quality
+* Run ``TrimGalore!`` as you see fit and check that your approach improved your data quality. _Hint: You can use `multiqc` to gather your results_
 
-<!--
-```
-time $trim_galore \
-     -q 20 \
-     --phred33 \
-     --fastqc \
-     --gzip \
-     --length 20 \
-     --paired \
-     Fastq/AS_2.chr11.R1.fastq.gz \
-     Fastq/AS_2.chr11.R2.fastq.gz  
-```
--->
+
 
 >Q. How does the quality look like, before and after trimming? How many reads were trimmed for both the control and the patient sample? Have a look under the ``FastQC`` folder for the raw fastq files, and under the ``TrimGalore`` for the filtered fastq files.
 
 
-* Map the filtered reads towards ``chr11.fa`` using ``bwa-mem2``. The reference genome is at ``/home/ftp_courses/NGS/Exome/db``. You could also create a soft link to the entire folder.
-<!--
-```
-time $BWAMEME2_HOME/bwa_mem2 mem\
-     $chr11_ref \
-     TrimGalore/AS_2.chr11.R1_val_1.fq.gz \
-     TrimGalore/AS_2.chr11.R2_val_2.fq.gz | \
-     $SAMTOOLS_HOME/samtools view \
-     -b \
-     -o Alignment/AS_2.bwa.bam \
-     - &
-```
--->
-
-* Add the following metadata with ``picard``. Remember you can sort and create the index with the same tool. You can of course use several commands:
-   * RGID=AS_2 or AS_ctrl 
-   * RGLB=TruSeq 
-   * RGPL=Illumina 
-   * RGPU=CGG 
-   * RGSM=AS_2 or AS_ctrl
-
-<!--
-
-time $SAMTOOLS_HOME/samtools sort -o Alignment/AS_2.bwa.sort.bam Alignment/AS_2.bwa.bam 
-
-time java -jar $PICARD_HOME/picard.jar AddOrReplaceReadGroups \
-   I=Alignment/AS_2.bwa.sort.bam \
-   O=Alignment/AS_2.bwa.sort.fix.bam \
-   SO=coordinate \
-   RGID=AS_2 \
-   RGLB=AS_2 \
-   RGPL=Illumina \
-   RGPU=AS_2 \
-   RGSM=AS_2 & 
-
-$SAMTOOLS_HOME/samtools index Alignment/AS_2.bwa.sort.fix.bam
-
--->
+* Map the filtered reads towards ``chr11.fa`` using ``bwa-mem2``
+   * Save the alignment as: `YOUR_SAMPLE.bwa.bam`
+   * The reference genome is under the ``db`` directory
 
 
->Q. What is the mapping rate in the sample? Is it really sequencing data from chr11? _Hint: Use ``samtools idxstats``_  
+* Run `AddOrReplaceReadGroups` from ``picard`` using the following parameters (you can more if you want!):
+   ```sh
+   -I             -> YOUR_SAMPLE.bwa.bam 
+   -O             -> YOUR_SAMPLE.rg.sort.bwa.bam 
+   -SM            -> AS_2 or AS_ctrl 
+   -LB            -> TruSeq 
+   -PL            -> Illumina 
+   -PU            -> CGG 
+   -SO            -> coordinate
+   --CREATE_INDEX -> true
+   ```
+
+* Generate the `flagstat` and `idxstats` for each alignment file
+
+
+>Q. What is the mapping rate in the sample (% of mapped reads)? Is it really sequencing data from chr11? 
 
 
 ## On-target coverage
 
-Since the data was from a targeted approach, let's inspect the on-target coverage plots. ``GATK``'s ``DepthOfCoverage`` can help us in this task, however, in the current version (4.1.8.1) the tool is still in its BETA version, so using a previous version (3.5) **(DON'T RUN!)**:
+Since the data was from a targeted approach, let's inspect the on-target coverage plot. ``GATK``'s ``DepthOfCoverage`` can help us in this task. The tool is labeled as being in BETA version however, this tool has been part of GATK since the beginning and works just fine.
 
-```
-gatk DepthOfCoverage \
-   -I AS_2.bwa.sort.fix.bam \
-   -R db/chr11.fa \
-   -O AS_2 \
-   -L chr11.exon.intervals_.intervals \
-   --output-format TABLE \
-   --summary-coverage-threshold 10 \
-   --summary-coverage-threshold 30 \
-   --summary-coverage-threshold 50 
-```
+* Run the following code for each alignment file:
+   ```sh
+   gatk DepthOfCoverage \
+      -R db/chr11.fa \
+      -I YOUR_SAMPLE.metrics  \
+      -O YOUR_SAMPLE_NAME \
+      -L chr11.exon.bed \
+      --output-format TABLE \
+      --summary-coverage-threshold 10 \
+      --summary-coverage-threshold 30 \
+      --summary-coverage-threshold 50    
+   ```
 
-Several files are generated, have a look at ``*.sample.summary`` files. 
+Several files are generated:
+   * Have a look at ``*.sample.summary`` files
 
 >Q. What is the mean coverage per sample? Do you think it is enough sequencing?
 
-Now, have a look a the ``*.sample_interval_summary`` files. The coverage of each targeted region (exons) is displayed at different depths (last three columns).
+   * Inspect the ``*.sample_interval_summary`` files. 
+      * Each row shows the coverage of each targeted region (exons) at different depths (last three columns)
 
->Q. For each sample, which exon (if any) is 100% covered more than 300 times? What percentage of the exons are covered at least 50 times? 
+>Q. For each sample, which exon (if any) is covered at least 300 times in average?<br> What percentage of the exons are fully covered at least 50 times? 
   
-The ``*.sample_cumulative_coverage_proportions`` files have two rows (really long rows!). Showing the first five columns:
+<!--
+more AS_2.sample_interval_summary | cut -f11 | wc -l
+4400
+more AS_2.sample_interval_summary | cut -f11 | grep 100 -c
+23
+23/4400 *100 =0.5%
+-->
 
-```
-        gte_0   gte_1   gte_2   gte_3
-AS_ctrl 1.00    0.96    0.94    0.93
-```
+  * The ``*.sample_cumulative_coverage_proportions`` files have two rows (really long rows!). Showing the first five columns (this values are for the entire dataset, not only chr21):
+      ```sh
+              gte_0   gte_1   gte_2   gte_3
+      AS_ctrl 1.00    0.96    0.94    0.93
+      ```
 
-We can see that the first row, indicates the coverage while the second row shows the aggregated proportion of the regions with >= of the corresponding coverage. In other words, ``gte_0 - 1.00`` tells us that 100% of the regions are covered cero or more times; ``gte_1 - 0.96`` tells us that 96% of the regions are covered one or more times; and so on. 
+      * Each row is the coverage information per sample (only one in our case)
+      * Each column shows the aggregated proportion of the regions with >= of the corresponding coverage. In other words,:
+         * ``gte_0 - 1.00`` tells us that 100% of the regions are covered cero or more times;
+         * ``gte_1 - 0.96`` tells us that 96% of the regions are covered one or more times; 
+         * ``gte_2 - 0.94`` tells us that 94% of the regions are covered two or more times; 
+         * ``gte_3 - 0.93`` tells us that 93% of the regions are covered three or more times; 
 
 To better understand this data, let's make a plot with this information. 
 
-* First we transform our file so we have columns instead of rows and convert it to percentage (remember you can use your own code, this is just one way of doing it):
+* First we transpose our file (changing columns to rows) and then, we convert it to percentage <br>Remember you can use your own code or directly use R, this is just one way of doing it:
 
-```
-tail -1 SAMPLE_NAME.sample_cumulative_coverage_proportions  | \
-   sed 's/\t/\n/g' | \
-   tail -n +2 | \
-   awk 'OFS="\t" {print $1*100,num++}' > SAMPLE_NAME.proportions
-```
+   ```sh
+   tail -1 SAMPLE_NAME.sample_cumulative_coverage_proportions | \
+      sed 's/\t/\n/g' | \
+      tail -n +2 | \
+      awk 'OFS="\t" {print $1*100,num++}' > SAMPLE_NAME.proportions
+   ```
+   * The first lines should look like:
+
+      ```sh
+      100     0
+      29      1
+      15      2
+      10      3
+      ```
 
 * Open R in the terminal by typing ``R``
-* Type in the following code (Remember to change the name of the file you want to use):
+* Type in the following code<br> Remember to change the name of the file you want to use:
 
-```r
-# reading the data
-data <- read.table("SAMPLE_NAME.proportions")
+   ```r
+   # reading the data
+   data <- read.table("SAMPLE_NAME.proportions")
+ 
+   # setting name of figure
+   png("SAMPLE_NAME.coverage.png")
 
-# setting name of figure
-png("SAMPLE_NAME.coverage.png")
+   # scatter plot
+   plot (data$V2,data$V1,type="l",log="x",ylim=c(0,100),
+         ylab ="% On-target",xlab="Depth", main="On-target coverage SAMPLE_NAME")
 
-# scatter plot
-plot (data$V2,data$V1,type="l",log="x",ylim=c(0,100),
-      ylab ="% On-target",xlab="Depth", main="On-target coverage SAMPLE_NAME")
+   # adding lines at different coveraged
+   abline(v=c(10,20,30,50),col="gray",lty=2)
 
-# adding lines at different coveraged
-abline(v=c(10,20,30,50),col="gray",lty=2)
+   # adding lines at different % of on-target
+   abline(h=c(50,70,80),col=c(51,"gray",51),lty=2)
 
-# adding lines at different % of on-target
-abline(h=c(50,70,80),col=c(51,"gray",51),lty=2)
+   # adding X and % within the graph
+   text(c(8,17,26,43),c(100,100,100,100),c("10x","20x","30x","50x"),col="gray")
+   text(c(1,1,1),c(47,67,77),c("50%","70%","80%"),col=c(51,"gray",51))
 
-# adding X and % within the graph
-text(c(8,17,26,43),c(100,100,100,100),c("10x","20x","30x","50x"),col="gray")
-text(c(1,1,1),c(47,67,77),c("50%","70%","80%"),col=c(51,"gray",51))
-
-# closing graphical device
-dev.off()
-```
+   # closing graphical device
+   dev.off()
+   ```
 * Type ``q()`` to exit the ``R`` session
 
 >Q. Looking at the plots, do we need to be worried about under-sequencing?
@@ -209,37 +203,18 @@ dev.off()
 
 When dealing with variant calling, an important step is to identify possible PCR duplicates, this to remove any bias when we are doing the actual calling.
 
-* Use ``MarkDuplicates`` from ``picard``. Once you have your new BAM file, don't forget to index it.
+* Run ``MarkDuplicates`` from ``picard`` using (at least) these arguments:
+   ```sh
+   -I             -> YOUR_SAMPLE.bwa.sort.fix.bam 
+   -O             -> YOUR_SAMPLE.bwa.sort.fix.mkdup.bam
+   -M             -> YOUR_SAMPLE.metrics 
+   --CREATE_INDEX -> TRUE
+   ```
 
-```
-time java -jar $PICARD_HOME/picard.jar MarkDuplicates\
-     I=YOUR_SAMPLE.bwa.sort.fix.bam \
-     O=YOUR_SAMPLE.bwa.sort.fix.mkdup.bam \
-     M=YOUR_SAMPLE.metrics 
+* Generate `flagstat` and `idxstats` metrics for this new alignment file
+* Run ``multiqc`` to include these statistics
 
-$SAMTOOLS_HOME/samtools index YOUR_SAMPLE.bwa.sort.fix.mkdup.bam 
-```
-
-For **both samples**, generate some metrics. Here we are using ``$SAMTOOLS_HOME/samtools`` but you can also use ``$PICARD_HOME/picard.jar`` (``CollectAlignmentSummaryMetrics`` and ``BamIndexStats``). 
-
-```
-$SAMTOOLS_HOME/samtools flagstat YOUR_SAMPLE.bwa.sort.fix.mkdup.bam > YOUR_SAMPLE.bwa.sort.fix.mkdup.flagstat 
-
-$SAMTOOLS_HOME/samtools idxstats YOUR_SAMPLE.bwa.sort.fix.mkdup.bam > YOUR_SAMPLE.bwa.sort.fix.mkdup.idxstats 
-```
-
-Run ``$MULTIQC_HOME/multiqc`` in the Alignment directory and have a look at the report.
-
-```
-$MULTIQC_HOME/multiqc \
-     -i alignment \ 
-     -n alignment \
-     -o PATH_WHERE_YOU_WANT_TO_SAVE_THE_REPORT \
-     PATH_WHERE_YOU_HAVE_SAVED_THE_CREATED_STATS_FILES
-```
-
-
->Q6. How many duplicates do the samples have? Which sample has more sequencing reads?
+>Q. How many duplicates do the samples have? Which sample has more sequencing reads?
 
 ## Base Quality Score Recalibration (BQSR)
 
@@ -247,76 +222,79 @@ This pre-processing step detects systematic errors made by the sequencing machin
 
 First, we will produce a recalibration file from our input data using the ``BaseRecalibrator`` tool. To speed up the processing time, let's generate a file containing only SNPs from ``chr11``. (You can use your own code if you prefer):
 
-```
+```sh
 # keeping the header of the VCF file
-grep ^#  /home/teacher2/cancer_genomics/bundle/dbsnp_138.b37.vcf  > title  
+grep ^#  db/dbsnp_138.b37.vcf | \
+sed 's/ID=11/ID=chr11/' | \
+grep -P  "contig=<ID=[1-9,A-Z]" -v | \
+grep -P  "<ID=GL" -v | \
+sed 's/135006516/57311868/' > title  
 
 # extracting SNPs in chr11
-grep ^11 -w  /home/teacher2/cancer_genomics/bundle/dbsnp_138.b37.vcf  > 11
+grep ^11 -w  db/dbsnp_138.b37.vcf | \
+awk '$2 < 57311868 {print $0}' | \
+sed 's/^11/chr11/'  > 11
 
 # merging title and data, formatting to add "chr", removing unwanted rows
-cat title 11 |  \
-     sed 's/^11/chr11/' | \
-     sed 's/ID=11/ID=chr11/'  | \
-     grep -P  "<ID=[1-9]" -v | \
-     grep -P  "<ID=GL" -v > dbsnp_138.b37.chr11.vcf
+cat title 11 > dbsnp_138.b37.chr11.vcf
 ``` 
-Now we need to index the file using ``$GATK_HOME/gatk IndexFeatureFile``:
 
-```
-$GATK_HOME/gatk IndexFeatureFile -I dbsnp_138.b37.chr11.vcf 
-```
+* Index the file using ``gatk IndexFeatureFile`` and:
+   ```sh
+   -I  -> dbsnp_138.b37.chr11.vcf 
+   ```
 
-Run the recalibration:
+* Run the ``gatk BaseRecalibrator`` for both samples, with :
 
-```
-time $GATK_HOME/gatk BaseRecalibrator \
-     -I YOUR_SAMPLE.bwa.sort.fix.mkdup.bam \
-     -R $chr11_ref \
-     --known-sites THE_VCF_FILE_YOU_JUST_CREATED \
-     -O YOUR_SAMPLE.table 
-```
->Q7. What are the ``--known_sites``?
+   ```sh
+   -R            -> chr11_reference_file 
+   -I            -> YOUR_SAMPLE.bwa.sort.fix.mkdup.bam 
+   -O            -> YOUR_SAMPLE.table 
+   --known-sites -> THE_VCF_FILE_YOU_JUST_CREATED
+   ```
 
-Now let's correct the scores of the sample by running ``$GATK_HOME/gatk ApplyBQSR``:
+>Q. What are the ``--known_sites``?
 
-```
-time $GATK_HOME/gatk ApplyBQSR \
-     -R $chr11_ref \
-     -I YOUR_SAMPLE.bwa.sort.fix.mkdup.bam \
-     --bqsr-recal-file  THE_TABLE_FILE_YOU_JUST_CREATED \ 
-     -O YOUR_SAMPLE.sort.fix.mkdup.recal.bam 
-```
+Now let's correct the scores of the sample.
 
-To visualize if this process helped our sample, we have to run ``$GATK_HOME/gatk BaseRecalibrator`` again, but now using the recalibrated ``BAM``:
+* Run ``gatk ApplyBQSR`` for both alignments, with:
 
-```
-time $GATK_HOME/gatk BaseRecalibrator \
-     -I YOUR_SAMPLE.bwa.sort.fix.mkdup.recal.bam \
-     -R $chr11_ref \
-     --known-sites dbsnp_138.b37.chr11.vcf \
-     -O YOUR_SAMPLE_after.table
-```
+   ```sh
+   -R                -> chr11_reference_file 
+   -I                -> YOUR_SAMPLE.bwa.sort.fix.mkdup.bam 
+   -O                -> YOUR_SAMPLE.sort.fix.mkdup.recal.bam  
+   --bqsr-recal-file -> THE_TABLE_FILE_YOU_JUST_CREATED 
+   ```
 
-And generate some graphs by running:
+<!--
+* Run ``gatk BaseRecalibrator`` again, but now using the recalibrated ``BAM``, so we can visualize if this process helped our sample:
 
-```
-time $GATK_HOME/gatk AnalyzeCovariates \
-     --before-report-file YOUR_SAMPLE.table  \
-     --after-report-file YOUR_SAMPLE_after.table \
-     -plots YOUR_SAMPLE.table.pdf
-``` 
+   ```sh
+   -R            -> chr11_reference_file
+   -I            -> YOUR_SAMPLE.bwa.sort.fix.mkdup.recal.bam 
+   -O            -> YOUR_SAMPLE_after.table
+   --known-sites -> dbsnp_138.b37.chr11.vcf 
+   ```
+
+* Generate some graphs for both samples, by running `gatk AnalyzeCovariates` with:
+
+   ```sh
+   --before-report-file YOUR_SAMPLE.table  \
+   --after-report-file YOUR_SAMPLE_after.table \
+   -plots YOUR_SAMPLE.table.pdf
+   ``` 
 
 _Note: Since this program uses R, it may be that some libraries are missing. If this is the case, at the prompt, type ``R`` and install the following libraries_:
 
-```r
-install.packages("gsalib")
-install.packages("gplots")
-```
+   ```r
+   install.packages("gsalib")
+   install.packages("gplots")
+   ```
 
 _Once installed, type ``quit()`` to leave ``R``_
 
->Q8. Did the BQSR help? Have a look at the ``pdf`` files generated
+>Q. Did the BQSR help? Have a look at the ``pdf`` files generated
+-->
 
 ## Variant discovery (GATK)
 
@@ -326,60 +304,56 @@ For the variant calling we will use the ``HaplotypeCaller``, which is an SNP/ind
 caller that uses a Bayesian genotype likelihood model to estimate simultaneously
 the most likely genotypes and allele frequency in a population of N samples.
 
-Run the variant calling and save the results under your ``Variants`` folder:
+* Run `gatk HaplotypeCaller` to do the variant calling, with these parameters:
 
-```
-time  $GATK_HOME/gatk HaplotypeCaller \
-     --reference $chr11_ref \
-     --input YOUR_SAMPLE.bwa.sort.fix.mkdup.recal.bam \
-     --output YOUR_SAMPLE.gatk.raw.vcf  \
-     --max-alternate-alleles 1
-```
+   ```sh
+   -R -> chr11_reference_file 
+   -I -> YOUR_SAMPLE.bwa.sort.fix.mkdup.recal.bam 
+   -O -> YOUR_SAMPLE.gatk.raw.vcf  
+   ```
 
-Inspect the VCF  file you just created and get familiar with its information.
+* Inspect the VCF files you just created and get familiar with their information.
 
->Q9. How do you differentiate between a homozygous mutations from an heterozygous? 
-How many SNPs do you have in each sample? Are there any
-insertions/deletions?
+>Q. How do you differentiate between a homozygous mutations from an heterozygous? <br>How many SNPs do you have in each sample? <br> Are there any insertions/deletions?
 
-Let's convert the VCF file into a tab delimited file. Use ``VariantsToTable`` from ``$GATK_HOME/gatk``:
+Let's convert the VCF files into a tab delimited files. 
 
-```
-$GATK_HOME/gatk VariantsToTable \
-     --reference $chr11_ref \
-     --variant YOUR_SAMPLE.gatk.raw.vcf \
-     --fields CHROM \
-     --fields POS \
-     --fields ID \
-     --fields REF \
-     --fields ALT \
-     --fields QUAL \
-     --fields FILTER \
-     --genotype-fields AC \
-     --genotype-fields GT \
-     --genotype-fields AD \
-     --genotype-fields DP \
-     --output YOUR_SAMPLE.gatk.raw.table 
+* Use ``gatk VariantsToTable`` with:
+
+   ```sh
+   -O  -> YOUR_SAMPLE.gatk.raw.table 
+   -V  -> YOUR_SAMPLE.gatk.raw.vcf 
+   -F  -> CHROM  
+   -F  -> POS 
+   -F  -> ID 
+   -F  -> REF 
+   -F  -> ALT 
+   -F  -> QUAL 
+   -F  -> FILTER 
+   -GF -> AC 
+   -GF -> GT 
+   -GF -> AD 
+   -GF -> DP 
 ```
 
 We will use this file later. Have a look and understand the output.
 
 SNP-callers emit a number of false-positive mutations, as any prediction program. Some of these false-positives can be
 detected and rejected by various statistical tests. Filtering or flagging the variant calls
-in the VCF file is a useful step to detect such false-positives. For this run GATK's ``VariantFiltration``:
+in the VCF file is a useful step to detect such false-positives. 
 
-```
-$GATK_HOME/gatk VariantFiltration \
-     --reference $chr11_ref \
-     --variant  YOUR_SAMPLE.gatk.raw.vcf \
-     --output YOUR_SAMPLE.gatk.raw.flag.vcf \
-     --filter-name "LowDP" \
-     --filter-expression "DP < 10.0"
-```
+* Run ``gatk VariantFiltration`` with:
+
+   ``` sh
+   -O                  -> YOUR_SAMPLE.gatk.raw.flag.vcf 
+   -V                  -> YOUR_SAMPLE.gatk.raw.vcf 
+   --filter-name       -> "LowDP" 
+   --filter-expression -> "DP < 10.0"
+   ```
 
 These are hard filters that are applied when a variant callset is too small or when training sets are not available. Try to understand the filtering done above. You may find some info at the beginning of the VCF file.
 
->Q10. How many variants have passed our filtering criteria for both files?
+>Q. How many variants have passed our filtering criteria for both files?
 
 
 ## Variant annotation (Annovar)
