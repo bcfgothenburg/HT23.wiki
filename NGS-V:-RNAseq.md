@@ -23,16 +23,12 @@ The purpose of the experiment was to investigate the role of the estrogen recept
 
 ## The server 
 
-Connect to the server using MobaXterm (PC users) or your local Terminal (MACS users):
+* Connect to the cluster:
+```sh
+ssh -Y your_account@remote_server
 ```
-    ssh -Y your_account@remote_server
-```
-
-Modules are a great way to have different versions of the same program. Load the following modules so we can access the programs we will be using without needing to write the absolute path. Use ```module load _program_name/version``` for the following programs (you can list all of them in the same line, for less typing):
-
-
-```
-
+* Load the following modules
+``sh
 blast+/2.14
 fastqc/0.12.1
 igv/2.16.1
@@ -41,99 +37,27 @@ rseqc/5.0.1
 R/4.3.1
 samtools/1.17
 subread/2.0.6
-
-
 ```
-
-* If you would like to know which modules are loaded, type ```module list```
-* If you want to remove a module (maybe you are using the incorrect version) use ```module unload program_name/version```
-* And if you want to know which programs are installed in any server go for ```module avail```
-
-## Bash scripting
-
-Here we give an example on how you would use bash scripting on antares which uses SGE for the job schedule system. 
-
-Bash Scripts can be used to queue in jobs on nodes. Basically it is a text file containing the commands you will run and the adress to where you want to run it. Right now you are in the login node. If you type ```qstat -u '*' -f``` you can list all nodes and their amount of cores. We have 3 nodes at the server with 16 cores each.
-
-<p  align="center">
-<img src="https://github.com/bcfgothenburg/Images/blob/master/NGS_RNAseq_AntaresNodes_empty.png" width="70%"></p>
-
-
-```
-
-all.q@barteldan.sa.gu.lcl
-all.q@damogran.sa.gu.lcl
-all.q@eadrax.sa.gu.lcl
-
-```
-
-With heavy jobs that takes long time or require a lot of cores it is important to use the nodes instead of the loign node. Below is an example of a bash script that generates an index file for your bam file. The script is called ```runSamtoolsIndex.sh```.
-
-```
-
-#!/bin/bash -l
-
-#$ -N samtools 
-#$ -j y
-#$ -cwd
-#$ -pe mpi 1 
-#$ -q all.q
-
-
-module load samtools/1.17 # load the required modules
-
-echo "
-
-samtools index $1 # print the command
-
-"
-
-samtools index $1 # Running the command, $1 means the first user input 
-
-echo "Fin"
-
-```
-
-You would run this script by typing ```qsub Path/to/runSamtoolsIndex.sh Path/to/bamfile``` into the terminal. Dont forget that you could check the jobs using ```qstat -u '*' -f ```.
-
-<p  align="center">
-<img src="https://github.com/bcfgothenburg/Images/blob/master/NGS_RNAseq_AntaresNodes_samtools.png" width="70%"></p>
-
-Things can always go wrong, to kill the job you can use ```qdel jobid```.
-So in the example above if the job called samtools went wrong, you see the jobid to the left. Then you can kill it using ```qdel 132```.
-
-You now have a bash script that you can reuse anytime you want to generate an index for your alignment file which is great. It will save you alot of time. But you might have many bamfiles. To decrease the amount of typing you can use the forloop. The idea is to loop through all files that end with *bam, for every bamfile you will submit your bash script.
-
-Below is an example on how you would do this. 
-
-```
-
-for i in *bam; do qsub Path/to/runSamtoolsIndex.sh $i; done
-
-```
-
-Finally scripting in this practical is ```optional```, if you want to try it out please go ahed! 
 
 ## Alignment QC
 
 As you have already performed the quality filtering and alignment steps in previous exercises, we are taking on the analysis from the alignment files. So, just to refresh our minds:
 
->Q1. What are the typical steps you perform to obtain the alignment file? 
+>Q. What are the typical steps you perform to obtain the alignment file? 
 
 _Note: Due to time limit, we will be working with a subset of the data, that corresponds to ``chr21``. Besides, we will be practicing using the **for loop** to automate tasks since we are dealing with 12 samples and it would be a lot of typing if you do one sample at the time!_
 
 
-Create an ``RNAseq`` folder in your home directory. 
+* Create an ``RNAseq`` folder in your home directory 
 
-Within it, create the folders ``db``, ``Alignment`` and ``Counts``.
+* Within it, create the folders ``db``, ``Alignment`` and ``Counts``.
 
-Create links to:
+* Create links to:
 
 1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
 
-```
+```sh
 for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
-
 ```
 
 2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
@@ -142,60 +66,50 @@ for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/;
 
 [Samtools](http://www.htslib.org/doc/samtools.html) is a great tool to gather the alignment statistics. 
 
-Go into your ``Alignment`` directory and ``index`` your BAM files:
+* Go into your ``Alignment`` directory and ``index`` your BAM files:
 
-```
+```sh
 samtools index YOUR_BAM_FILE
 ```
 
-*NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_*
-
-```
+   *_NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_*
+```sh
 for i in *bam; do samtools index $i; done
-
 ```
 
-Now, create statistics files using ``flagstat`` files and ``idxstats`` for each sample:
+* Create statistics files using ``flagstat`` files and ``idxstats`` for each sample:
 
-```
+```sh
 samtools flagstat YOUR_BAM_FILE > YOUR_BAM_FILE.flagstat
 samtools idxstats YOUR_BAM_FILE > YOUR_BAM_FILE.idxstats
 ``` 
 
-You could ofcourse to it with for loop again. See below how you can do it for the ``flagstat`` command:
+You could of course to it with for loop again. See below how you can do it for the ``flagstat`` command:
 
-
-```
+```sh
 for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
 ```
 
-*NOTE: using the ```${i%.bam}.flagstat``` we are remove the suffix .bam from the output name and replaces it with the suffix ```".flagstat".```*
+   *NOTE: using the ```${i%.bam}.flagstat``` we are remove the suffix .bam from the output name and replaces it with the suffix ```".flagstat"```*
 
-Run ``fastqc`` on each sample, using the following CMD line: 
-
-```
-fastqc YOUR_BAM_FILE
-```
-
-When all these statistic reports are generated, merge them using ``multiqc``:
-
-```
-multiqc .
-```
+* Run ``fastqc`` on each sample
+* Merge the results with  ``multiqc``
 
 Have a look at the ``multiqc HTML report``.
 
->Q2. Which sample has the largest amount of total reads? How many reads? 
+>Q. Which sample has the largest amount of total reads? How many reads? 
 
->Q3. What is the overall sequencing quality? 
+>Q. What is the overall sequencing quality? 
 
-The header of the alignment file contains information of used chromosomes, as well as command lines used to generate the ``BAM`` file among others. This can be handy if you don't know how the alignment was created. Use ``samtools view`` with the ``-H`` flag to display the header (dont forget to load the samtools modele first! ):
+The header of the alignment file contains information of used chromosomes, as well as command lines used to generate the ``BAM`` file among others. This can be handy if you don't know how the alignment was created. 
 
-```
+* Use ``samtools view`` with the ``-H`` flag to display the header
+
+```sh
 samtools view -H YOUR_BAM_FILE
 ```
 
->Q4. Which aligner was used to map the reads, which tool version and what organism are we using?
+>Q. Which aligner was used to map the reads, which tool version and what organism are we using?
 
 
 ## Alignment QC using RSeQC 
@@ -210,23 +124,23 @@ Before running ``RSeQC``, let's prepare the reference gene model file (``-r``):
      * Create a new file with only genes belonging to ``chr21`` (use ``grep`` or ``awk``)
      * Save it as ``hg38_RefSeq_chr21.bed`` under your ``db`` directory
 
-Run ``infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
+* Run ``infer_experiment.py``. Try to use a _for loop_ to automate your analysis:
 
-```
+```sh
 infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_FILE > YOUR_BAM_FILE.infer_experiment
 ```
 
->Q5. What RNA-seq experiment design did you infer? You can check the documentation if you need help to interpret the results
+>Q. What RNA-seq experiment design did you infer? You can check the documentation if you need help to interpret the results
 
 Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``geneBody_coverage.py``:
 
-```
+```sh
 geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage &
 ```
 
 The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. 
 
->Q6. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
+>Q. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
 
 ## Gene counts
 
@@ -236,13 +150,13 @@ There are multiple tools to extract the gene counts, here we will be using [feat
 
 Run ``featureCounts`` on your ``bam`` files. Use ``Homo_sapiens.GRCh38.109.chr21.gtf`` as the reference ``gtf`` file, which contains the feature (exon/genes) coordinates in the reference genome. Dont forget to set the flags for paired-end data and for unstranded data. Save the results in your ``Counts`` directory and go to that location:
 
-```
+```sh
 featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION_OF_YOUR_FILE/Homo_sapiens.GRCh38.109.chr21.gtf -o COUNTS_DIRECTORY/21.counts YOUR_BAM_FILES_SEPARATED_BY_SPACE
 ```
 
 Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and answer the following:
 
->Q7. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
+>Q. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
 
 
 ## Paired DE analysis (DESeq2)
@@ -250,12 +164,12 @@ Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and
 ``DESeq2``, one of the statistical packages to perform DE analysis, needs a count matrix of the raw counts as input. A count matrix is a table where the columns represents the samples and the rows represents the genes. Create such a matrix from the count file from the featureCounts step. 
 
 
->Q8. What are the dimensions of your matrix? 
+>Q. What are the dimensions of your matrix? 
 
 
 Now you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution. In this exercise you will try some different design options.
 
-You have created a count matrix that contains only ``chr21``. For this part of the analysis you will use the entire dataset. Copy the files ``all_counts.txt`` and ``sample_description.txt`` from ``/home/teacher5/rnaseq/DE`` to your local computer. Remember you can use ``scp <origin> <target>``.
+You have created a count matrix that contains only ``chr21``. For this part of the analysis you will use the entire dataset. Copy the files ``all_counts.txt`` and ``sample_description.txt`` from ``/home/ftp_courses/NGS/RNAseq/forDE/`` to your local computer. Remember you can use ``scp <origin> <target>``.
 
 Start ``R`` in your local computer.
 
@@ -320,14 +234,13 @@ vsd <- vst(dst, blind=FALSE)
 plotPCA(vsd, intgroup=c("patient", "treatment"))
 ```
 
->Q9. What does the PCA plot tell you? What type of data cluster together?
+>Q. What does the PCA plot tell you? What type of data cluster together?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 ```{console}
 
 The data clusters based on patient, this means that the main difference is between patients not within the treatments. This means that you need to take the pairing into account!
-
 
 ```
 </details><br>
@@ -361,7 +274,6 @@ suppressMessages(library("RColorBrewer"))
 # Not installed? Run:
 #install.packages("RColorBrewer")
 
-
 # Calculating distances
 sampleDistMatrix <- as.matrix(sampleDists)
 
@@ -381,10 +293,9 @@ pheatmap(sampleDistMatrix,
          clustering_distance_rows=sampleDists,
          clustering_distance_cols=sampleDists,
          col=colors)
-
 ```
 
->Q10. Is the hierarchical clustering in accordance with the PCA?
+>Q. Is the hierarchical clustering in accordance with the PCA?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -410,7 +321,7 @@ res_DPN <-results(dst, name="treatment_DPN_vs_Control")
 head(res_DPN[order(res_DPN$padj),], 10)
 ```
 
->Q11. Do you find any significantly (padj < 0.05) differentially expressed genes?
+>Q. Do you find any significantly (padj < 0.05) differentially expressed genes?
 
 
 <!--
@@ -456,7 +367,7 @@ hist(res_OHT$padj,
      xlim   = c(0,1))
 ```
 
->Q12. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
+>Q. Do you find any significantly (padj < 0.05) differentially expressed genes in res_DPN and res_OHT?
 
 <!--
 <details>
@@ -483,9 +394,9 @@ dsp <- DESeq(dsp)
 
 # Comparisons automatically generated
 resultsNames(dsp)
-
 ```
->Q13. Which comparisons are available through this design?
+
+>Q. Which comparisons are available through this design?
 <!--                               
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -514,9 +425,9 @@ res_DPN_paired_sig <- res_DPN_paired[ which(res_DPN_paired$padj < 0.01), ]
 head(res_DPN_paired[order(res_DPN_paired$padj),], 10)
 
 dim(res_DPN_paired[which(res_DPN_paired$padj < 0.05), ])
-
 ```
->Q14. Do you find any significant DEG now when using this paired design instead?
+
+>Q. Do you find any significant DEG now when using this paired design instead?
 
 <!--
 <details>
@@ -529,7 +440,7 @@ Yes we find 179 significant genes based on padjusted < 0.05
 </details><br>
 
 -->
->Q15. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
+>Q. Generate a histogram of the adjusted values for this paired design and compare it to the one from the previous design. Why are they different?
 
 <!--
 
@@ -541,7 +452,6 @@ hist(res_DPN_paired$padj,
      main   = "res_DPN",
      xlab   = "padj", 
      xlim   = c(0, 1))
-
 ```
 
 <details>
@@ -564,7 +474,8 @@ res_DPN_paired_sig <- res_DPN_paired[ which(res_DPN_paired$padj < 0.01), ]
 # checking data
 res_DPN_paired_sig
 ```
->Q16. How many genes have an adjusted p-value < 0.01? 
+
+>Q. How many genes have an adjusted p-value < 0.01? 
 
 <!--
 <details>
@@ -590,7 +501,7 @@ res_OHT_paired_sig <- res_OHT_paired[ which(res_OHT_paired$padj < 0.01), ]
 res_OHT_paired_sig
 ```
 
->Q17. How many genes have a adjusted p-value < 0.01?
+>Q. How many genes have a adjusted p-value < 0.01?
 
 <!--
 <details>
@@ -621,10 +532,9 @@ library("ggvenn")
 ggvenn(list(DPN=rownames(res_DPN_paired_sig),
             OHT=rownames(res_OHT_paired_sig)),
        fill_color = c("red", "blue"))
-
 ```
 
->Q18. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
+>Q. How many genes are statistically significant and are shared among the treatments? Briefly describe the function of these genes.
 
 <!--
 <details>
@@ -661,7 +571,7 @@ res_DPN_OHT_paired_sig <- res_DPN_OHT_paired[ which(res_DPN_OHT_paired$padj < 0.
 res_DPN_OHT_paired_sig
 ```
 
->Q19. How many genes have a adjusted p-value < 0.01 between treatments?
+>Q. How many genes have a adjusted p-value < 0.01 between treatments?
 
 <!--
 <details>
@@ -684,7 +594,7 @@ plotMA(res_DPN_OHT_paired,
        ylim=c(-3,3))
 ```
 
->Q20. What does the triangles in the graph mean?
+>Q. What does the triangles in the graph mean?
 <!--
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -848,7 +758,6 @@ head(res)
 Then we load the packages:
 
 ```r
-
 library(ReactomePA)
 # Not installed? Run:
 #if (!require("BiocManager", quietly = TRUE))
@@ -949,7 +858,6 @@ Let's plot the most significant pathways:
 
 
 ```r
-
 edox <- setReadable(x, 'org.Hs.eg.db', 'ENTREZID')
 
 p1 <- cnetplot(x, color.params=list(foldChange=ressigFC))
@@ -969,7 +877,7 @@ dev.off()
 -->
 Investigate the outputs ``DPN_OHT_ReactomePA.txt`` and ``DPN_OHT_ReactomePA_Plots.pdf``. 
 
-> Q21. Do you find any interesting pathways that can be linked to this study? 
+> Q. Do you find any interesting pathways that can be linked to this study? 
 
 <!--
 <details>
