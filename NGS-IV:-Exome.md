@@ -334,7 +334,7 @@ Let's convert the VCF files into a tab delimited files.
    -GF -> GT 
    -GF -> AD 
    -GF -> DP 
-```
+   ```
 
 We will use this file later. Have a look and understand the output.
 
@@ -344,7 +344,7 @@ in the VCF file is a useful step to detect such false-positives.
 
 * Run ``gatk VariantFiltration`` with:
 
-   ``` sh
+   ```sh
    -O                  -> YOUR_SAMPLE.gatk.raw.flag.vcf 
    -V                  -> YOUR_SAMPLE.gatk.raw.vcf 
    --filter-name       -> "LowDP" 
@@ -352,6 +352,7 @@ in the VCF file is a useful step to detect such false-positives.
    ```
 
 These are hard filters that are applied when a variant callset is too small or when training sets are not available. Try to understand the filtering done above. You may find some info at the beginning of the VCF file.
+
 
 >Q. How many variants have passed our filtering criteria for both files?
 
@@ -362,33 +363,35 @@ Now we need to annotate our variants in terms of genomic context, aminoacid chan
 
 [ANNOVAR](http://annovar.openbioinformatics.org/en/latest/) is a tool that annotates genetic variants. The overall procedure is to create an input file from the VCF file and then annotate the variant positions with information from several databases. 
 
-Let's use ``$ANNOVAR_HOME/convert2annovar`` to create the table:
+* Reformat both alignment files with ``convert2annovar.pl`` using:
 
-```
-$ANNOVAR_HOME/convert2annovar.pl \
-    -format vcf4 \
-    YOUR_FILE.gatk.raw.flag.vcf \
-    -outfile YOUR_FILE.gatk.raw.flag.annovar
-```
+   ```sh
+   -format  -> vcf4 
+   -outfile -> YOUR_FILE.gatk.raw.flag.annovar
+   YOUR_FILE.gatk.raw.flag.vcf 
+   ```
 
-and then ``$ANNOVAR_HOME/table_annovar.pl`` to add the annotation:
+* Add the annotation to the alignments using ``table_annovar.pl``:
 
-```
-time $ANNOVAR_HOME/table_annovar.pl \
-     YOUR_FILE.gatk.raw.flag.annovar \
-     -buildver hg19 \
-     -protocol dbsnp_137_chr11_gatk,refGene,ljb2_all,1000g2012apr_all,clinvar_20200316 \
-     -operation f,g,f,f,f \
-     -outfile YOUR_FILE.gatk.raw.flag.annovar.table \
-     --nastring - \
-     --remove \
+   ```sh
+     -buildver  -> hg19 
+     -protocol  -> dbsnp_137_chr11_gatk,refGene,ljb2_all,1000g2012apr_all,clinvar_20200316 
+     -operation -> f,g,f,f,f 
+     -outfile   -> YOUR_FILE.gatk.raw.flag.annovar.table 
+     --nastring -> - 
+     --remove 
+     YOUR_FILE.gatk.raw.flag.annovar 
      $ANNOVAR_HOME/humandb 
-```
+   ```
 
->Q11. What kind of information are we adding to our mutations? Have a look at the file with ``.hg19_multianno.txt`` extension. [Here](http://annovar.openbioinformatics.org/en/latest/user-guide/download/) you can find some information.
+>Q. What kind of information are we adding to our mutations? Have a look at the file with ``.hg19_multianno.txt`` extension. [Here](http://annovar.openbioinformatics.org/en/latest/user-guide/download/) you can find some information.
 
 
-Now merge the file you created from the ``VariantsToTable`` tool and the ``AS_2*hg19_multianno.txt`` (you can use ``paste)``. Save it in a file with extension ``.tsv``. 
+* Merge the ``*hg19_multianno.txt`` file with the ``*gatk.raw.flag.table ``, and save it in a file with extension `.tsv`. _Hint: you can use ``paste``_
+
+   * The file should look like:
+      ```
+      ```
 
 This file now has statistics and annotations for the mutations. If you have a look here is a description of some columns:
 
@@ -425,7 +428,7 @@ This is how you read the ``AAChange`` column:
 With all this information, it is possible to narrow down the list of 
 mutations to a handful of SNPs. Think of a filtering strategy and filter your SNPs. Don't forget to look at both samples (Affected and Unaffected). 
 
->Q12. Which are your candidate genes? What was your filtering strategy?
+>Q. Which are your candidate genes? What was your filtering strategy?
 
 Once you have your list, visual inspection of your candidates helps 
 in assessing them further. Have a look at your candidates in ``IGV``, 
@@ -435,90 +438,89 @@ you may want to load both of your VCF files as well as the BAM files.
 
 When you have multiple files and positions to investigate in IGV you can save time by creating a ``bat script``. The following script take snapshots of the coordinate chr11:1017135 across AS_2 and Control using both their bams and mutation files. 
 
-Copy this script to a file called ``bashIGV.bat``, make sure that the paths to the ``bam`` and ``vcf`` files are correct. 
+* Copy this script to a file called ``bashIGV.bat``, make sure that the paths to the ``bam`` and ``vcf`` files are correct. 
 
-```
-new 
-genome hg19 
-load PATH_TO_FILE/AS_2.bwa.sort.fix.mkdup.recal.bam 
-load PATH_TO_FILE/AS_2.gatk.raw.flag.vcf
-load PATH_TO_FILE/AS_ctrl.bwa.sort.fix.mkdup.recal.bam 
-load PATH_TO_FILE/AS_ctrl.gatk.raw.flag.vcf
-snapshotDirectory . 
-squish 
-goto chr11:1017135 
-snapshot 1017135_Exomedata.png 
-exit  
+   ```sh
+   new 
+   genome hg19 
+   load PATH_TO_FILE/AS_2.bwa.sort.fix.mkdup.recal.bam 
+   load PATH_TO_FILE/AS_2.gatk.raw.flag.vcf
+   load PATH_TO_FILE/AS_ctrl.bwa.sort.fix.mkdup.recal.bam 
+   load PATH_TO_FILE/AS_ctrl.gatk.raw.flag.vcf
+   snapshotDirectory . 
+   squish 
+   goto chr11:1017135 
+   snapshot 1017135_Exomedata.png 
+   exit  
+   ```
 
-```
+* Run the script with the following command (don't forget to make it executable!):
 
-Run the script with the following command (don't forget to make it executable!):
+   ```sh
+   igv.sh -b bashIGV.bat
+   ```
+* Examine the resulting png ``1017135_Exomedata.png``
 
-```
-$IGV_HOME/igv.sh -b bashIGV.bat
-```
-Examine the resulting png ``1017135_Exomedata.png``. 
+* Change the script to zoom into other mutations of interest, don't forget to change the output name of the png file to the corresponding position.
 
-Change the script to zoom into other mutations of interest, don't forget to change the output name of the png file to the corresponding position.
-
->Q13. How are the mutations distributed? Are they all in exons?
-How do you differentiate between heterozygous and homozygous mutations?
+>Q. How are the mutations distributed? Are they all in exons?<br>
+How do you differentiate between heterozygous and homozygous mutations?<br>
 Some mutations are slightly faded, what does this mean?
 
->Q14. Could you filter out some of your candidates with your visual inspection? Which are you final candidate genes? 
+>Q. Could you filter out some of your candidates with your visual inspection? Which are you final candidate genes? 
 
-## Structural variants
+## Structural variants (OPTIONAL)
 
-Now let's analyse WGS data to see if we can identify any structural variants. This dataset comes from a breast cancer cell line HCC1143. When analysing tumor samples you normaly have one two datsets; one normal (germline) sample and one tumor (somatic). To save time we will only work with the tumor sample chromosome 17 today.   
+Now let's analyse WGS data to see if we can identify any structural variants. When analyzing tumor samples you normally have two datasets; one normal (germline) sample and one tumor sample (somatic). To save time we will only work with two tumor samples from chromosome 17, these are breast cancer cell lines: HCC1143 and HCC1954.   
 
-Copy HCC1143.tumor.bam from /home/teacher2/cancer_genomics/data/chr17 to your working directory. 
+* Create a soft link to the entire folder `/home/ftp_courses/NGS/Exome/SV` 
 
 Before running any variant calling, we need to mark duplicates. 
 
-```
-java -jar $PICARD_HOME/picard.jar MarkDuplicates \
-      I=HCC1143.tumor.bam \
-      O=HCC1143.tumor.mkdup.bam \
-      M=HCC1143.tumor.metrics \
-```
+* Run `MarkDuplicates` for each alignment file, with the following parameters:
 
-And then index the bam file 
+   ```sh
+   -I -> YOUR_SAMPLE.tumor.bam 
+   -O -> YOUR_SAMPLE.tumor.mkdup.bam 
+   -M -> YOUR_SAMPLE.tumor.metrics 
+   --CREATE_INDEX -> true
+   ```
 
-```
-$SAMTOOLS_HOME/samtools index HCC1143.tumor.mkdup.bam 
-```
+* Run the variant calling with ``delly call`` to find any structural variants:
 
-Perfect, now your ready to run the variant calling tool DELLY to find any structural variants. 
+   ```sh
+   delly call \
+   -g Homo_sapiens_assembly19.fasta_WITHIN_/db
+   -o ALL.tumor.bcf
+   list_of_alignments_separated_by_space 
+   ```
 
-```
-$DELLY_HOME/delly call -g /home/teacher5/SV_analysis/ref/Homo_sapiens_assembly19.fasta HCC1143.tumor.mkdup.bam -o HCC1143.tumor.bcf
-```
+The default output is in ``bcf`` format.
 
-The output is now in bcf, covert the file using bcftools to get it in vcf.
+* Convert the file to `vcf` format using ``bcftools``:
 
-```
-bcftools view HCC1143.tumor.bcf > HCC1143.tumor.vcf
-```
+   ```sh
+   bcftools view ALL.tumor.bcf > ALL.tumor.vcf
+   ```
 
 Take a look at the vcf file.
 
->Q15. How many structural variant did DELLY find? 
+>Q. How many structural variant did DELLY find? 
 
+* Filter your ``vcf`` file, keeping only PASS quality variants. 
 
-Take a look at the quality, many variants are classified as LowQual. Filter your vcf only keeping PASS quality variants. 
-
->Q16. How many variants are left after filtering for quality PASS?
+>Q. How many variants are left after filtering for quality PASS?
   
+* Remove all variants annotates as `IMPRECISE`
 
-Do a second filtering based on first group in INFO field. Now we would like to keep the variants with a PRECISE classification (removing IMPRECISE). 
-
->Q17. How many variant are left after filtering based on PRECISE.
+>Q. How many variant are left after filtering based on PRECISE. Which variants are unique to sample HCC1143? and for HCC1954?
 
 From the filtered vcf file, choose two regions (one with a deletion (DEL) and one with an inversion (INV)) to visualize in ``IGV``. 
 
-Load the bam and vcf files in ``IGV``, and zoom in to the regions you decided to look at. 
+* Load the bam and vcf files in ``IGV``, and zoom in to the regions you decided to look at. 
 
->Q18. Visually, do you agree with DELLY? Is the variant classified correct as DEL and INV? And what about the zygousity, is the variant correctly classified as homozygous or heterozygous (look at GT field in vcf)?
+>Q. Visually, do you agree with DELLY? Is the variant classified correct as DEL and INV? And what about the zygousity, is the variant correctly classified as homozygous or heterozygous (look at GT field in vcf)?
+
 
 ***
 ### Home: [Analysis of next generation sequencing data (SC00024)](https://github.com/bcfgothenburg/HT23/wiki/Analysis-of-next-generation-sequencing-data)
@@ -527,3 +529,4 @@ Load the bam and vcf files in ``IGV``, and zoom in to the regions you decided to
 ***
 _Developed by Marcela Dávila, 2017._
 _Modified by Marcela Davila, Sanna Abrahamsson and Vanja Börjesson, 2021._
+_Updated by Marcela Dávila, 2023._
