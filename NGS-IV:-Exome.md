@@ -119,7 +119,7 @@ Since the data was from a targeted approach, let's inspect the on-target coverag
    ```
 
 Several files are generated:
-   * Have a look at ``*.sample.summary`` files
+   * Have a look at ``*.sample_summary`` files
 
 >Q. What is the mean coverage per sample? Do you think it is enough sequencing?
 
