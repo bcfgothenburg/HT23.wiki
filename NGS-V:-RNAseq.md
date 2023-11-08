@@ -28,7 +28,7 @@ The purpose of the experiment was to investigate the role of the estrogen recept
 ssh -Y your_account@remote_server
 ```
 * Load the following modules
-``sh
+```sh
 blast+/2.14
 fastqc/0.12.1
 igv/2.16.1
