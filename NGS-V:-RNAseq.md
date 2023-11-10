@@ -51,15 +51,15 @@ _Note: Due to time limit, we will be working with a subset of the data, that cor
 * Create an ``RNAseq`` folder in your home directory<br>
   You can directly create a soft link to the actual folders, but let's practice the **for** loop 
 
-* Within it, create the folders ``db``, ``Alignment`` and ``Counts``.
+* Within the directory, create the folders ``db``, ``Alignment`` and ``Counts``.
 
 * Create links to:
 
     1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
 
-    ```sh
-    for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
-    ```
+```sh
+for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
+```
 
     2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. Use a _**for loop**_ as in the example above.
 
@@ -75,20 +75,13 @@ _Note: Due to time limit, we will be working with a subset of the data, that cor
 for i in *bam; do samtools index $i; done
 ```
 
-* Create statistics files using ``flagstat`` files and ``idxstats`` for each sample:
-
-```sh
-samtools flagstat YOUR_BAM_FILE > YOUR_BAM_FILE.flagstat
-samtools idxstats YOUR_BAM_FILE > YOUR_BAM_FILE.idxstats
-``` 
-
-You could of course to it with for loop again. See below how you can do it for the ``flagstat`` command:
+* Create statistics files using ``flagstat`` and ``idxstats`` for each sample:
 
 ```sh
 for i in  *.bam; do samtools flagstat $i > ${i%.bam}.flagstat; done
 ```
 
-   *NOTE: using the ```${i%.bam}.flagstat``` we are remove the suffix .bam from the output name and replaces it with the suffix ```".flagstat"```*
+   *NOTE: ```${i%.bam}.flagstat``` removes the suffix .bam from the output name and replaces it with the suffix ```".flagstat"```*
 
 * Run ``fastqc`` on each sample
 * Merge the results with  ``multiqc``
@@ -114,7 +107,7 @@ samtools view -H YOUR_BAM_FILE
 
 [RSeQC](http://rseqc.sourceforge.net/) is a program consisting of multiple python scripts that can give you information about the quality of your data. 
 
-The script ``infer_experiment.py`` from ``RSeQC`` is really handy when you want information about what kind of library protocol has been used (paired end, single end, stranded, non stranded). 
+The script ``infer_experiment.py`` from ``RSeQC`` provides information about what kind of library protocol has been used (paired end, single end, stranded, non stranded). 
 
 Before running ``RSeQC``, let's prepare the reference gene model file (``-r``):
 
@@ -133,26 +126,29 @@ infer_experiment.py -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -i YOUR_BAM_F
 Sometimes you can have problems with the RNA being fragmented (e.g degraded). You can detect this by having more coverage over the one end of the gene compared to the other. You can visualize this by using ``geneBody_coverage.py``:
 
 ```sh
-geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage &
+geneBody_coverage.py -i BAM_FILE1,BAM_FILE2,BAM_FILE3,... -r LOCATION_OF_YOUR_FILE/hg38_RefSeq_chr21.bed -o geneBodyCoverage 
 ```
 
-The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset). To save time we are running the script in the background (using a  ``&`` at the end of your command) and return to have a look when it is done. 
+The fragmentation analysis is really slow (it will take around 30 mins to complete on our small dataset), so queue the job using ``qstat script_name``. Revisit [NGS-III:-Computer-clusters](https://github.com/bcfgothenburg/HT23/wiki/NGS-III:-Computer-clusters) if needed. 
 
 >Q. Do you think we have a problem with fragmentation? Have a look at the ``curves.pdf`` plot
 
 ## Gene counts
 
-The next step is to count the amount of reads aligned towards the genes in the reference genome so we can assess gene expression. Lets extract the gene counts for your alignment files of chr21. 
+The next step is to count the amount of reads aligned towards the genes in the reference genome so we can assess gene expression. Let's extract the gene counts for your alignment files of chr21. 
 
 There are multiple tools to extract the gene counts, here we will be using [featureCounts](http://subread.sourceforge.net/), one program from the ``Subread`` package which comprises a suite of software programs for processing next-gen sequencing read data.
 
-Run ``featureCounts`` on your ``bam`` files. Use ``Homo_sapiens.GRCh38.109.chr21.gtf`` as the reference ``gtf`` file, which contains the feature (exon/genes) coordinates in the reference genome. Dont forget to set the flags for paired-end data and for unstranded data. Save the results in your ``Counts`` directory and go to that location:
+* Run ``featureCounts`` on your ``bam`` files. 
+   * Use ``Homo_sapiens.GRCh38.109.chr21.gtf`` as the reference ``gtf`` file, which contains the feature (exon/genes) coordinates in the reference genome. 
+   * Don't forget to set the flags for paired-end data and for unstranded data 
+   * Save the results in your ``Counts`` directory
 
 ```sh
 featureCounts -p --countReadPairs -s FLAG_FOR_UNSTRANDED_DATA -t exon -a LOCATION_OF_YOUR_FILE/Homo_sapiens.GRCh38.109.chr21.gtf -o COUNTS_DIRECTORY/21.counts YOUR_BAM_FILES_SEPARATED_BY_SPACE
 ```
 
-Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and answer the following:
+* Familiarize yourself with the ``21.counts`` and  ``21.counts.summary``.
 
 >Q. Which Sample had the highest amount of assigned reads? How could the unassiged ambiguity reads have been lowered (linked to the experiment design). How many genes have no expression across all samples?
 
@@ -167,16 +163,19 @@ Familiarize yourself with the ``21.counts`` and  ``21.counts.summary`` files and
 
 Now you will use ``DESeq2``, an R package that estimates variance-mean dependence in count data from high-throughput sequencing assays and tests for differential expression based on a model using the negative binomial distribution. In this exercise you will try some different design options.
 
-You have created a count matrix that contains only ``chr21``. For this part of the analysis you will use the entire dataset. Copy the files ``all_counts.txt`` and ``sample_description.txt`` from ``/home/ftp_courses/NGS/RNAseq/forDE/`` to your local computer. Remember you can use ``scp <origin> <target>``.
+You have created a count matrix that contains only ``chr21``. For this part of the analysis you will use the entire dataset. 
 
-Start ``R`` in your local computer.
+* Copy the files ``all_counts.txt`` and ``sample_description.txt`` from ``/home/ftp_courses/NGS/RNAseq/forDE/`` to your local computer. Remember you can use ``scp <origin> <target>``.
 
-Select your working directory (where you have the ``all_counts.txt`` file) by clicking:
+* Start ``R`` in your local computer.
 
-``Session -> Set Working Directory -> Choose directory``
+* Select your working directory (where you have the ``all_counts.txt`` file) by clicking:
+
+   ``Session -> Set Working Directory -> Choose directory``
 
 
-Let's load the program ``DESeq2`` and read the count data (``all_counts.txt``) and information about the samples (``sample_description.txt``):
+* Load the ``DESeq2`` package
+* Read the count data (``all_counts.txt``) and information about the samples (``sample_description.txt``)
 
 ```r
 # loading library
@@ -203,13 +202,10 @@ samples
 
 # make sure patient number is not numeric
 samples$patient <-as.factor(samples$patient)
-```
 
 ### Single factor design  
 
-Run the following design, where we are only taking into account the treatment for comparing the samples:  
-
-```r
+* Run ``DESeqDataSetFromMatrix()`` using ``design = ~treatment``, so we only take the treatment into account for comparing the samples 
 
 ds <- DESeqDataSetFromMatrix(countData = counts, 
                              colData   = samples, 
@@ -220,10 +216,12 @@ data.frame(colData(ds))
 # run the DE analysis
 dst <- DESeq(ds)                                         
 dst
-
 ```
+</details>
 
-Now let's transform the data using ``vst`` (variance stabilizing transformation) in a form that makes it more suitable for clustering and visualization. Then plot the results of the Principal Component Analysis:  
+
+* Transform the data using ``vst()`` (variance stabilizing transformation). This will make the data more suitable for clustering and visualization
+* Plot the results of the Principal Component Analysis,using ``plotPCA()``
 
 ```r
 # blind means the dispersion will not be recalculated
@@ -306,7 +304,7 @@ Yes still see the clustering based on the patients
 </details><br>
 -->
 
-Let's have a look at the results from the DE analysis:  
+* Have a look at the results from the DE analysis:  
 
 ```r
 # results generated during the DE analysis
@@ -463,7 +461,7 @@ We now have some at the 0.00 treshold of the padj. Most is still not significant
 </details><br>
 
 -->
-Now, check the statistically significant genes:  
+* Check the statistically significant genes:  
 
 ```r
 # selecting with 0.01 as threshold
@@ -512,13 +510,13 @@ res_OHT_paired_sig
 </details><br>
 
 -->
-You can can investigate if there are common genes:  
+* Investigate if there are common genes:  
 
 ```r
 intersect(rownames(res_DPN_paired_sig),rownames(res_OHT_paired_sig))
 ```
 
-And make a graphical representation:  
+* And make a graphical representation:  
 
 ```r
 # Not installed? 
@@ -583,7 +581,7 @@ res_DPN_OHT_paired_sig
 </details><br>
 -->
 
-You can also generate an ``MA plot`` to visualize the log2 fold changes vs the mean normalized counts of all genes (dots in the plot), where a red dot shows statistically significant genes:  
+* Generate an ``MA plot`` to visualize the log2 fold changes vs the mean normalized counts of all genes (dots in the plot), where a red dot shows statistically significant genes:  
 
 ```r
 plotMA(res_DPN_OHT_paired, 
@@ -604,7 +602,7 @@ Triangles means that those genes are outside of the border of the log2 foldchang
 </details><br>
 
 -->
-Modify the ``ylim`` parameter so you include all the values. _Hint: one way is to find the min/max values of the foldchanges: summary(res_DPN_OHT_paired$log2FoldChange)_  
+* Modify the ``ylim`` parameter so you include all the values. _Hint: one way is to find the min/max values of the foldchanges: summary(res_DPN_OHT_paired$log2FoldChange)_  
 
 <!--
 ```r
@@ -617,7 +615,7 @@ plotMA(res_DPN_OHT_paired,
 ```
 -->
 
-Now let's make a list ordered by ``padj`` and then select the top 50 genes:  
+* Make a list ordered by ``padj`` and then select the top 50 genes:  
  
 ```r
 top=50
@@ -632,7 +630,7 @@ res_DPN_OHT_paired_top <- res_DPN_OHT_paired_order[1:top,]
 res_DPN_OHT_paired_top
 ```
 
-You can also generate a heatmap of the transformed normalized counts:  
+* Generate a heatmap of the transformed normalized counts:  
 
 ```r
 # transforming data 
@@ -652,7 +650,7 @@ pheatmap(res_DPN_OHT_paired_top2heatmap_Mean,
          cluster_cols = FALSE)
 ```
 
-And add some annotation for an easier interpretation:  
+* Add some annotation for an easier interpretation:  
 
 ```r
 # Defining the annotation
@@ -681,7 +679,7 @@ pheatmap(res_DPN_OHT_paired_top2heatmap_Mean,
          cluster_cols      = TRUE)
 ```
 
-Repeat the visualization using the top 20 genes instead.  
+* Repeat the visualization using the top 20 genes instead.  
 
 <!--
 ```r
@@ -709,7 +707,7 @@ pheatmap(res_DPN_OHT_paired_top2heatmap_Mean,
 ```
 -->
 
-You could also visualize the counts of a specific gene grouped by treatment. In this case we are visualizing the gene with smallest ``padj``:  
+* Visualize the counts of a specific gene grouped by treatment. In this case we are visualizing the gene with smallest ``padj``:  
 
 ```r
 # retrieving data with smallest padj
@@ -741,7 +739,7 @@ write.table(res_DPN_OHT_paired,
 ## Functional analysis  
 
 
-In the final part of the RNA seq practical we will perform an over-representation analysis using the package ReactomePA to find pathways linked to our significant gene list were we compared DPN to OHT treatment.  
+A common downstream analysis is to find pathways linked to our significant gene list. Here we will perform an over-representation analysis using the package ReactomePA on the gene list where we compared DPN to OHT treatment.  
 
 We start by importing the result table from DESeq2 (in case you do the analysis at another time):
 
@@ -818,7 +816,7 @@ ressigFC<-ressigFC[!is.na(names(ressigFC))]
 length(ressigFC)
 ```
 
-Then we run an over-representation analysis using ``enrichPathway``. This function uses a hypergeometric model to test if the amount of genes from the input list associated to the pathway is larger then expected. Read more [here](https://yulab-smu.top/biomedical-knowledge-mining-book/enrichment-overview.html#ora-algorithm).
+Then we run an over-representation analysis using ``enrichPathway()``. This function uses a hypergeometric model to test if the amount of genes from the input list associated to the pathway is larger then expected. Read more [here](https://yulab-smu.top/biomedical-knowledge-mining-book/enrichment-overview.html#ora-algorithm).
 
 ```r
 # Running the test
