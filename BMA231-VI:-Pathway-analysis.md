@@ -75,6 +75,8 @@ Just to visualize (and remember) how the data looks like, let's create a volcano
 ```r
 # Loading library
 library(ggplot2)
+#install.packages('knitr', dependencies = TRUE)
+library(knitr)
 
 # defining thresholds
 foldChange <- WRITE_YOUR_THRESHOLD_HERE
