@@ -48,19 +48,20 @@ As you have already performed the quality filtering and alignment steps in previ
 _Note: Due to time limit, we will be working with a subset of the data, that corresponds to ``chr21``. Besides, we will be practicing using the **for loop** to automate tasks since we are dealing with 12 samples and it would be a lot of typing if you do one sample at the time!_
 
 
-* Create an ``RNAseq`` folder in your home directory 
+* Create an ``RNAseq`` folder in your home directory<br>
+  You can directly create a soft link to the actual folders, but let's practice the **for** loop 
 
 * Within it, create the folders ``db``, ``Alignment`` and ``Counts``.
 
 * Create links to:
 
-1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
+    1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
 
-```sh
-for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
-```
+    ```sh
+    for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
+    ```
 
-2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. You can also use a _**for loop**_ if you want, follow the example above.
+    2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. Use a _**for loop**_ as in the example above.
 
 ## Alignment QC with samtools
 
@@ -68,9 +69,6 @@ for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/;
 
 * Go into your ``Alignment`` directory and ``index`` your BAM files:
 
-```sh
-samtools index YOUR_BAM_FILE
-```
 
    *_NOTE: Remember that we can use a **loop** to run a command on multiple samples. See example on how to do it below_*
 ```sh
