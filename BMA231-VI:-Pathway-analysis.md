@@ -16,15 +16,15 @@ _Course: HT23 Next Generation Sequencing data analysis with clinical application
 You will be working with the result from the data from the [Expression analysis of pediatric and adult patients with COVID-19](https://github.com/bcfgothenburg/HT21/wiki/Next-Generation-Sequencing-Analysis-with-clinical-applications) practical. In brief, [Pierce et. al.](https://doi.org/10.1172/jci.insight.148694) compared bulk RNA sequencing from pediatric and adult patients with COVID-19. 
 
 
-You should have the file ``covid_res.tsv`` containing the results from the DE analysis. The file contains the list of genes with fold changes and pvalues, among other columns.
+Use the file ``covid_res.tsv`` containing the results from the DE analysis ([BMA231 V: Expression analysis](https://github.com/bcfgothenburg/HT23/wiki/BMA231-V:-Expression-analysis)). The file contains the list of genes with fold changes and pvalues, among other columns.
 
 # Load the data
 
-Open ``R``.
+* Open ``R``
 
-Set your working directory by clicking on ``Session`` -> ``Set Working Directory`` -> ``Choose directory``. Remember this directory is the one where you have your results file.
+* Set your working directory by clicking on ``Session`` -> ``Set Working Directory`` -> ``Choose directory``. Remember this directory is the one where you have your results file.
 
-Now read your results file:
+* Read your results file:
 
 ```r
 # Reading DE results data
@@ -65,20 +65,21 @@ FO538757.1 -0.84263572 0.3994322 0.8016662
 >Q2. What is ``padj``?
 
 
-Just to visualize (and remember) how the data looks like, let's create a volcano plot. 
+Just to visualize (and remember) how the data looks like, let's create a volcano plot. You will: 
 
 * Select a threshold for the fold change and save it in a variable called ``foldChange``
 * Define a threshold for the pvalue and save it in a variable called ``alfa``
 * Create a ``mycolors`` vector, containing 3 different colors for ``down-regulated``, ``no_change``, and ``up-regulated`` genes
-* Then, run the following code:
+* Use `ggplot` to create a volcano plot
 
 ```r
 # Loading library
 library(ggplot2)
 
 # defining thresholds
-foldChange <- ...
-mycolors <- ...
+foldChange <- WRITE_YOUR_THRESHOLD_HERE
+alfa <- WRITE_YOUR_PADJ_THRESHOLD_HERE
+mycolors <- WRITE_YOUR_THREE_COLORS_HERE_AS_A_VECTOR
 
 # labeling DE by creating an extra column
 res$de<-"no change"
@@ -92,7 +93,7 @@ ggplot(data=res,
        scale_colour_manual(values = mycolors)
 ```
 
->Q3. Which thresholds did you select? Why?. Include the graph in your report.
+>Q3. Which foldchange did you select? Why?. Include the graph in your report.
 
 
 # Gene Ontology analysis 
@@ -101,6 +102,8 @@ ggplot(data=res,
 In this part of the practical we will use our significant gene list to perform a gene set enrichment analysis to find affected GO terms using ``topGO``. Let´s load the library (install it if you don't have it already):
 
 ```r
+#if (!require("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
 # Installing topGO and human database
 # BiocManager::install("topGO")
 # BiocManager::install("org.Hs.eg.db")
@@ -137,7 +140,9 @@ res_GO
 <!--sanna ??-->
 
 
-Then we perform the enrichment test. As usual there are several statistical tests, here we will be using ``Kolmogorv Smirnov`` (KS). This test is used when you have "manipulated" data as input, such as ``pvalues``. KS test compares the distribution of P-values expected at random to the observed distribution of P-values. We will be using also the ``weigth01`` method, which goes through the GO hierarchy discarding significant descendant GO-terms if it hits further up and then compares the significant scores to detect the most significant term in the hierarchy:
+Then we perform the enrichment test. As usual there are several statistical tests, here we will be using ``Kolmogorv Smirnov`` (KS). 
+* This test is used when you have "manipulated" data as input, such as ``pvalues``. KS test compares the distribution of P-values expected at random to the observed distribution of P-values.
+* We will complement if by using the ``weigth01`` method, which goes through the GO hierarchy discarding significant descendant GO-terms if it hits further up, and then compares the significant scores to detect the most significant term in the hierarchy:
 
 ```r
 # Running the statistical test
