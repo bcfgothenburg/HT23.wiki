@@ -381,7 +381,7 @@ Now we need to annotate our variants in terms of genomic context, aminoacid chan
      --nastring -> - 
      --remove 
      YOUR_FILE.gatk.raw.flag.annovar 
-     $ANNOVAR_HOME/humandb 
+     /home/ftp_courses/NGS/Exome/db/humandb
    ```
 
 >Q. What kind of information are we adding to our mutations? Have a look at the file with ``.hg19_multianno.txt`` extension. [Here](http://annovar.openbioinformatics.org/en/latest/user-guide/download/) you can find some information.
