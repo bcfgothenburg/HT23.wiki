@@ -55,13 +55,13 @@ _Note: Due to time limit, we will be working with a subset of the data, that cor
 
 * Create links to:
 
-    1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
+1. Alignment files from ``/home/ftp_courses/NGS/RNAseq/Alignment_chr21/`` to your ``Alignment`` directory. You can use a _**for loop**_ for this:
 
 ```sh
 for i in /home/ftp_courses/NGS/RNAseq/Alignment_chr21/*; do ln -s $i Alignment/; done
 ```
 
-    2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. Use a _**for loop**_ as in the example above.
+2. Database files from ``/home/ftp_courses/NGS/RNAseq/db`` to your ``db`` directory. Use a _**for loop**_ as in the example above.
 
 ## Alignment QC with samtools
 
