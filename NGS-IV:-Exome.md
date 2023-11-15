@@ -109,8 +109,8 @@ Since the data was from a targeted approach, let's inspect the on-target coverag
    ```sh
    gatk DepthOfCoverage \
       -R db/chr11.fa \
-      -I YOUR_SAMPLE.metrics  \
-      -O YOUR_SAMPLE_NAME \
+      -I YOUR_SAMPLE.rg.sort.bwa.bam  \
+      -O YOUR_SAMPLE_NAME.metrics \
       -L chr11.exon.bed \
       --output-format TABLE \
       --summary-coverage-threshold 10 \
