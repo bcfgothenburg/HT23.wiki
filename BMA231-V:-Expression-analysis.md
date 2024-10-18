@@ -1626,4 +1626,4 @@ EnhancedVolcano(res,                                  # data to plot
 ***
 
 
-_Developed by Marcela Dávila, 2021. Modified by Marcela Dávila, 2022. Updated by Marcela Dávila, 2023. Updated by Marcela Dávila, 2024._
+_Developed by Marcela Dávila, 2021. Modified by Marcela Dávila, 2022. Updated by Marcela Dávila, 2023._
