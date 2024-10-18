@@ -201,24 +201,24 @@ You will be analyzing only 4 of the 21 samples with data from chr18, since we ju
 ## Upload your data
 
 * Click on ``Upload Data`` on the left menu
-* The ``Download from web or upload from disk`` window will open
-* Click on ``Choose local files``
+* The ``Download from Disk or Web`` window will open
+* Click on ``Choose local file``
 * Select all of four **BAM** files
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
 * Click on ``Start``
 
    <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_2_2022.png" width="50%"> 
+     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_2_2024.png" > 
    </details>
 
 * Wait until the data has been uploaded
   * You will see that both of your jobs were added on the ``History panel``
-     <details>
+<!--     <details>
       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_3_2022.png" width="20%"> 
      </details>
-
+-->
 
 ## Alignment QC with RseQC
 
@@ -234,8 +234,8 @@ which will help us to correctly set the parameters when we do the gene counting.
 For most of these calculations we need a file describing the genes within our genome. This is usually a tab delimited file (``BED format``) with information about where the genes/exons are located. To make this quicker, use the ``hg38.90_chr18.bed`` which contains information only from chr18.
 
 * Click on ``Upload Data`` on the left menu
-* The ``Download from web or upload from disk`` window will open
-* Click on ``Choose local files``
+* The ``Download from Disk or Web`` window will open
+* Click on ``Choose local file``
 * Select **hg38.90_chr18.bed** file
 * **Type** --> ``bed12``
 * **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
@@ -243,7 +243,7 @@ For most of these calculations we need a file describing the genes within our ge
 
    <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_4_2022.png" width="40%"> 
+      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_4_2024.png" > 
    </details>
 
 
@@ -252,14 +252,14 @@ For most of these calculations we need a file describing the genes within our ge
 * Search for ``Read Distribution``  in the ``Tools panel``
 * Click on the tool
 * Set the following parameters as indicated:
-   * **Input .bam/.sam file**
+   * **Input BAM/SAM file**
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
    * **Reference gene model** --> ``hg38.90_chr18.bed``
-   * Click **Execute**
+   * Click **Run Tool**
       <details>
         <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_5_2023.png" width="40%"> 
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_5_2024.png" > 
       </details>
 
 
@@ -274,10 +274,10 @@ For most of these calculations we need a file describing the genes within our ge
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
   * **Reference gene model** --> ``hg38.90_chr18.bed``
-  * Click **Execute**
+  * Click **Run Tool**
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_6_2023.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_6_2024.png" > 
        </details>
 
 ### Infer experiment
@@ -287,14 +287,14 @@ For most of these calculations we need a file describing the genes within our ge
 * Click on the tool
 * Set the following parameters as indicated:
 
-  * **Input .bam file**
+  * **Input BAM file**
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
   * **Reference gene model** --> ``hg38.90_chr18.bed``
-  * Click **Execute**
+  * Click **Run Tool**
      <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_7_2023.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_7_2024.png" > 
        </details>
 
 ### Compiling results with MultiQC
@@ -309,20 +309,20 @@ For most of these calculations we need a file describing the genes within our ge
 
   * Click on **Insert RSeQC ouptut**
   * **Type of RSeQC output?** --> ``Gene body coverage``
-  * **RSeQC gene body_coverage: stats file** --> ``Gene Body Coverage (BAM) on data X and data X (text)`` files<br><br>
+  * **RSeQC gene body_coverage: stats file** --> ``Gene Body Coverage (BAM) on data X and data X, and others: stats (TXT)`` files<br><br>
 
 
   * Click on **Insert RSeQC ouptut**
   * **Type of RSeQC output?** --> ``Infer experiment``
-  * **RSeQC infer experiment: configuration output** --> all ``Infer Experiment on data X and data X`` files<br><br>
+  * **RSeQC infer experiment: configuration output** --> all ``Infer Experiment on data X and data X: RNA-seq experiment configuration`` files<br><br>
 
   * **Report title** --> ``Aligned data extra stats``
   * **Custom comment** --> ``Aligned data extra stats``<br><br>
 
-  * Click **Execute**
+  * Click **Run Tool**
      <details>
      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_8_2023.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_8_2024.png" > 
       </details>
 
 >Q3. To which region are most of the reads mapping? Why?<br>
@@ -349,7 +349,7 @@ reads were antisense. This is important to know for the
 counting process
 
 ```
-<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png" width="40%"> 
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png" > 
 </details>
 
 
@@ -361,7 +361,7 @@ Let's count the number of reads that are aligned towards the genes so we can ass
 * Click on the tool
 * Set the following parameters as indicated:
 
-   * **Alignment files**
+   * **Alignment file**
       * Select the icon for ``Multiple datasets``
       * Select all four alignments --> ``*chr18_star.bam``
    * **Specify strand information** --> ``Stranded (Reverse)``
@@ -369,12 +369,12 @@ Let's count the number of reads that are aligned towards the genes so we can ass
    * **Select built-in genome** --> ``hg38``
    * **Does the input have read pairs?** --> ``Yes, paired-end and count them as 1 single fragment``
    * **Read filtering options**
-      * Minimum mapping quality per read** --> ``20``
-   * Click **Execute**
+      * **Minimum mapping quality per read** --> ``20``
+   * Click **Run Tool**
 
       <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_10_2023.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_10_2024.png" > 
       </details>
 
 
@@ -388,7 +388,7 @@ You will get 2 output files per sample:
 
       <details>
         <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_42.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_42.png"> 
       </details>
 
 
@@ -398,14 +398,14 @@ You will get 2 output files per sample:
      This file tells you how the different reads (or fragments in our case) were found according to the gene location.
       <details>
        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43.png" > 
       </details>
 
 Remember, you can use ``MultiQC`` to gather this information and have an overall visual representation of all the samples.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43b_2022.png" width="40%"> 
+       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43b_2022.png" > 
 </details>
 
 
@@ -422,15 +422,15 @@ Now let's gather the information to create the count matrix, which will be the i
    * **Identifier column** --> ``1``
    * **Number of header lines in each input file** --> ``1``
    * **Add column name to header** --> ``No``
-   * Click **Execute**
+   * Click **Run Tool**
       <details>
         <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_11_2023.png" width="40%"> 
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_11_2024.png" > 
       </details>
 
 The output file will look like:
 
-<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_12_2023.png" width="40%"> <br>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_12_2023.png" > <br>
 
 As you see, the identifiers of the genes are ENTREZ IDs. Let's change it to a more meaningful name (for us):
 
@@ -444,17 +444,17 @@ As you see, the identifiers of the genes are ENTREZ IDs. Let's change it to a mo
    * **Organism** --> ``Human``
    * **ID Type** --> ``Entrez``
    * **Output columns** --> Select ``ENSEMBL``, ``ENTREZID`` and ``SYMBOL`` (just for demonstration purposes)
-   * Click **Execute**
+   * Click **Run Tool**
       <details>
         <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_13_2023.png" width="40%">
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_13_2024.png" >
       </details>
 
 The output file will contain columns with different identifiers (the ones you chose).
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_14_2023.png" width="40%">
+        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_14_2023.png" >
 </details>
 
 
@@ -475,14 +475,14 @@ Now we need to merge both tables:
   * Click **Execute**
    <details>
     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_15_2023.png" width="40%">
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_15_2024.png" >
    </details>
 
 The output file will contain all columns from both tables.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16_2023.png" width="40%">
+  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16_2023.png" >
 </details>
 
 And finally, we select the important columns:
@@ -494,17 +494,17 @@ And finally, we select the important columns:
   * **Cut columns** --> ``c8,c2,c3,c4,c5``
   * **Delimited by** --> ``Tab``
   * **From** --> ``Join two Datasets on data X and data X``
-  * Click **Execute**
+  * Click **Run Tool**
    <details>
     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17_2023.png" width="40%">
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17_2024.png" >
    </details>
 
 This last table is the input for the DE analysis, where each column is a sample, each row is a gene and each value is the expression value (raw counts).
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18_2023.png" width="40%">
+    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_18_2023.png" >
 </details>
 
 
@@ -1626,4 +1626,4 @@ EnhancedVolcano(res,                                  # data to plot
 ***
 
 
-_Developed by Marcela Dávila, 2021. Modified by Marcela Dávila, 2022. Updated by Marcela Dávila, 2023._
+_Developed by Marcela Dávila, 2021. Modified by Marcela Dávila, 2022. Updated by Marcela Dávila, 2023. Updated by Marcela Dávila, 2024._
